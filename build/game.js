@@ -176,6 +176,7 @@ const CHAINS = [
     id: 'cocoa', name: 'Какао-плантация', short: 'Какао', ic: '🍫',
     crop: 'cocoa', it1: 'choco', it2: 'truffle',
     n1: 'Шоколадный чан', n2: 'Конфетная фабрика', s1: 'vat', s2: 'house',
+    ex2: 'honey',   /* truffles = chocolate + honey from the apiary */
     hs: { wall: '#ead6c6', roof: '#6b3a2a', trim: '#43221a' },
     grow: 26, r1: 1.3, r2: 1.0, unlock: 30000000, cost1: 45000000, cost2: 170000000, cs: 400000,
     field: { cx: 530, cy: 585, ent: 'n' },
@@ -243,7 +244,8 @@ function newState() {
       procs: [{ built: false, in: 0, in2: 0, out: 0, prog: 0 }, { built: false, in: 0, in2: 0, out: 0, prog: 0 }],
     })),
     stats: { harvested: 0, sold: 0, soldBy: {}, made: {}, crates: 0 },
-    mix: CHAINS.map(() => [0, 0, 100]),   /* % of each district's harvest sold as crop / product 1 / product 2 */
+    mix: CHAINS.map(() => [0, 0, 100]),
+    perk: {}, gspent: 0,                  /* golden-ear shop: levels and ears spent (the income bonus counts all ears) */   /* % of each district's harvest sold as crop / product 1 / product 2 */
     autoRate: 0, sound: true, intro: false,
   };
 }
@@ -300,21 +302,43 @@ CHAINS.forEach((c, i) => {
   });
 });
 
+/* ---- golden-ear shop: permanent perks that survive every new farm ---- */
+const PERKS = [
+  { id: 'pstart', ic: '💰', name: 'Стартовый капитал', desc: 'Новая ферма начинается с деньгами', max: 5, val: l => [0, 1000, 20000, 300000, 4e6, 5e7][l], f: v => '$' + fmt(v) },
+  { id: 'pbag', ic: '🎒', name: 'Бездонный рюкзак', desc: 'Рюкзак вмещает больше', max: 5, val: l => 6 * l, f: v => '+' + v + ' шт' },
+  { id: 'pteam', ic: '🏃', name: 'Опытная команда', desc: 'Помощники бегают быстрее', max: 5, val: l => 1 + 0.12 * l, f: v => '×' + v.toFixed(2) },
+  { id: 'pproc', ic: '⚙️', name: 'Мастера цехов', desc: 'Все цеха работают быстрее', max: 5, val: l => 1 + 0.15 * l, f: v => '×' + v.toFixed(2) },
+  { id: 'ptip', ic: '🎁', name: 'Щедрые покупатели', desc: 'Больше чаевых, покупатели терпеливее', max: 5, val: l => 1 + 0.4 * l, f: v => '×' + v.toFixed(1) },
+];
+const PERKM = {}; PERKS.forEach(p => { PERKM[p.id] = p; });
+const PERK_COST = [2, 4, 7, 11, 16];
+const plvl = id => ((S.perk && S.perk[id]) | 0);
+const pval = id => PERKM[id].val(plvl(id));
+const perkCost = id => PERK_COST[plvl(id)];
+const goldFree = () => Math.max(0, (S.gold | 0) - (S.gspent | 0));
+function buyPerk(id) {
+  const p = PERKM[id], l = plvl(id);
+  if (!p || l >= p.max || goldFree() < PERK_COST[l]) return false;
+  S.gspent = (S.gspent | 0) + PERK_COST[l];
+  S.perk[id] = l + 1;
+  return true;
+}
+
 /* ---- derived values ---- */
 const lvl = id => (S.upg[id] | 0);
 const uval = id => UPGM[id].val(S.upg[id] | 0);
 const upgCost = id => UPGM[id].costF(lvl(id));
 const upgMaxed = id => lvl(id) >= UPGM[id].max;
 const pSpeed = () => uval('spd') * (BO.speed > 0 ? 1.45 : 1);
-const pCap = () => Math.round(uval('cap'));
+const pCap = () => Math.round(uval('cap')) + pval('pbag');
 const pHInt = () => uval('hrate');
 const pHRad = () => uval('hrad');
-const wSpeed = () => uval('wspd') * (BO.work > 0 ? 1.5 : 1);
+const wSpeed = () => uval('wspd') * pval('pteam') * (BO.work > 0 ? 1.5 : 1);
 const wCap = () => Math.round(uval('wcap'));
 const priceMult = () => uval('price') * (1 + PRESTIGE_BONUS * S.gold) * (BO.income > 0 ? 2 : 1);
 const growTime = i => uval('grow' + i) / (BO.grow > 0 ? 3 : 1);
 const nPlots = i => Math.round(uval('plots' + i));
-const procRate = (i, k) => uval((k === 0 ? 'rate1_' : 'rate2_') + i);
+const procRate = (i, k) => uval((k === 0 ? 'rate1_' : 'rate2_') + i) * pval('pproc');
 /* production mix: share (0..1) of items at stage st (0 crop, 1 product 1) that should go on to the next workshop */
 function mixOf(i) { const m = S.mix && S.mix[i]; return m && m.length === 3 ? m : [0, 0, 100]; }
 function mixQ(i, st) {
@@ -677,7 +701,7 @@ function transfer(a, dt, fn, interval) {
 function doSell(a, force) {
   const it = takeOne(a, force ? () => true : t => marketAccepts(t) || (a.isP && orderFor(t)));
   if (!it) return false;
-  const m = W.market, v = ITEMS[it.t].v * priceMult();
+  const m = W.market, v = ITEMS[it.t].v * priceMult() * fairMult(it.t);
   addMoney(v, a);
   if (a.isP) orderProgress(it.t);
   S.stats.sold++; S.stats.soldBy[it.t] = (S.stats.soldBy[it.t] | 0) + 1;
@@ -898,7 +922,7 @@ function updateZones(dt) {
     const moved = transfer(P, dt, () => doDeposit(P, pr) || doCollect(P, pr), 0.05);
     if (!moved && P.fullT <= 0) {
       if (P.carry.some(it => it.t === pr.inType || it.t === pr.exType) && !P.carry.some(it => takes(pr, it.t))) { ftext(pr.zx, pr.zy - 52, 'Склад полон', { color: '#ffb3a8', size: 14 }); P.fullT = 1.6; }
-      else if (pr.exType && pr.st.in >= 1 && pr.st.in2 < 1) { ftext(pr.zx, pr.zy - 52, 'Нужна ' + ITEMS[pr.exType].n.toLowerCase() + ' с мельницы', { color: '#ffe9a8', size: 14, life: 1.6 }); P.fullT = 2.5; }
+      else if (pr.exType && pr.st.in >= 1 && pr.st.in2 < 1) { ftext(pr.zx, pr.zy - 52, 'Привези сюда: ' + ITEMS[pr.exType].n, { color: '#ffe9a8', size: 14, life: 1.6 }); P.fullT = 2.5; }
       else if (pr.st.out >= 1 && P.carry.length >= pCap()) { ftext(P.x, P.y - 70, 'Рюкзак полон', { color: '#ffb3a8', size: 14 }); P.fullT = 1.6; }
     }
     return;
@@ -1053,7 +1077,7 @@ const ORD = { t: 12 };
 const ordersOn = () => S.ch[0].procs[1].built || S.prestiges > 0;
 const orderMax = () => 1 + (S.ch[1].unlocked ? 1 : 0) + (S.ch[2].unlocked ? 1 : 0);
 function orderFor(t) { for (const o of W.orders) if (o.st === 'wait' && o.t === t && o.got < o.n) return o; return null; }
-function orderTip(o) { return Math.round(Math.max(o.n * ITEMS[o.t].v * priceMult() * 2, inc.rate * 12, 30)); }
+function orderTip(o) { return Math.round(Math.max(o.n * ITEMS[o.t].v * priceMult() * 2, inc.rate * 12, 30) * pval('ptip')); }
 function orderTypes() {
   const out = [];
   CHAINS.forEach((c, i) => {
@@ -1075,7 +1099,7 @@ function newOrder() {
   const sx = ORDER_SPOTS[spot][0] < 0 ? -1 : 1, cols = ['#5b8def', '#e0568f', '#38c26b', '#a56cf0', '#ff8a3d', '#2bb5a0'];
   const o = {
     id: nextId++, isP: false, x: sx * rnd(300, 340), y: rnd(110, 160), vx: 0, vy: 0, face: -sx, walk: 0, spawn: 1, swing: 0, carry: [],
-    col: cols[rndi(0, cols.length - 1)], skin: rndi(0, 3), spot, t, n, got: 0, st: 'in', pat: 0, patMax: 75 + n * 2.5, side: sx, pop: 0,
+    col: cols[rndi(0, cols.length - 1)], skin: rndi(0, 3), spot, t, n, got: 0, st: 'in', pat: 0, patMax: (75 + n * 2.5) * (1 + 0.2 * plvl('ptip')), side: sx, pop: 0,
   };
   o.pat = o.patMax;
   W.orders.push(o);
@@ -1114,6 +1138,33 @@ function updateOrders(dt) {
       if (o.pat <= 0) { o.st = 'out'; o.sad = true; ftext(o.x, o.y - 80, 'Не дождался…', { color: '#ffb3a8', size: 14, life: 1.4 }); }
     } else if (moveTo(o, o.side * 340, 150, 105, dt) < 8 || Math.abs(o.x) > 330) W.orders.splice(i, 1);
   }
+}
+
+/* ---------- fair: one product sells at triple price for a short while ---------- */
+const FAIR = { t: 150, item: null, left: 0, dur: 45 };
+const fairMult = t => (FAIR.left > 0 && FAIR.item === t ? 3 : 1);
+function startFair(t) {
+  if (!t) {
+    const types = [];
+    CHAINS.forEach((c, i) => {
+      if (!S.ch[i].unlocked) return;
+      if (S.ch[i].procs[0].built) types.push(c.it1);
+      if (S.ch[i].procs[1].built) types.push(c.it2);
+    });
+    if (!types.length) return false;
+    t = types[rndi(0, types.length - 1)];
+  }
+  FAIR.item = t; FAIR.left = FAIR.dur;
+  banner('Ярмарка!', ITEMS[t].n + ' продаётся втрое дороже');
+  toast('Ярмарка: ' + ITEMS[t].n + ' ×3 на ' + FAIR.dur + ' с. Неси на рынок!', 'good');
+  Sfx.play('boost');
+  return true;
+}
+function updateFair(dt) {
+  if (FAIR.left > 0) { FAIR.left = Math.max(0, FAIR.left - dt); if (FAIR.left === 0) FAIR.item = null; return; }
+  if (!ordersOn()) return;
+  FAIR.t -= dt;
+  if (FAIR.t <= 0) { FAIR.t = rnd(150, 240); startFair(); }
 }
 
 /* ---------- crates & boosts ---------- */
@@ -1224,6 +1275,7 @@ function update(dt) {
   updateWorkers(dt);
   updateMarket(dt);
   updateOrders(dt);
+  updateFair(dt);
   updateCrates(dt);
   updateBoosts(dt);
   updateInc(dt);
@@ -1234,7 +1286,7 @@ function update(dt) {
 
 /* ---------- prestige & reset ---------- */
 function resetRuntime() {
-  ORD.t = 12;
+  ORD.t = 12; FAIR.t = 150; FAIR.left = 0; FAIR.item = null;
   for (const k in BO) BO[k] = 0;
   P.x = -110; P.y = 56; P.vx = P.vy = 0; P.carry = []; P.hcd = 0; P.tcd = 0;
   inc.acc = inc.work = inc.t = inc.rate = 0;
@@ -1248,6 +1300,8 @@ function doPrestige() {
   S = newState();
   S.gold = old.gold + gain; S.prestiges = old.prestiges + 1; S.sound = old.sound; S.intro = true;
   if (old.mix) S.mix = old.mix.map(m => m.slice());   /* the player's production mix survives a new farm */
+  S.perk = Object.assign({}, old.perk || {}); S.gspent = old.gspent | 0;
+  S.money = pval('pstart');
   S.totalEarned = old.totalEarned; S.time = old.time;
   S.goal = 4;
   resetRuntime();
@@ -2040,6 +2094,14 @@ function render() {
   for (const pd of W.pads) drawPadLabel(c, pd);
   for (const row of W.procs) for (const pr of row) if (pr.st.built && pr.spawn >= 1) drawProcBadge(c, pr);
   for (const o of W.orders) drawOrderBubble(c, o);
+  if (FAIR.left > 0) {   /* fair flag over the market */
+    const m = W.market, y = m.y - 112 + Math.sin(T.t * 3) * 3;
+    c.save(); c.translate(m.x, y);
+    c.fillStyle = '#7a4a22'; c.fillRect(-1.5, 0, 3, 34);
+    c.fillStyle = '#ff5b7a'; rr(c, -40, -18, 80, 30, 10); c.fill();
+    drawItem(c, FAIR.item, -22, -3, 1.05); txt(c, '×3', 12, -2, 16, '#fff', null);
+    c.restore();
+  }
   if (UI.tg) drawArrow(c, UI.tg.x, UI.tg.y, 58, '#ffd23f');
   else if (P.zone !== W.market && W.orders.some(o => o.st === 'wait' && P.carry.some(it => it.t === o.t))) drawArrow(c, W.market.zx, W.market.zy, 64, '#7ad7ff');
   if (W.crates.length) drawArrow(c, W.crates[0].x, W.crates[0].y, 76, '#ff7ab8');
@@ -2329,8 +2391,12 @@ function renderShop() {
       '<p>Начни новую ферму, и каждый колос навсегда добавит <b>+' + Math.round(PRESTIGE_BONUS * 100) + '%</b> ко всему доходу. Деньги, постройки и улучшения сбросятся, золото останется.</p>' +
       '<div class="gnext">Сейчас можно получить: <b>+' + g + '</b></div>' +
       '<div class="gneed">Заработано на этой ферме: $' + fmt(S.runEarned) + '<br>Следующий колос при $' + fmt((g + 1) * (g + 1) * PRESTIGE_BASE) + '</div>' +
-      '<button class="buy bigb' + (g < 1 ? ' no' : '') + '" id="bPrestige">Начать новую ферму</button></div>';
+      '<button class="buy bigb' + (g < 1 ? ' no' : '') + '" id="bPrestige">Начать новую ферму</button></div>' +
+      '<div class="sec">Золотая лавка · свободно 🌟 <span id="gFree"></span></div>' +
+      '<div class="gnote">Покупки остаются навсегда, на всех новых фермах. Бонус +' + Math.round(PRESTIGE_BONUS * 100) + '% за каждый колос при этом не уменьшается.</div>' +
+      PERKS.map(p => '<div class="card perk" data-perk="' + p.id + '"><div class="ic">' + p.ic + '</div><div class="mid"><div class="nm">' + p.name + '<span class="lv"></span></div><div class="ef"></div><div class="bar"><i></i></div></div><button class="buy gb"><b></b></button></div>').join('');
     UI.sig = 'gold';
+    refreshShop();
     return;
   }
   const items = shopEntries();
@@ -2349,13 +2415,23 @@ function refreshShop() {
   if (!UI.shopOpen) return;
   if (UI.tab === 'gold') {
     const b = $('bPrestige'); if (b) b.classList.toggle('no', prestigeGain() < 1);
+    setText('gFree', String(goldFree()));
+    $('list').querySelectorAll('.perk').forEach(card => {
+      const p = PERKM[card.dataset.perk], l = plvl(p.id), maxed = l >= p.max;
+      card.querySelector('.lv').textContent = 'ур. ' + l + '/' + p.max;
+      card.querySelector('.ef').textContent = p.desc + ': ' + (maxed ? p.f(p.val(l)) + ' · максимум' : p.f(p.val(l)) + ' → ' + p.f(p.val(l + 1)));
+      card.querySelector('.bar i').style.width = (l / p.max * 100) + '%';
+      const btn = card.querySelector('.buy');
+      if (maxed) { btn.className = 'buy gb done'; btn.querySelector('b').textContent = 'МАКС'; }
+      else { btn.className = 'buy gb' + (goldFree() >= perkCost(p.id) ? '' : ' no'); btn.querySelector('b').textContent = '🌟 ' + perkCost(p.id); }
+    });
     return;
   }
   const items = shopEntries();
   const sig = UI.tab + '|' + items.map(entryKey).join(',');
   if (sig !== UI.sig) { const st = $('list').scrollTop; renderShop(); $('list').scrollTop = st; return; }
   $('list').querySelectorAll('.mixc').forEach(refreshMix);
-  $('list').querySelectorAll('.card').forEach(card => {
+  $('list').querySelectorAll('.card[data-id]').forEach(card => {
     const u = UPGM[card.dataset.id], l = lvl(u.id), maxed = l >= u.max, plan = planBuy(u);
     card.querySelector('.lv').textContent = u.hire ? l + '/' + u.max : 'ур. ' + l + '/' + u.max;
     card.querySelector('.ef').textContent = u.hire ? u.desc + (maxed ? ' · максимум' : '') : maxed ? u.f(u.val(l)) + ' · максимум' : u.f(u.val(l)) + ' → ' + u.f(u.val(l + plan.n));
@@ -2370,6 +2446,7 @@ function refreshShop() {
   });
 }
 function hasAffordable() {
+  for (const p of PERKS) if (plvl(p.id) < p.max && goldFree() >= perkCost(p.id)) return true;
   for (const u of UPG) {
     if (!upgVisible(u) || upgMaxed(u.id)) continue;
     if (S.money >= upgCost(u.id)) return true;
@@ -2382,9 +2459,11 @@ function updateChips() {
   const box = $('boosts');
   let sig = '';
   for (const k in BO) if (BO[k] > 0) sig += k + Math.ceil(BO[k]);
+  if (FAIR.left > 0) sig += 'fair' + FAIR.item + Math.ceil(FAIR.left);
   if (sig === UI.last.chips) return;
   UI.last.chips = sig;
   let html = '';
+  if (FAIR.left > 0) html += '<div class="chip">🎪 Ярмарка: ' + ITEMS[FAIR.item].n + ' ×3<b>' + Math.ceil(FAIR.left) + '</b></div>';
   for (const k in BO) if (BO[k] > 0) html += '<div class="chip">' + BOOSTS[k].ic + ' ' + BOOSTS[k].name + '<b>' + Math.ceil(BO[k]) + '</b></div>';
   box.innerHTML = html;
 }
@@ -2435,7 +2514,13 @@ function uiInit() {
   $('list').addEventListener('click', e => {
     if (e.target.closest('#bPrestige')) { openPrestige(); return; }
     const btn = e.target.closest('.buy'); if (!btn) return;
-    const card = btn.closest('.card'); if (!card) return;
+    const pc = btn.closest('.perk');
+    if (pc) {
+      if (buyPerk(pc.dataset.perk)) { Sfx.play('buy'); saveGame(); fxConfetti(P.x, P.y - 40, 14); }
+      else { Sfx.play('err'); btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake'); }
+      refreshShop(); return;
+    }
+    const card = btn.closest('.card'); if (!card || !card.dataset.id) return;
     const u = UPGM[card.dataset.id];
     if (upgMaxed(u.id)) return;
     const plan = planBuy(u);
@@ -2706,7 +2791,7 @@ window.addEventListener('pagehide', () => { saveGame(); cloudPush(true); boardPu
 
 if (/[?&]debug/.test(location.search)) {
   window.__g = {
-    get S() { return S; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD,
+    get S() { return S; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval,
     update, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
     saveGame, setShop, sinkFor, pCap, wCap, priceMult, applyBoost, spawnCrate, openMenu, openPrestige, applyOffline,
     setPaused: v => { paused = v; }, setRunning: v => { running = v; },

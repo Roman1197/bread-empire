@@ -77,6 +77,7 @@ const CHAINS = [
     id: 'cocoa', name: 'Какао-плантация', short: 'Какао', ic: '🍫',
     crop: 'cocoa', it1: 'choco', it2: 'truffle',
     n1: 'Шоколадный чан', n2: 'Конфетная фабрика', s1: 'vat', s2: 'house',
+    ex2: 'honey',   /* truffles = chocolate + honey from the apiary */
     hs: { wall: '#ead6c6', roof: '#6b3a2a', trim: '#43221a' },
     grow: 26, r1: 1.3, r2: 1.0, unlock: 30000000, cost1: 45000000, cost2: 170000000, cs: 400000,
     field: { cx: 530, cy: 585, ent: 'n' },

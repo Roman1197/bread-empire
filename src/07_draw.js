@@ -706,6 +706,14 @@ function render() {
   for (const pd of W.pads) drawPadLabel(c, pd);
   for (const row of W.procs) for (const pr of row) if (pr.st.built && pr.spawn >= 1) drawProcBadge(c, pr);
   for (const o of W.orders) drawOrderBubble(c, o);
+  if (FAIR.left > 0) {   /* fair flag over the market */
+    const m = W.market, y = m.y - 112 + Math.sin(T.t * 3) * 3;
+    c.save(); c.translate(m.x, y);
+    c.fillStyle = '#7a4a22'; c.fillRect(-1.5, 0, 3, 34);
+    c.fillStyle = '#ff5b7a'; rr(c, -40, -18, 80, 30, 10); c.fill();
+    drawItem(c, FAIR.item, -22, -3, 1.05); txt(c, '×3', 12, -2, 16, '#fff', null);
+    c.restore();
+  }
   if (UI.tg) drawArrow(c, UI.tg.x, UI.tg.y, 58, '#ffd23f');
   else if (P.zone !== W.market && W.orders.some(o => o.st === 'wait' && P.carry.some(it => it.t === o.t))) drawArrow(c, W.market.zx, W.market.zy, 64, '#7ad7ff');
   if (W.crates.length) drawArrow(c, W.crates[0].x, W.crates[0].y, 76, '#ff7ab8');

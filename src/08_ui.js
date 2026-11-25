@@ -259,8 +259,12 @@ function renderShop() {
       '<p>Начни новую ферму, и каждый колос навсегда добавит <b>+' + Math.round(PRESTIGE_BONUS * 100) + '%</b> ко всему доходу. Деньги, постройки и улучшения сбросятся, золото останется.</p>' +
       '<div class="gnext">Сейчас можно получить: <b>+' + g + '</b></div>' +
       '<div class="gneed">Заработано на этой ферме: $' + fmt(S.runEarned) + '<br>Следующий колос при $' + fmt((g + 1) * (g + 1) * PRESTIGE_BASE) + '</div>' +
-      '<button class="buy bigb' + (g < 1 ? ' no' : '') + '" id="bPrestige">Начать новую ферму</button></div>';
+      '<button class="buy bigb' + (g < 1 ? ' no' : '') + '" id="bPrestige">Начать новую ферму</button></div>' +
+      '<div class="sec">Золотая лавка · свободно 🌟 <span id="gFree"></span></div>' +
+      '<div class="gnote">Покупки остаются навсегда, на всех новых фермах. Бонус +' + Math.round(PRESTIGE_BONUS * 100) + '% за каждый колос при этом не уменьшается.</div>' +
+      PERKS.map(p => '<div class="card perk" data-perk="' + p.id + '"><div class="ic">' + p.ic + '</div><div class="mid"><div class="nm">' + p.name + '<span class="lv"></span></div><div class="ef"></div><div class="bar"><i></i></div></div><button class="buy gb"><b></b></button></div>').join('');
     UI.sig = 'gold';
+    refreshShop();
     return;
   }
   const items = shopEntries();
@@ -279,13 +283,23 @@ function refreshShop() {
   if (!UI.shopOpen) return;
   if (UI.tab === 'gold') {
     const b = $('bPrestige'); if (b) b.classList.toggle('no', prestigeGain() < 1);
+    setText('gFree', String(goldFree()));
+    $('list').querySelectorAll('.perk').forEach(card => {
+      const p = PERKM[card.dataset.perk], l = plvl(p.id), maxed = l >= p.max;
+      card.querySelector('.lv').textContent = 'ур. ' + l + '/' + p.max;
+      card.querySelector('.ef').textContent = p.desc + ': ' + (maxed ? p.f(p.val(l)) + ' · максимум' : p.f(p.val(l)) + ' → ' + p.f(p.val(l + 1)));
+      card.querySelector('.bar i').style.width = (l / p.max * 100) + '%';
+      const btn = card.querySelector('.buy');
+      if (maxed) { btn.className = 'buy gb done'; btn.querySelector('b').textContent = 'МАКС'; }
+      else { btn.className = 'buy gb' + (goldFree() >= perkCost(p.id) ? '' : ' no'); btn.querySelector('b').textContent = '🌟 ' + perkCost(p.id); }
+    });
     return;
   }
   const items = shopEntries();
   const sig = UI.tab + '|' + items.map(entryKey).join(',');
   if (sig !== UI.sig) { const st = $('list').scrollTop; renderShop(); $('list').scrollTop = st; return; }
   $('list').querySelectorAll('.mixc').forEach(refreshMix);
-  $('list').querySelectorAll('.card').forEach(card => {
+  $('list').querySelectorAll('.card[data-id]').forEach(card => {
     const u = UPGM[card.dataset.id], l = lvl(u.id), maxed = l >= u.max, plan = planBuy(u);
     card.querySelector('.lv').textContent = u.hire ? l + '/' + u.max : 'ур. ' + l + '/' + u.max;
     card.querySelector('.ef').textContent = u.hire ? u.desc + (maxed ? ' · максимум' : '') : maxed ? u.f(u.val(l)) + ' · максимум' : u.f(u.val(l)) + ' → ' + u.f(u.val(l + plan.n));
@@ -300,6 +314,7 @@ function refreshShop() {
   });
 }
 function hasAffordable() {
+  for (const p of PERKS) if (plvl(p.id) < p.max && goldFree() >= perkCost(p.id)) return true;
   for (const u of UPG) {
     if (!upgVisible(u) || upgMaxed(u.id)) continue;
     if (S.money >= upgCost(u.id)) return true;
@@ -312,9 +327,11 @@ function updateChips() {
   const box = $('boosts');
   let sig = '';
   for (const k in BO) if (BO[k] > 0) sig += k + Math.ceil(BO[k]);
+  if (FAIR.left > 0) sig += 'fair' + FAIR.item + Math.ceil(FAIR.left);
   if (sig === UI.last.chips) return;
   UI.last.chips = sig;
   let html = '';
+  if (FAIR.left > 0) html += '<div class="chip">🎪 Ярмарка: ' + ITEMS[FAIR.item].n + ' ×3<b>' + Math.ceil(FAIR.left) + '</b></div>';
   for (const k in BO) if (BO[k] > 0) html += '<div class="chip">' + BOOSTS[k].ic + ' ' + BOOSTS[k].name + '<b>' + Math.ceil(BO[k]) + '</b></div>';
   box.innerHTML = html;
 }
@@ -365,7 +382,13 @@ function uiInit() {
   $('list').addEventListener('click', e => {
     if (e.target.closest('#bPrestige')) { openPrestige(); return; }
     const btn = e.target.closest('.buy'); if (!btn) return;
-    const card = btn.closest('.card'); if (!card) return;
+    const pc = btn.closest('.perk');
+    if (pc) {
+      if (buyPerk(pc.dataset.perk)) { Sfx.play('buy'); saveGame(); fxConfetti(P.x, P.y - 40, 14); }
+      else { Sfx.play('err'); btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake'); }
+      refreshShop(); return;
+    }
+    const card = btn.closest('.card'); if (!card || !card.dataset.id) return;
     const u = UPGM[card.dataset.id];
     if (upgMaxed(u.id)) return;
     const plan = planBuy(u);

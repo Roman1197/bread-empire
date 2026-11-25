@@ -10,9 +10,9 @@ A mobile-first idle/tycoon browser game. You run around a farm, harvest crops, p
 | 🍓 Ягодная поляна | berries | Джемоварня → jam | Кондитерская → cake (jam + flour) |
 | 🎃 Тыквенная ферма | pumpkins | Пресс для пюре → purée | Пирожковая → pie |
 | 🌻 Подсолнечное поле | sunflowers | Пасека → honey | Медовая пекарня → honey cake |
-| 🍫 Какао-плантация | cocoa | Шоколадный чан → chocolate | Конфетная фабрика → truffles |
+| 🍫 Какао-плантация | cocoa | Шоколадный чан → chocolate | Конфетная фабрика → truffles (chocolate + honey) |
 
-Features: helpers (harvesters, couriers, loaders), customers with orders at the market (bring what they ask for yourself and get a tip), a per-district production mix (how much of the harvest is sold raw or processed into each product), bonus crates, offline income, prestige ("golden ears", +20% income each), cloud save and a shared leaderboard.
+Features: helpers (harvesters, couriers, loaders), customers with orders at the market (bring what they ask for yourself and get a tip), a per-district production mix (how much of the harvest is sold raw or processed into each product), bonus crates, offline income, prestige ("golden ears", +20% income each, also spent in the golden-ear shop on permanent perks), fairs (one product sells ×3 for 45 s), cloud save and a shared leaderboard.
 
 ## Structure
 
@@ -64,5 +64,6 @@ node stages.js     # districts 4–5, old-save migration
 node mix.js        # production mix routing and UI
 node cake.js       # cake = jam + flour (second ingredient)
 node orders.js     # customers with orders
+node next.js       # golden-ear shop, fairs, truffles = chocolate + honey
 node bot.js 9000 0.12 q 1 600 '' '' all   # economy bot: time to build every district
 ```

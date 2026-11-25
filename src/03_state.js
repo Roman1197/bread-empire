@@ -14,7 +14,8 @@ function newState() {
       procs: [{ built: false, in: 0, in2: 0, out: 0, prog: 0 }, { built: false, in: 0, in2: 0, out: 0, prog: 0 }],
     })),
     stats: { harvested: 0, sold: 0, soldBy: {}, made: {}, crates: 0 },
-    mix: CHAINS.map(() => [0, 0, 100]),   /* % of each district's harvest sold as crop / product 1 / product 2 */
+    mix: CHAINS.map(() => [0, 0, 100]),
+    perk: {}, gspent: 0,                  /* golden-ear shop: levels and ears spent (the income bonus counts all ears) */   /* % of each district's harvest sold as crop / product 1 / product 2 */
     autoRate: 0, sound: true, intro: false,
   };
 }
@@ -71,21 +72,43 @@ CHAINS.forEach((c, i) => {
   });
 });
 
+/* ---- golden-ear shop: permanent perks that survive every new farm ---- */
+const PERKS = [
+  { id: 'pstart', ic: '💰', name: 'Стартовый капитал', desc: 'Новая ферма начинается с деньгами', max: 5, val: l => [0, 1000, 20000, 300000, 4e6, 5e7][l], f: v => '$' + fmt(v) },
+  { id: 'pbag', ic: '🎒', name: 'Бездонный рюкзак', desc: 'Рюкзак вмещает больше', max: 5, val: l => 6 * l, f: v => '+' + v + ' шт' },
+  { id: 'pteam', ic: '🏃', name: 'Опытная команда', desc: 'Помощники бегают быстрее', max: 5, val: l => 1 + 0.12 * l, f: v => '×' + v.toFixed(2) },
+  { id: 'pproc', ic: '⚙️', name: 'Мастера цехов', desc: 'Все цеха работают быстрее', max: 5, val: l => 1 + 0.15 * l, f: v => '×' + v.toFixed(2) },
+  { id: 'ptip', ic: '🎁', name: 'Щедрые покупатели', desc: 'Больше чаевых, покупатели терпеливее', max: 5, val: l => 1 + 0.4 * l, f: v => '×' + v.toFixed(1) },
+];
+const PERKM = {}; PERKS.forEach(p => { PERKM[p.id] = p; });
+const PERK_COST = [2, 4, 7, 11, 16];
+const plvl = id => ((S.perk && S.perk[id]) | 0);
+const pval = id => PERKM[id].val(plvl(id));
+const perkCost = id => PERK_COST[plvl(id)];
+const goldFree = () => Math.max(0, (S.gold | 0) - (S.gspent | 0));
+function buyPerk(id) {
+  const p = PERKM[id], l = plvl(id);
+  if (!p || l >= p.max || goldFree() < PERK_COST[l]) return false;
+  S.gspent = (S.gspent | 0) + PERK_COST[l];
+  S.perk[id] = l + 1;
+  return true;
+}
+
 /* ---- derived values ---- */
 const lvl = id => (S.upg[id] | 0);
 const uval = id => UPGM[id].val(S.upg[id] | 0);
 const upgCost = id => UPGM[id].costF(lvl(id));
 const upgMaxed = id => lvl(id) >= UPGM[id].max;
 const pSpeed = () => uval('spd') * (BO.speed > 0 ? 1.45 : 1);
-const pCap = () => Math.round(uval('cap'));
+const pCap = () => Math.round(uval('cap')) + pval('pbag');
 const pHInt = () => uval('hrate');
 const pHRad = () => uval('hrad');
-const wSpeed = () => uval('wspd') * (BO.work > 0 ? 1.5 : 1);
+const wSpeed = () => uval('wspd') * pval('pteam') * (BO.work > 0 ? 1.5 : 1);
 const wCap = () => Math.round(uval('wcap'));
 const priceMult = () => uval('price') * (1 + PRESTIGE_BONUS * S.gold) * (BO.income > 0 ? 2 : 1);
 const growTime = i => uval('grow' + i) / (BO.grow > 0 ? 3 : 1);
 const nPlots = i => Math.round(uval('plots' + i));
-const procRate = (i, k) => uval((k === 0 ? 'rate1_' : 'rate2_') + i);
+const procRate = (i, k) => uval((k === 0 ? 'rate1_' : 'rate2_') + i) * pval('pproc');
 /* production mix: share (0..1) of items at stage st (0 crop, 1 product 1) that should go on to the next workshop */
 function mixOf(i) { const m = S.mix && S.mix[i]; return m && m.length === 3 ? m : [0, 0, 100]; }
 function mixQ(i, st) {

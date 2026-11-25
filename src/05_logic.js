@@ -111,7 +111,7 @@ function transfer(a, dt, fn, interval) {
 function doSell(a, force) {
   const it = takeOne(a, force ? () => true : t => marketAccepts(t) || (a.isP && orderFor(t)));
   if (!it) return false;
-  const m = W.market, v = ITEMS[it.t].v * priceMult();
+  const m = W.market, v = ITEMS[it.t].v * priceMult() * fairMult(it.t);
   addMoney(v, a);
   if (a.isP) orderProgress(it.t);
   S.stats.sold++; S.stats.soldBy[it.t] = (S.stats.soldBy[it.t] | 0) + 1;
@@ -332,7 +332,7 @@ function updateZones(dt) {
     const moved = transfer(P, dt, () => doDeposit(P, pr) || doCollect(P, pr), 0.05);
     if (!moved && P.fullT <= 0) {
       if (P.carry.some(it => it.t === pr.inType || it.t === pr.exType) && !P.carry.some(it => takes(pr, it.t))) { ftext(pr.zx, pr.zy - 52, 'Склад полон', { color: '#ffb3a8', size: 14 }); P.fullT = 1.6; }
-      else if (pr.exType && pr.st.in >= 1 && pr.st.in2 < 1) { ftext(pr.zx, pr.zy - 52, 'Нужна ' + ITEMS[pr.exType].n.toLowerCase() + ' с мельницы', { color: '#ffe9a8', size: 14, life: 1.6 }); P.fullT = 2.5; }
+      else if (pr.exType && pr.st.in >= 1 && pr.st.in2 < 1) { ftext(pr.zx, pr.zy - 52, 'Привези сюда: ' + ITEMS[pr.exType].n, { color: '#ffe9a8', size: 14, life: 1.6 }); P.fullT = 2.5; }
       else if (pr.st.out >= 1 && P.carry.length >= pCap()) { ftext(P.x, P.y - 70, 'Рюкзак полон', { color: '#ffb3a8', size: 14 }); P.fullT = 1.6; }
     }
     return;
@@ -487,7 +487,7 @@ const ORD = { t: 12 };
 const ordersOn = () => S.ch[0].procs[1].built || S.prestiges > 0;
 const orderMax = () => 1 + (S.ch[1].unlocked ? 1 : 0) + (S.ch[2].unlocked ? 1 : 0);
 function orderFor(t) { for (const o of W.orders) if (o.st === 'wait' && o.t === t && o.got < o.n) return o; return null; }
-function orderTip(o) { return Math.round(Math.max(o.n * ITEMS[o.t].v * priceMult() * 2, inc.rate * 12, 30)); }
+function orderTip(o) { return Math.round(Math.max(o.n * ITEMS[o.t].v * priceMult() * 2, inc.rate * 12, 30) * pval('ptip')); }
 function orderTypes() {
   const out = [];
   CHAINS.forEach((c, i) => {
@@ -509,7 +509,7 @@ function newOrder() {
   const sx = ORDER_SPOTS[spot][0] < 0 ? -1 : 1, cols = ['#5b8def', '#e0568f', '#38c26b', '#a56cf0', '#ff8a3d', '#2bb5a0'];
   const o = {
     id: nextId++, isP: false, x: sx * rnd(300, 340), y: rnd(110, 160), vx: 0, vy: 0, face: -sx, walk: 0, spawn: 1, swing: 0, carry: [],
-    col: cols[rndi(0, cols.length - 1)], skin: rndi(0, 3), spot, t, n, got: 0, st: 'in', pat: 0, patMax: 75 + n * 2.5, side: sx, pop: 0,
+    col: cols[rndi(0, cols.length - 1)], skin: rndi(0, 3), spot, t, n, got: 0, st: 'in', pat: 0, patMax: (75 + n * 2.5) * (1 + 0.2 * plvl('ptip')), side: sx, pop: 0,
   };
   o.pat = o.patMax;
   W.orders.push(o);
@@ -548,6 +548,33 @@ function updateOrders(dt) {
       if (o.pat <= 0) { o.st = 'out'; o.sad = true; ftext(o.x, o.y - 80, 'Не дождался…', { color: '#ffb3a8', size: 14, life: 1.4 }); }
     } else if (moveTo(o, o.side * 340, 150, 105, dt) < 8 || Math.abs(o.x) > 330) W.orders.splice(i, 1);
   }
+}
+
+/* ---------- fair: one product sells at triple price for a short while ---------- */
+const FAIR = { t: 150, item: null, left: 0, dur: 45 };
+const fairMult = t => (FAIR.left > 0 && FAIR.item === t ? 3 : 1);
+function startFair(t) {
+  if (!t) {
+    const types = [];
+    CHAINS.forEach((c, i) => {
+      if (!S.ch[i].unlocked) return;
+      if (S.ch[i].procs[0].built) types.push(c.it1);
+      if (S.ch[i].procs[1].built) types.push(c.it2);
+    });
+    if (!types.length) return false;
+    t = types[rndi(0, types.length - 1)];
+  }
+  FAIR.item = t; FAIR.left = FAIR.dur;
+  banner('Ярмарка!', ITEMS[t].n + ' продаётся втрое дороже');
+  toast('Ярмарка: ' + ITEMS[t].n + ' ×3 на ' + FAIR.dur + ' с. Неси на рынок!', 'good');
+  Sfx.play('boost');
+  return true;
+}
+function updateFair(dt) {
+  if (FAIR.left > 0) { FAIR.left = Math.max(0, FAIR.left - dt); if (FAIR.left === 0) FAIR.item = null; return; }
+  if (!ordersOn()) return;
+  FAIR.t -= dt;
+  if (FAIR.t <= 0) { FAIR.t = rnd(150, 240); startFair(); }
 }
 
 /* ---------- crates & boosts ---------- */
@@ -658,6 +685,7 @@ function update(dt) {
   updateWorkers(dt);
   updateMarket(dt);
   updateOrders(dt);
+  updateFair(dt);
   updateCrates(dt);
   updateBoosts(dt);
   updateInc(dt);
@@ -668,7 +696,7 @@ function update(dt) {
 
 /* ---------- prestige & reset ---------- */
 function resetRuntime() {
-  ORD.t = 12;
+  ORD.t = 12; FAIR.t = 150; FAIR.left = 0; FAIR.item = null;
   for (const k in BO) BO[k] = 0;
   P.x = -110; P.y = 56; P.vx = P.vy = 0; P.carry = []; P.hcd = 0; P.tcd = 0;
   inc.acc = inc.work = inc.t = inc.rate = 0;
@@ -682,6 +710,8 @@ function doPrestige() {
   S = newState();
   S.gold = old.gold + gain; S.prestiges = old.prestiges + 1; S.sound = old.sound; S.intro = true;
   if (old.mix) S.mix = old.mix.map(m => m.slice());   /* the player's production mix survives a new farm */
+  S.perk = Object.assign({}, old.perk || {}); S.gspent = old.gspent | 0;
+  S.money = pval('pstart');
   S.totalEarned = old.totalEarned; S.time = old.time;
   S.goal = 4;
   resetRuntime();
