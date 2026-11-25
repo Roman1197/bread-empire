@@ -574,6 +574,28 @@ function drawProcBadge(c, p) {
   drawItem(c, p.outType, ax + 19, y, 0.85); txt(c, b, ax + 30 + wb / 2, y + 0.5, 12, '#fff', null);
   if (p.working) { rr(c, x0 + 6, y + 13, w - 12, 4, 2); c.fillStyle = 'rgba(0,0,0,.35)'; c.fill(); rr(c, x0 + 6, y + 13, (w - 12) * clamp(st.prog, 0, 1), 4, 2); c.fillStyle = '#ffd23f'; c.fill(); }
 }
+function drawOrderBubble(c, o) {
+  if (o.st === 'out' && !o.sad && o.got < o.n) return;
+  const s = 1 + o.pop * 0.18, x = o.x, y = o.y - 66;
+  const done = o.got >= o.n, label = done ? '' : o.got + '/' + o.n;
+  c.save(); c.translate(x, y); c.scale(s, s);
+  c.font = '900 13px ' + FONT;
+  const w = done ? 34 : 40 + c.measureText(label).width, h = 30;
+  c.fillStyle = 'rgba(0,0,0,.18)'; rr(c, -w / 2, -h / 2 + 2, w, h, 12); c.fill();
+  c.fillStyle = o.sad ? '#ffe1dc' : '#fff'; rr(c, -w / 2, -h / 2, w, h, 12); c.fill();
+  c.beginPath(); c.moveTo(-6, h / 2 - 1); c.lineTo(6, h / 2 - 1); c.lineTo(0, h / 2 + 8); c.closePath(); c.fill();
+  if (done) txt(c, '♥', 0, 1, 18, '#ff5b7a', null);
+  else {
+    drawItem(c, o.t, -w / 2 + 16, 0, 1.05);
+    txt(c, label, -w / 2 + 30 + (w - 36) / 2, 1, 13, '#26352b', null);
+  }
+  if (o.st === 'wait') {
+    const f = clamp(o.pat / o.patMax, 0, 1);
+    rr(c, -w / 2 + 6, h / 2 - 6, w - 12, 3.5, 2); c.fillStyle = '#e3edd9'; c.fill();
+    rr(c, -w / 2 + 6, h / 2 - 6, (w - 12) * f, 3.5, 2); c.fillStyle = f > 0.5 ? '#38c26b' : f > 0.25 ? '#ffb02e' : '#ff5b4a'; c.fill();
+  }
+  c.restore();
+}
 function drawCoverSign(c, i) {
   const cv = CHAINS[i].cover, x = (cv.x0 + cv.x1) / 2, y = (cv.y0 + cv.y1) / 2;
   c.font = '900 13.5px ' + FONT;
@@ -664,6 +686,7 @@ function render() {
   drawList.push({ y: P.y, k: 4, o: P });
   for (const w of W.workers) drawList.push({ y: w.y, k: 5, o: w });
   for (const cu of W.customers) drawList.push({ y: cu.y, k: 7, o: cu });
+  for (const o of W.orders) drawList.push({ y: o.y, k: 7, o });
   for (const cr of W.crates) drawList.push({ y: cr.y, k: 8, o: cr });
   drawList.sort((a, b) => a.y - b.y);
   for (const e of drawList) {
@@ -682,7 +705,9 @@ function render() {
   /* overlay in world space */
   for (const pd of W.pads) drawPadLabel(c, pd);
   for (const row of W.procs) for (const pr of row) if (pr.st.built && pr.spawn >= 1) drawProcBadge(c, pr);
+  for (const o of W.orders) drawOrderBubble(c, o);
   if (UI.tg) drawArrow(c, UI.tg.x, UI.tg.y, 58, '#ffd23f');
+  else if (P.zone !== W.market && W.orders.some(o => o.st === 'wait' && P.carry.some(it => it.t === o.t))) drawArrow(c, W.market.zx, W.market.zy, 64, '#7ad7ff');
   if (W.crates.length) drawArrow(c, W.crates[0].x, W.crates[0].y, 76, '#ff7ab8');
   /* drifting cloud shadows */
   c.fillStyle = 'rgba(10,50,20,.06)';

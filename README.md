@@ -12,7 +12,7 @@ A mobile-first idle/tycoon browser game. You run around a farm, harvest crops, p
 | 🌻 Подсолнечное поле | sunflowers | Пасека → honey | Медовая пекарня → honey cake |
 | 🍫 Какао-плантация | cocoa | Шоколадный чан → chocolate | Конфетная фабрика → truffles |
 
-Features: helpers (harvesters, couriers, loaders), a per-district production mix (how much of the harvest is sold raw or processed into each product), bonus crates, offline income, prestige ("golden ears", +20% income each), cloud save and a shared leaderboard.
+Features: helpers (harvesters, couriers, loaders), customers with orders at the market (bring what they ask for yourself and get a tip), a per-district production mix (how much of the harvest is sold raw or processed into each product), bonus crates, offline income, prestige ("golden ears", +20% income each), cloud save and a shared leaderboard.
 
 ## Structure
 
@@ -63,5 +63,6 @@ node board.js      # leaderboard (mocked db)
 node stages.js     # districts 4–5, old-save migration
 node mix.js        # production mix routing and UI
 node cake.js       # cake = jam + flour (second ingredient)
+node orders.js     # customers with orders
 node bot.js 9000 0.12 q 1 600 '' '' all   # economy bot: time to build every district
 ```

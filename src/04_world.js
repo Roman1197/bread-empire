@@ -1,5 +1,5 @@
 /* ===== 04 world: entities built from config + state ===== */
-const W = { fields: [], procs: [], pads: [], trees: [], decor: [], market: null, workers: [], customers: [], crates: [] };
+const W = { fields: [], procs: [], pads: [], trees: [], decor: [], market: null, workers: [], customers: [], orders: [], crates: [] };
 let nextId = 1;
 
 function buildWorld() {
@@ -10,7 +10,7 @@ function buildWorld() {
   W.procs = CHAINS.map((c, i) => [makeProc(c, i, 0), makeProc(c, i, 1)]);
   W.pads = [];
   CHAINS.forEach(makePads);
-  W.workers = []; W.customers = []; W.crates = [];
+  W.workers = []; W.customers = []; W.orders = []; W.crates = [];
   makeTrees();
   makeDecor();
   syncActiveTiles(false);

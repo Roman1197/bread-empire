@@ -109,10 +109,11 @@ function transfer(a, dt, fn, interval) {
   return n;
 }
 function doSell(a, force) {
-  const it = takeOne(a, force ? () => true : marketAccepts);
+  const it = takeOne(a, force ? () => true : t => marketAccepts(t) || (a.isP && orderFor(t)));
   if (!it) return false;
   const m = W.market, v = ITEMS[it.t].v * priceMult();
   addMoney(v, a);
+  if (a.isP) orderProgress(it.t);
   S.stats.sold++; S.stats.soldBy[it.t] = (S.stats.soldBy[it.t] | 0) + 1;
   m.bounce = 1; m.pend += v; m.pendN++;
   const top = stackTop(a);
@@ -319,7 +320,7 @@ function updateZones(dt) {
   if (dist(P.x, P.y, m.zx, m.zy) < m.zr) {
     P.zone = m;
     const sold = transfer(P, dt, () => doSell(P), 0.06);
-    if (!sold && P.carry.length && P.fullT <= 0 && !P.carry.some(it => marketAccepts(it.t))) {
+    if (!sold && P.carry.length && P.fullT <= 0 && !P.carry.some(it => marketAccepts(it.t) || orderFor(it.t))) {
       const sk = sinkFor(P.carry[P.carry.length - 1].t);
       if (sk && sk.pr) { ftext(P.x, P.y - 78, sk.pr.name + ' ждёт этот товар', { color: '#ffe9a8', size: 14, life: 1.5 }); P.fullT = 2; }
     }
@@ -480,6 +481,75 @@ function updateMarket(dt) {
   }
 }
 
+/* ---------- customers with orders: bring what they ask for yourself, get a tip ---------- */
+const ORDER_SPOTS = [[-104, 40], [104, 40], [-164, 74]];
+const ORD = { t: 12 };
+const ordersOn = () => S.ch[0].procs[1].built || S.prestiges > 0;
+const orderMax = () => 1 + (S.ch[1].unlocked ? 1 : 0) + (S.ch[2].unlocked ? 1 : 0);
+function orderFor(t) { for (const o of W.orders) if (o.st === 'wait' && o.t === t && o.got < o.n) return o; return null; }
+function orderTip(o) { return Math.round(Math.max(o.n * ITEMS[o.t].v * priceMult() * 2, inc.rate * 12, 30)); }
+function orderTypes() {
+  const out = [];
+  CHAINS.forEach((c, i) => {
+    if (!S.ch[i].unlocked) return;
+    const w = 1 + i;                                    /* newer districts are asked for more often */
+    out.push([c.crop, w]);
+    if (S.ch[i].procs[0].built) out.push([c.it1, 2 * w]);
+    if (S.ch[i].procs[1].built) out.push([c.it2, 3 * w]);
+  });
+  return out.filter(([t]) => !W.orders.some(o => o.t === t && o.st !== 'out'));
+}
+function newOrder() {
+  const spot = ORDER_SPOTS.findIndex((s, k) => !W.orders.some(o => o.spot === k));
+  const types = orderTypes();
+  if (spot < 0 || !types.length) return null;
+  let r = Math.random() * types.reduce((a, x) => a + x[1], 0), t = types[0][0];
+  for (const [tt, w] of types) { r -= w; if (r <= 0) { t = tt; break; } }
+  const n = clamp(Math.round(pCap() * rnd(0.3, 0.65)), 4, 40);
+  const sx = ORDER_SPOTS[spot][0] < 0 ? -1 : 1, cols = ['#5b8def', '#e0568f', '#38c26b', '#a56cf0', '#ff8a3d', '#2bb5a0'];
+  const o = {
+    id: nextId++, isP: false, x: sx * rnd(300, 340), y: rnd(110, 160), vx: 0, vy: 0, face: -sx, walk: 0, spawn: 1, swing: 0, carry: [],
+    col: cols[rndi(0, cols.length - 1)], skin: rndi(0, 3), spot, t, n, got: 0, st: 'in', pat: 0, patMax: 75 + n * 2.5, side: sx, pop: 0,
+  };
+  o.pat = o.patMax;
+  W.orders.push(o);
+  toast('Покупатель ждёт у рынка: ' + n + ' × ' + ITEMS[t].n, 'good');
+  Sfx.play('pop');
+  return o;
+}
+function orderProgress(t) {
+  const o = orderFor(t);
+  if (!o) return;
+  o.got++; o.pop = 1;
+  if (o.got < o.n) return;
+  const tip = orderTip(o);
+  addMoney(tip, P);
+  S.stats.orders = (S.stats.orders | 0) + 1;
+  o.st = 'out';
+  ftext(o.x, o.y - 96, '+$' + fmt(tip) + ' чаевые', { color: '#ffe066', size: 20, life: 1.6 });
+  coinsToHud(7, o.x, o.y - 50); fxConfetti(o.x, o.y - 60, 16);
+  for (let i = 0; i < 3; i++) part(o.x + rnd(-10, 10), o.y - 50, { vy: -rnd(25, 45), life: 1, size: 6, color: '#ff5b7a', kind: 'heart' });
+  Sfx.play('goal');
+}
+function updateOrders(dt) {
+  if (ordersOn()) {
+    ORD.t -= dt;
+    if (ORD.t <= 0) {
+      ORD.t = rnd(22, 40);
+      if (W.orders.filter(o => o.st !== 'out').length < orderMax()) newOrder();
+    }
+  }
+  for (let i = W.orders.length - 1; i >= 0; i--) {
+    const o = W.orders[i], sp = ORDER_SPOTS[o.spot];
+    o.pop = Math.max(0, o.pop - dt * 4);
+    if (o.st === 'in') { if (moveTo(o, sp[0], sp[1], 95, dt) < 5) { o.st = 'wait'; o.face = sp[0] < 0 ? 1 : -1; } }
+    else if (o.st === 'wait') {
+      o.vx = 0; o.vy = 0; o.pat -= dt;
+      if (o.pat <= 0) { o.st = 'out'; o.sad = true; ftext(o.x, o.y - 80, 'Не дождался…', { color: '#ffb3a8', size: 14, life: 1.4 }); }
+    } else if (moveTo(o, o.side * 340, 150, 105, dt) < 8 || Math.abs(o.x) > 330) W.orders.splice(i, 1);
+  }
+}
+
 /* ---------- crates & boosts ---------- */
 function insideRects(x, y, rects, m) {
   for (const r of rects) if (x > r.x0 - m && x < r.x1 + m && y > r.y0 - m && y < r.y1 + m) return true;
@@ -587,6 +657,7 @@ function update(dt) {
   updateProcs(dt);
   updateWorkers(dt);
   updateMarket(dt);
+  updateOrders(dt);
   updateCrates(dt);
   updateBoosts(dt);
   updateInc(dt);
@@ -597,6 +668,7 @@ function update(dt) {
 
 /* ---------- prestige & reset ---------- */
 function resetRuntime() {
+  ORD.t = 12;
   for (const k in BO) BO[k] = 0;
   P.x = -110; P.y = 56; P.vx = P.vy = 0; P.carry = []; P.hcd = 0; P.tcd = 0;
   inc.acc = inc.work = inc.t = inc.rate = 0;
