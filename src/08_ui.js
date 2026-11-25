@@ -285,7 +285,7 @@ function renderShop() {
   items.forEach(e => {
     if (e.t === 'sec') html += '<div class="sec">' + e.text + '</div>';
     else if (e.t === 'mix') html += mixCardHtml(e.i, e.b2);
-    else html += '<div class="card" data-id="' + e.u.id + '"><div class="ic">' + e.u.ic + '</div><div class="mid"><div class="nm">' + e.u.name + '<span class="lv"></span></div><div class="ef"></div><div class="bar"><i></i></div></div><button class="buy"><i class="coin s"></i><b></b></button></div>';
+    else html += '<div class="card" data-id="' + e.u.id + '"><div class="ic">' + e.u.ic + '<em>?</em></div><div class="mid"><div class="nm">' + e.u.name + '<span class="lv"></span></div><div class="ef"></div><div class="bar"><i></i></div></div><button class="buy"><i class="coin s"></i><b></b></button></div>';
   });
   if (!html) html = L('<div class="empty">Пока улучшать нечего. Строй и открывай новое!</div>');
   list.innerHTML = html;
@@ -317,6 +317,7 @@ function refreshShop() {
     card.querySelector('.lv').textContent = u.hire ? l + '/' + u.max : L('ур. ') + l + '/' + u.max;
     card.querySelector('.ef').textContent = u.hire ? u.desc + (maxed ? L(' · максимум') : '') : maxed ? u.f(u.val(l)) + L(' · максимум') : u.f(u.val(l)) + '' + ARW + '' + u.f(u.val(l + plan.n));
     card.querySelector('.bar i').style.width = (l / u.max * 100) + '%';
+    card.classList.toggle('nw', !seen(upgKey(u.id)) && !maxed);
     const btn = card.querySelector('.buy');
     if (maxed) { btn.className = 'buy done'; btn.querySelector('b').textContent = L('МАКС'); btn.querySelector('.coin').style.display = 'none'; }
     else {
@@ -325,6 +326,17 @@ function refreshShop() {
       btn.querySelector('b').textContent = (plan.n > 1 ? '×' + plan.n + ' ' : '') + fmt(plan.cost);
     }
   });
+}
+/* bought: the card bounces, the new value flies up, and a sparkle shows on the farm */
+function upgPop(card, u, n) {
+  card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop');
+  const f = document.createElement('div'); f.className = 'flt';
+  f.textContent = u.hire ? '+' + n : u.f(u.val(lvl(u.id)));
+  card.appendChild(f); setTimeout(() => f.remove(), 950);
+  const tg = u.ch !== undefined && u.tab === 'farm' ? W.fields[u.ch] : null;
+  const x = tg ? tg.cx : P.x, y = tg ? tg.cy - 40 : P.y - 60;
+  fxConfetti(x, y, 10);
+  ftext(x, y - 20, u.ic + ' ' + (u.hire ? '+' + n : u.f(u.val(lvl(u.id)))), { color: '#e8ffd9', size: 18, life: 1.3 });
 }
 function hasAffordable() {
   for (const p of PERKS) if (plvl(p.id) < p.max && goldFree() >= perkCost(p.id)) return true;
@@ -353,6 +365,7 @@ function updateChips() {
 function uiSlow() {
   evTick();
   dailyTick();
+  introTick();
   achCheck();
   setText('rate', '+' + fmt(inc.rate) + L('/с'));
   const gi = goalInfo();
@@ -406,6 +419,8 @@ function uiInit() {
     if (e.target.closest('#bRestore')) { monetRestore(); return; }
     const pb = e.target.closest('.pbuy');
     if (pb) { monetBuy(pb.closest('.prm').dataset.prod); return; }
+    const ic = e.target.closest('.card[data-id] .ic');
+    if (ic) { Sfx.init(); introExplain(UPGM[ic.closest('.card').dataset.id]); return; }
     const btn = e.target.closest('.buy'); if (!btn) return;
     const pc = btn.closest('.perk');
     if (pc) {
@@ -420,6 +435,8 @@ function uiInit() {
     if (S.money < plan.cost) { Sfx.play('err'); btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake'); return; }
     for (let i = 0; i < plan.n; i++) buyUpg(u.id, false);
     Sfx.play('buy');
+    upgPop(card, u, plan.n);
+    introUpg(u);
     if (navigator.vibrate) { try { navigator.vibrate(12); } catch (er) { /* ignore */ } }
     refreshShop();
   });

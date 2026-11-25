@@ -805,6 +805,7 @@ function doPrestige() {
   S.prem = Object.assign({}, old.prem || {}); S.gbuy = old.gbuy | 0;   /* purchases are never lost */
   if (old.daily) S.daily = old.daily;
   S.name = old.name || '';
+  S.seen = old.seen || {};
   S.ev = old.ev || null;
   S.life = old.life || {}; S.ach = old.ach || {}; S.vib = old.vib !== false; S.music = old.music !== false; S.notif = old.notif !== false; S.notifAsked = !!old.notifAsked;
   S.money = pval('pstart');
