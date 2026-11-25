@@ -7,7 +7,7 @@ CHAINS.forEach((c, i) => { ITEM_CHAIN[c.crop] = { ch: i, st: 0 }; ITEM_CHAIN[c.i
 
 function newState() {
   return {
-    v: 1, gv: 2, money: 0, totalEarned: 0, runEarned: 0, gold: 0, prestiges: 0,
+    v: 1, gv: 3, money: 0, totalEarned: 0, runEarned: 0, gold: 0, prestiges: 0,
     time: 0, saved: Date.now(), goal: 0, upg: {}, pads: {},
     ch: CHAINS.map((c, i) => ({
       unlocked: i === 0,
@@ -71,6 +71,10 @@ CHAINS.forEach((c, i) => {
     const R = ROLES[role];
     U({ id: hireId(role, i), tab: 'team', ch: i, hire: role, ic: R.ic, name: R.name, desc, need, max: R.max, base: R.base * cs, g: R.g, val: l => l, f: v => String(v), onBuy: () => syncWorkers(true) });
   });
+  /* manager: fills this district's customer orders by himself. Deliberately expensive: it automates the one hands-on job left */
+  U({ id: 'mg' + i, tab: 'team', ch: i, hire: 'm', mgr: true, ic: '👔', name: 'Управляющий',
+    desc: 'Следит за покупателями и сам готовит и приносит их заказы: ' + [c.crop, c.it1, c.it2].map(t => ITEMS[t].n.toLowerCase()).join(', '),
+    need: () => S.ch[0].procs[1].built || S.prestiges > 0, max: 1, base: niceNum(c.cost2 * 6), g: 1, val: l => l, f: v => String(v), onBuy: () => syncWorkers(true) });
 });
 
 /* ---- golden-ear shop: permanent perks that survive every new farm ---- */
@@ -88,6 +92,8 @@ const pval = id => PERKM[id].val(plvl(id));
 const perkCost = id => PERK_COST[plvl(id)];
 const goldFree = () => Math.max(0, (S.gold | 0) + (S.gbuy | 0) - (S.gspent | 0));
 const premX2 = () => !!(S.prem && S.prem.x2);
+const premMgr = () => !!(S.prem && S.prem.mgr);
+const mgrOwned = i => premMgr() || (S.upg['mg' + i] | 0) >= 1;
 function buyPerk(id) {
   const p = PERKM[id], l = plvl(id);
   if (!p || l >= p.max || goldFree() < PERK_COST[l]) return false;
@@ -125,6 +131,7 @@ const prestigeGain = () => Math.floor(Math.sqrt(Math.max(0, S.runEarned) / PREST
 
 function upgVisible(u) {
   if (u.ch !== undefined && !S.ch[u.ch].unlocked) return false;
+  if (u.mgr && premMgr()) return false;   /* bought for real money: every district has one already */
   return !u.need || u.need();
 }
 function buyUpg(id, free) {

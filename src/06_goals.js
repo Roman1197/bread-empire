@@ -42,6 +42,9 @@ goal({ t: () => 'Построй «' + CHAINS[3].n2 + '»: $' + fmt(CHAINS[3].cos
 goal({ t: () => 'Накопи $' + fmt(CHAINS[4].unlock) + ' и открой «' + CHAINS[4].name + '»', done: () => S.ch[4].unlocked, tg: () => padPos('u4'), r: 6000000 });
 goal({ t: () => 'Построй «' + CHAINS[4].n1 + '»: $' + fmt(CHAINS[4].cost1), done: () => S.ch[4].procs[0].built, tg: () => padPos('b1_4'), r: 12000000 });
 goal({ t: () => 'Построй «' + CHAINS[4].n2 + '»: $' + fmt(CHAINS[4].cost2), done: () => S.ch[4].procs[1].built, tg: () => padPos('b2_4'), r: 30000000 });
+goal({ t: () => 'Накопи $' + fmt(CHAINS[5].unlock) + ' и открой «' + CHAINS[5].name + '»', done: () => S.ch[5].unlocked, tg: () => padPos('u5'), r: 60000000 });
+goal({ t: () => 'Построй «' + CHAINS[5].n1 + '»: $' + fmt(CHAINS[5].cost1), done: () => S.ch[5].procs[0].built, tg: () => padPos('b1_5'), r: 120000000 });
+goal({ t: () => 'Построй «' + CHAINS[5].n2 + '»: $' + fmt(CHAINS[5].cost2), done: () => S.ch[5].procs[1].built, tg: () => padPos('b2_5'), r: 300000000 });
 goal({ t: () => 'Заработай $' + fmt(PRESTIGE_BASE * 100) + ' за одну ферму: это 10 золотых колосьев', done: () => prestigeGain() >= 10, prog: () => [S.runEarned, PRESTIGE_BASE * 100], tg: () => null, r: 0 });
 goal({ t: () => 'Новая ферма даёт +' + prestigeGain() + ' золотых колосьев. Загляни на вкладку «Золото»', done: () => false, tg: () => null, ui: 'shop', r: 0 });
 

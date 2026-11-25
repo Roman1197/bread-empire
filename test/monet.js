@@ -17,7 +17,7 @@ const MOCK = () => {
   let owned = [];
   const Purchases = {
     configure: async o => { __log.push('rc:' + o.apiKey); },
-    getProducts: async o => ({ products: o.productIdentifiers.map((id, i) => ({ identifier: id, priceString: ['₪11.90', '₪3.90', '₪19.90'][i] })) }),
+    getProducts: async o => ({ products: o.productIdentifiers.map((id, i) => ({ identifier: id, priceString: ['₪11.90', '₪14.90', '₪3.90', '₪19.90'][i] })) }),
     getCustomerInfo: async () => ({ customerInfo: { entitlements: { active: {} }, nonSubscriptionTransactions: owned.map(p => ({ productIdentifier: p })) } }),
     purchaseStoreProduct: async o => {
       if (window.__cancel) { const e = new Error('cancelled'); e.userCancelled = true; throw e; }
@@ -90,7 +90,7 @@ const MOCK = () => {
   await p3.evaluate(() => __g.setShop(true)); await p3.waitForTimeout(200);
   await p3.click('.tab[data-tab="prem"]'); await p3.waitForTimeout(300);
   const prices = await p3.$$eval('.prm[data-prod] .buy', x => x.map(e => e.textContent));
-  check(prices.join(',') === '₪11.90,₪3.90,₪19.90', '3b store prices shown in local currency', prices.join(','));
+  check(prices.join(',') === '₪11.90,₪14.90,₪3.90,₪19.90', '3b store prices shown in local currency', prices.join(','));
   await p3.click('#bAd'); await p3.waitForTimeout(500);
   const r6 = await p3.evaluate(() => ({ ad: Math.round(__g.BO.ad), log: __log.filter(x => /show|prep/.test(x)).length }));
   check(r6.ad >= 298 && r6.log >= 3, '3c real-ad flow: shown, rewarded, next ad preloaded', JSON.stringify(r6));

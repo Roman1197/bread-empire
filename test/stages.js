@@ -37,9 +37,9 @@ const check = (ok, name, info) => { if (!ok) fails++; console.log((ok ? 'PASS ' 
       u3: !!g.W.pads.find(x => x.id === 'u3' && x.visible()), u4: !!g.W.pads.find(x => x.id === 'u4' && x.visible()), text: g.goalInfo().text };
   });
   check(/Продолжить/.test(label), '1a old save shows Continue', label);
-  check(st.n === 5 && !st.l3 && !st.l4, '1b old save gets the two new districts, locked', JSON.stringify({ n: st.n, l3: st.l3, l4: st.l4 }));
-  check(st.goal === 18 && st.gv === 2, '1c goal index migrated to the new list', 'goal=' + st.goal + ' gv=' + st.gv);
-  check(/Подсолнечное поле/.test(st.text), '1d task points to the new district', st.text);
+  check(st.n === 6 && !st.l3 && !st.l4, '1b old save gets the two new districts, locked', JSON.stringify({ n: st.n, l3: st.l3, l4: st.l4 }));
+  check(st.goal === 18 && st.gv === 3, '1c goal index migrated to the new list', 'goal=' + st.goal + ' gv=' + st.gv);
+  check(/Цветочный луг/.test(st.text), '1d task points to the new district', st.text);
   check(st.u3 && !st.u4, '1e honey unlock pad visible, chocolate pad hidden', JSON.stringify({ u3: st.u3, u4: st.u4 }));
   check(st.gold === 1, '1f golden ears kept', st.gold);
 
@@ -79,7 +79,7 @@ const check = (ok, name, info) => { if (!ok) fails++; console.log((ok ? 'PASS ' 
   await p.evaluate(() => { for (let k = 0; k < 60; k++) __g.update(1 / 30); });
   const t4 = await p.evaluate(() => { const g = __g, S = g.S; return { b: S.ch[4].procs.map(x => x.built), goal: S.goal, text: g.goalInfo().text, trees: g.W.trees.filter(t => t.ch === 4).length }; });
   check(/^ok/.test(r4) && t4.b[0] && t4.b[1] && t4.trees === 0, '3a chocolate district unlocked and built', [r4, r5, r6].join(' / '));
-  check(t4.goal >= 24, '3b tasks move on to golden ears', t4.goal + ': ' + t4.text);
+  check(t4.goal === 24 && /Подсолнечное поле/.test(t4.text), '3b next task: the sunflower-oil district', t4.goal + ': ' + t4.text);
 
   // the player alone can run the new chains: carry sunflowers to the apiary
   const hand = await p.evaluate(() => {
@@ -103,7 +103,7 @@ const check = (ok, name, info) => { if (!ok) fails++; console.log((ok ? 'PASS ' 
   await p.click('text=Ферма');
   await p.waitForTimeout(300);
   const shop = await p.evaluate(() => document.body.innerText);
-  const iA = shop.search(/Какао-плантация/i), iB = shop.search(/Подсолнечное поле/i), iC = shop.search(/Пшеничное поле/i);
+  const iA = shop.search(/Какао-плантация/i), iB = shop.search(/Цветочный луг/i), iC = shop.search(/Пшеничное поле/i);
   check(iA >= 0 && iB > iA && iC > iB, '5 upgrades list has both new districts, newest first', [iA, iB, iC].join(' < '));
   await p.screenshot({ path: '/tmp/shots/s_shop.png' });
 

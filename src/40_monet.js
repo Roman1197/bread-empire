@@ -5,7 +5,8 @@
    other players in a browser see none of it. Bought ears only feed the Golden shop: they never raise
    the leaderboard or the +20% income bonus, so the leaderboard stays fair. */
 const PROD = [
-  { id: 'income_x2', kind: 'perm', ic: '🏆', name: 'Золотой амбар', desc: 'Весь доход ×2 навсегда, на всех фермах', demo: '$2.99' },
+  { id: 'income_x2', kind: 'perm', flag: 'x2', ic: '🏆', name: 'Золотой амбар', desc: 'Весь доход ×2 навсегда, на всех фермах', demo: '$2.99' },
+  { id: 'managers', kind: 'perm', flag: 'mgr', ic: '👔', name: 'Все управляющие', desc: 'Управляющий в каждом районе бесплатно, на всех фермах', demo: '$3.99' },
   { id: 'ears_10', kind: 'ears', n: 10, ic: '🌟', name: 'Горсть колосьев', desc: '+10 колосьев для Золотой лавки', demo: '$0.99' },
   { id: 'ears_60', kind: 'ears', n: 60, ic: '🌾', name: 'Сноп колосьев', desc: '+60 колосьев для Золотой лавки', demo: '$4.99' },
 ];
@@ -102,12 +103,17 @@ async function iapInit(Purchases) {
 /* permanent purchases come back from the store (new phone, full reset) */
 function applyEnt(ci) {
   if (!ci) return;
-  const act = (ci.entitlements && ci.entitlements.active) || {};
-  const owned = !!act.income_x2 || (ci.nonSubscriptionTransactions || []).some(t => t.productIdentifier === 'income_x2');
-  if (owned && !premX2()) { S.prem.x2 = true; saveGame(); }
+  const act = (ci.entitlements && ci.entitlements.active) || {}, tx = ci.nonSubscriptionTransactions || [];
+  let changed = false;
+  for (const p of PROD) {
+    if (p.kind !== 'perm') continue;
+    const owned = !!act[p.id] || tx.some(t => t.productIdentifier === p.id);
+    if (owned && !S.prem[p.flag]) { S.prem[p.flag] = true; changed = true; }
+  }
+  if (changed) { syncWorkers(true); saveGame(); }
 }
 function grant(p) {
-  if (p.kind === 'perm') { S.prem.x2 = true; banner(p.name + '!', p.desc); }
+  if (p.kind === 'perm') { S.prem[p.flag] = true; banner(p.name + '!', p.desc); syncWorkers(true); }
   else { S.gbuy = (S.gbuy | 0) + p.n; banner('+' + p.n + ' 🌟', 'Потрать их в «Золотой лавке»'); }
   Sfx.play('unlock'); fxConfetti(P.x, P.y - 40, 50);
   saveGame(); cloudPush(true);
@@ -115,7 +121,7 @@ function grant(p) {
 }
 async function monetBuy(id) {
   const p = PRODM[id];
-  if (!p || Monet.busy || (p.kind === 'perm' && premX2())) return;
+  if (!p || Monet.busy || (p.kind === 'perm' && S.prem[p.flag])) return;
   if (Monet.mode === 'demo') {
     showModal('Демо-покупка', '<p class="how">В приложении здесь откроется оплата Google Play или App Store (' + p.demo + '). Сейчас это демо для проверки: покупка бесплатная и действует только в твоей игре.</p>',
       [{ label: 'Купить (демо)', cls: 'gold', fn: () => grant(p) }, { label: 'Отмена', cls: 'main' }]);
@@ -137,7 +143,7 @@ async function monetBuy(id) {
 async function monetRestore() {
   if (Monet.mode === 'demo') { toast('Демо: в приложении здесь вернутся прошлые покупки', 'good'); return; }
   if (!Monet.rc) return;
-  try { const r = await Monet.rc.restorePurchases(); applyEnt(r && r.customerInfo); toast(premX2() ? 'Покупки восстановлены' : 'Покупок для восстановления нет', 'good'); }
+  try { const r = await Monet.rc.restorePurchases(); applyEnt(r && r.customerInfo); toast(premX2() || premMgr() ? 'Покупки восстановлены' : 'Покупок для восстановления нет', 'good'); }
   catch (e) { toast('Не удалось связаться с магазином', 'warn'); }
   refreshShop();
 }
@@ -168,7 +174,7 @@ function refreshPrem() {
   }
   $('list').querySelectorAll('.prm[data-prod]').forEach(card => {
     const p = PRODM[card.dataset.prod], btn = card.querySelector('.buy');
-    const owned = p.kind === 'perm' && premX2();
+    const owned = p.kind === 'perm' && !!S.prem[p.flag];
     btn.className = 'buy gb pbuy' + (owned ? ' done' : '');
     btn.querySelector('b').textContent = owned ? 'Куплено' : priceOf(p);
   });

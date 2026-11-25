@@ -448,7 +448,7 @@ function updateWorkers(dt) {
     if (w.spawn < 1) w.spawn = Math.min(1, w.spawn + dt * 3);
     w.swing = Math.max(0, w.swing - dt * 5);
     for (const it of w.carry) if (it.a < 1) it.a = Math.min(1, it.a + dt * 4.2);
-    if (w.role === 'h') updateHarvester(w, dt); else updateCourier(w, dt);
+    if (w.role === 'h') updateHarvester(w, dt); else if (w.role === 'm') updateManager(w, dt); else updateCourier(w, dt);
   }
 }
 
@@ -517,13 +517,13 @@ function newOrder() {
   Sfx.play('pop');
   return o;
 }
-function orderProgress(t) {
+function orderProgress(t, a) {
   const o = orderFor(t);
   if (!o) return;
   o.got++; o.pop = 1;
   if (o.got < o.n) return;
   const tip = orderTip(o);
-  addMoney(tip, P);
+  addMoney(tip, a || P);
   S.stats.orders = (S.stats.orders | 0) + 1;
   o.st = 'out';
   ftext(o.x, o.y - 96, '+$' + fmt(tip) + ' чаевые', { color: '#ffe066', size: 20, life: 1.6 });
@@ -548,6 +548,79 @@ function updateOrders(dt) {
       if (o.pat <= 0) { o.st = 'out'; o.sad = true; ftext(o.x, o.y - 80, 'Не дождался…', { color: '#ffb3a8', size: 14, life: 1.4 }); }
     } else if (moveTo(o, o.side * 340, 150, 105, dt) < 8 || Math.abs(o.x) > 330) W.orders.splice(i, 1);
   }
+}
+
+/* ---------- managers: take a waiting order of their district, get or make the goods, hand them over ---------- */
+function doSellOrder(a, o) {
+  const it = takeOne(a, t => t === o.t);
+  if (!it) return false;
+  const v = ITEMS[it.t].v * priceMult() * fairMult(it.t);
+  addMoney(v, a);
+  S.stats.sold++; S.stats.soldBy[it.t] = (S.stats.soldBy[it.t] | 0) + 1;
+  const top = stackTop(a);
+  fly(it.t, top.x, top.y, { x: o.x, y: o.y - 34 }, 0);
+  Sfx.play('coin', 1.15);
+  orderProgress(it.t, a);
+  return true;
+}
+function mgrHarvest(w, dt, spd) {
+  const f = W.fields[w.ch];
+  if (!w.tile || w.tile.res !== w || w.tile.g < 1 || !w.tile.active) {
+    releaseTile(w);
+    const tl = pickTile(f, w);
+    if (!tl) { walkTo(w, f.home.x + w.ox, f.home.y + w.oy, spd * 0.6, dt); return; }
+    w.tile = tl; tl.res = w; w.hcd = 0.15;
+  }
+  if (walkTo(w, w.tile.x, w.tile.y + 6, spd, dt) < 10) {
+    w.swing = 1; w.hcd -= dt;
+    if (w.hcd <= 0) { harvest(w, f, w.tile); releaseTile(w); }
+  }
+}
+/* move one step towards having n items of type t: collect it, or make it by feeding the workshop upstream */
+function mgrFetch(w, t, n, dt, spd) {
+  const info = ITEM_CHAIN[t];
+  if (info.st === 0) { mgrHarvest(w, dt, spd); return; }
+  const pr = W.procs[w.ch][info.st - 1];
+  const holdsIn = w.carry.some(c => c.t === pr.inType);
+  if (pr.st.out >= 1 || pr.st.in >= 1 || holdsIn) {
+    releaseTile(w);
+    if (walkTo(w, pr.zx + w.ox * 0.4, pr.zy + w.oy * 0.4, spd, dt) < pr.zr * 0.8) {
+      transfer(w, dt, () => doDeposit(w, pr) || (w.carry.filter(c => c.t === t).length < n && doCollect(w, pr)), 0.07);
+    }
+    return;
+  }
+  mgrFetch(w, pr.inType, n, dt, spd);   /* workshop is idle: bring it what it needs */
+}
+function updateManager(w, dt) {
+  const spd = wSpeed() * 1.1, cap = wCap();
+  let o = w.ord;
+  if (o && (o.st !== 'wait' || W.orders.indexOf(o) < 0)) { if (o.mg === w) o.mg = null; o = w.ord = null; w.st = 'idle'; }
+  if (!o) {
+    o = W.orders.find(x => x.st === 'wait' && !x.mg && ITEM_CHAIN[x.t] && ITEM_CHAIN[x.t].ch === w.ch);
+    if (o) { o.mg = w; w.ord = o; w.st = 'get'; ftext(w.x, w.y - 62, 'Заказ: ' + ITEMS[o.t].n, { color: '#ffe9a8', size: 13, life: 1.3 }); }
+  }
+  if (!o) {
+    releaseTile(w);
+    if (w.carry.length) {   /* leftovers from a finished order go to the market */
+      const m = W.market;
+      if (walkTo(w, m.zx + w.ox * 0.5, m.zy + w.oy * 0.5, spd, dt) < m.zr * 0.85) transfer(w, dt, () => doSell(w, true), 0.08);
+      return;
+    }
+    const h = mgrHome(w.ch);
+    walkTo(w, h.x, h.y, spd * 0.6, dt);
+    return;
+  }
+  const t = o.t, have = w.carry.filter(c => c.t === t).length, need = o.n - o.got - have;
+  if (w.st === 'go' || need <= 0 || (o.pat < 10 && have > 0) || (w.carry.length >= cap && have > 0)) {
+    w.st = 'go'; releaseTile(w);
+    if (walkTo(w, o.x - o.side * 24, o.y + 8, spd, dt) < 18) {
+      transfer(w, dt, () => doSellOrder(w, o), 0.08);
+      if (!w.carry.some(c => c.t === t)) w.st = 'get';
+    }
+    return;
+  }
+  if (w.carry.length >= cap) { w.carry.length = 0; return; }   /* stuck with unrelated goods: never freeze */
+  mgrFetch(w, t, have + need, dt, spd);
 }
 
 /* ---------- fair: one product sells at triple price for a short while ---------- */

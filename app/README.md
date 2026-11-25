@@ -6,7 +6,7 @@ In the app the game turns on two ways to earn money:
 | What | How the player pays | Who pays you |
 |---|---|---|
 | **Rewarded ads**: "Доход ×2 на 5 минут", "Удвоить ночной доход" | Watches a 15–30 s video, only when they choose to | Google **AdMob**, monthly to your bank account |
-| **In-app purchases**: Золотой амбар (×2 income forever), 10 and 60 golden ears | Google Play / App Store payment | Google / Apple, minus their fee (15% under the small-business tiers), monthly to your bank account |
+| **In-app purchases**: Золотой амбар (×2 income forever), Все управляющие, 10 and 60 golden ears | Google Play / App Store payment | Google / Apple, minus their fee (15% under the small-business tiers), monthly to your bank account |
 
 Purchases go through **RevenueCat** (free until about $2,500 of monthly revenue), which checks receipts for you, so no server of your own is needed.
 
@@ -17,6 +17,7 @@ Products the game expects (create them with exactly these ids):
 | Product id | Type | In the game |
 |---|---|---|
 | `income_x2` | one-time, **non-consumable** | Золотой амбар: all income ×2 forever |
+| `managers` | one-time, **non-consumable** | Все управляющие: a free manager in every district, forever |
 | `ears_10` | one-time, **consumable** | Горсть колосьев: +10 ears |
 | `ears_60` | one-time, **consumable** | Сноп колосьев: +60 ears |
 
@@ -50,7 +51,7 @@ The game shows Google's consent form automatically where the law requires one (E
 2. Create the app, upload a first build (step 5), then **Monetize → Products → In-app products** and create the three products above with your prices.
 3. Set up a **payments profile** (bank account, tax info) in Play Console.
 4. revenuecat.com → new project → **Add app → Google Play**, connect it with the service-account key RevenueCat's guide walks you through.
-5. In RevenueCat add the three products, and mark `income_x2` **non-consumable**.
+5. In RevenueCat add the three products, and mark `income_x2` and `managers` **non-consumable**.
 6. Copy the **public Google SDK key** (`goog_…`) into `app/monet.config.json` → `revenuecat.androidKey`. This key is meant to ship inside apps.
 
 Push, and the next build has a working shop. Test purchases with a Play Console **license tester** account so no real money moves.

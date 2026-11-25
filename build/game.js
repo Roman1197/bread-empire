@@ -98,7 +98,7 @@ const Sfx = (() => {
 
 /* >>> 02_config.js */
 /* ===== 02 config: world, items, production chains, boosts ===== */
-const WORLD = { x0: -780, y0: -380, x1: 780, y1: 760 };
+const WORLD = { x0: -780, y0: -960, x1: 780, y1: 760 };
 const TILE = 44, COLS = 8, ROWS = 6;
 const FONT = '"Nunito",ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,-apple-system,Roboto,sans-serif';
 
@@ -113,12 +113,15 @@ const ITEMS = {
   pumpkin: { n: 'Тыква',    v: 700 },
   puree:   { n: 'Пюре',     v: 2400 },
   pie:     { n: 'Пирог',    v: 8200 },
-  sunflower: { n: 'Подсолнух', v: 12000 },
+  flower:    { n: 'Цветы',     v: 12000 },
   honey:     { n: 'Мёд',       v: 42000 },
   medovik:   { n: 'Медовик',   v: 145000 },
   cocoa:     { n: 'Какао',     v: 210000 },
   choco:     { n: 'Шоколад',   v: 735000 },
   truffle:   { n: 'Трюфели',   v: 2500000 },
+  sunflower: { n: 'Подсолнух', v: 3600000 },
+  seeds:     { n: 'Семечки',   v: 12600000 },
+  oil:       { n: 'Масло',     v: 44000000 },
 };
 
 /* Each chain: field (crop) -> building 1 (crop -> it1) -> building 2 (it1 [+ ex2] -> it2) -> market */
@@ -161,8 +164,8 @@ const CHAINS = [
     cover: { x0: -200, y0: 355, x1: 200, y1: 650 }, col: '#f58a1f', vest: '#2bb5a0',
   },
   {
-    id: 'sunflower', name: 'Подсолнечное поле', short: 'Подсолнухи', ic: '🌻',
-    crop: 'sunflower', it1: 'honey', it2: 'medovik',
+    id: 'flowers', name: 'Цветочный луг', short: 'Цветы', ic: '🌸',
+    crop: 'flower', it1: 'honey', it2: 'medovik',
     n1: 'Пасека', n2: 'Медовая пекарня', s1: 'hives', s2: 'house',
     hs: { wall: '#fff0b8', roof: '#c9871f', trim: '#8a5a12' },
     grow: 20, r1: 1.3, r2: 1.0, unlock: 2400000, cost1: 3500000, cost2: 15000000, cs: 25000,
@@ -185,6 +188,18 @@ const CHAINS = [
     pads: { h: [312, 585], c1: [530, 361], c2: [325, 361], unlock: [300, 232] },
     cover: { x0: 282, y0: 290, x1: 760, y1: 740 }, col: '#8c5a3c', vest: '#7b4fb8',
   },
+  {
+    id: 'sunflower', name: 'Подсолнечное поле', short: 'Подсолнухи', ic: '🌻',
+    crop: 'sunflower', it1: 'seeds', it2: 'oil',
+    n1: 'Сушилка семечек', n2: 'Маслобойня', s1: 'house', s2: 'press', press: '#e2b43a',
+    hs: { wall: '#fff3c4', roof: '#d79a1e', trim: '#8a5a12' },
+    grow: 30, r1: 1.3, r2: 1.0, unlock: 720000000, cost1: 1100000000, cost2: 4000000000, cs: 7000000,
+    field: { cx: 0, cy: -760, ent: 's' },
+    b1: { x: -150, y: -505, w: 120, h: 50, zx: -150, zy: -425 },
+    b2: { x: 150, y: -500, w: 110, h: 48, zx: 150, zy: -426 },
+    pads: { h: [-250, -760], c1: [-268, -425], c2: [268, -426], unlock: [0, -340] },
+    cover: { x0: -330, y0: -940, x1: 330, y1: -385 }, col: '#f2c230', vest: '#e0a21a',
+  },
 ];
 
 /* decorative dirt paths (world coords) */
@@ -205,6 +220,9 @@ const PATHS = [
   [[0, 80], [150, 150], [330, 235], [420, 361]],
   [[420, 361], [640, 361]],
   [[530, 361], [530, 440]],
+  [[0, -25], [0, -425]],
+  [[-150, -425], [150, -425]],
+  [[0, -425], [0, -628]],
 ];
 
 /* worker roles (per chain). base price is multiplied by chain scale */
@@ -225,7 +243,7 @@ const BOOSTS = {
 };
 
 const SAVE_KEY = 'bread-empire-v1';
-const PRESTIGE_BASE = 5000000;  /* runEarned for the first golden ear; n ears need n*n*PRESTIGE_BASE */
+const PRESTIGE_BASE = 20000000;  /* runEarned for the first golden ear; n ears need n*n*PRESTIGE_BASE */
 const PRESTIGE_BONUS = 0.2;    /* +20% income per golden ear */
 
 /* >>> 03_state.js */
@@ -238,7 +256,7 @@ CHAINS.forEach((c, i) => { ITEM_CHAIN[c.crop] = { ch: i, st: 0 }; ITEM_CHAIN[c.i
 
 function newState() {
   return {
-    v: 1, gv: 2, money: 0, totalEarned: 0, runEarned: 0, gold: 0, prestiges: 0,
+    v: 1, gv: 3, money: 0, totalEarned: 0, runEarned: 0, gold: 0, prestiges: 0,
     time: 0, saved: Date.now(), goal: 0, upg: {}, pads: {},
     ch: CHAINS.map((c, i) => ({
       unlocked: i === 0,
@@ -302,6 +320,10 @@ CHAINS.forEach((c, i) => {
     const R = ROLES[role];
     U({ id: hireId(role, i), tab: 'team', ch: i, hire: role, ic: R.ic, name: R.name, desc, need, max: R.max, base: R.base * cs, g: R.g, val: l => l, f: v => String(v), onBuy: () => syncWorkers(true) });
   });
+  /* manager: fills this district's customer orders by himself. Deliberately expensive: it automates the one hands-on job left */
+  U({ id: 'mg' + i, tab: 'team', ch: i, hire: 'm', mgr: true, ic: '👔', name: 'Управляющий',
+    desc: 'Следит за покупателями и сам готовит и приносит их заказы: ' + [c.crop, c.it1, c.it2].map(t => ITEMS[t].n.toLowerCase()).join(', '),
+    need: () => S.ch[0].procs[1].built || S.prestiges > 0, max: 1, base: niceNum(c.cost2 * 6), g: 1, val: l => l, f: v => String(v), onBuy: () => syncWorkers(true) });
 });
 
 /* ---- golden-ear shop: permanent perks that survive every new farm ---- */
@@ -319,6 +341,8 @@ const pval = id => PERKM[id].val(plvl(id));
 const perkCost = id => PERK_COST[plvl(id)];
 const goldFree = () => Math.max(0, (S.gold | 0) + (S.gbuy | 0) - (S.gspent | 0));
 const premX2 = () => !!(S.prem && S.prem.x2);
+const premMgr = () => !!(S.prem && S.prem.mgr);
+const mgrOwned = i => premMgr() || (S.upg['mg' + i] | 0) >= 1;
 function buyPerk(id) {
   const p = PERKM[id], l = plvl(id);
   if (!p || l >= p.max || goldFree() < PERK_COST[l]) return false;
@@ -356,6 +380,7 @@ const prestigeGain = () => Math.floor(Math.sqrt(Math.max(0, S.runEarned) / PREST
 
 function upgVisible(u) {
   if (u.ch !== undefined && !S.ch[u.ch].unlocked) return false;
+  if (u.mgr && premMgr()) return false;   /* bought for real money: every district has one already */
   return !u.need || u.need();
 }
 function buyUpg(id, free) {
@@ -401,9 +426,9 @@ function makeField(c, i) {
   for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++)
     tiles.push({ x: x0 + q * TILE + TILE / 2, y: y0 + r * TILE + TILE / 2, g: 1, active: false, ph: rnd(TAU), res: null, pop: 0, shake: 0 });
   const ex = f.ent === 'e' ? x1 : f.ent === 'w' ? x0 : f.cx;
-  const ey = f.ent === 'n' ? y0 : f.cy;
+  const ey = f.ent === 'n' ? y0 : f.ent === 's' ? y1 : f.cy;
   const order = tiles.map((_, k) => k).sort((a, b) => dist(tiles[a].x, tiles[a].y, ex, ey) - dist(tiles[b].x, tiles[b].y, ex, ey));
-  const home = { x: f.ent === 'e' ? x1 + 34 : f.ent === 'w' ? x0 - 34 : f.cx, y: f.ent === 'n' ? y0 - 34 : f.cy };
+  const home = { x: f.ent === 'e' ? x1 + 34 : f.ent === 'w' ? x0 - 34 : f.cx, y: f.ent === 'n' ? y0 - 34 : f.ent === 's' ? y1 + 34 : f.cy };
   return { ch: i, c, cx: f.cx, cy: f.cy, x0, y0, x1, y1, tiles, order, ex, ey, home, nAct: 0, ent: f.ent };
 }
 
@@ -522,8 +547,13 @@ function syncActiveTiles(anim) {
   });
 }
 
+function mgrHome(i) {   /* manager waits beside the district's newest workshop */
+  const p = W.procs[i], z = p[1].st.built ? p[1] : p[0].st.built ? p[0] : null;
+  return z ? { x: z.zx + 40, y: z.zy + 30 } : W.fields[i].home;
+}
 function homeOf(role, i) {
   if (role === 'h') return W.fields[i].home;
+  if (role === 'm') return mgrHome(i);
   const pr = W.procs[i][role === 'c1' ? 0 : 1];
   return { x: pr.zx, y: pr.zy };
 }
@@ -539,8 +569,8 @@ function spawnWorker(role, i, anim) {
 }
 function syncWorkers(anim) {
   CHAINS.forEach((c, i) => {
-    ['h', 'c1', 'c2'].forEach(role => {
-      const want = lvl(hireId(role, i));
+    ['h', 'c1', 'c2', 'm'].forEach(role => {
+      const want = role === 'm' ? (mgrOwned(i) && S.ch[i].unlocked ? 1 : 0) : lvl(hireId(role, i));
       let have = 0;
       for (const w of W.workers) if (w.ch === i && w.role === role) have++;
       for (let n = have; n < want; n++) spawnWorker(role, i, anim);
@@ -1041,7 +1071,7 @@ function updateWorkers(dt) {
     if (w.spawn < 1) w.spawn = Math.min(1, w.spawn + dt * 3);
     w.swing = Math.max(0, w.swing - dt * 5);
     for (const it of w.carry) if (it.a < 1) it.a = Math.min(1, it.a + dt * 4.2);
-    if (w.role === 'h') updateHarvester(w, dt); else updateCourier(w, dt);
+    if (w.role === 'h') updateHarvester(w, dt); else if (w.role === 'm') updateManager(w, dt); else updateCourier(w, dt);
   }
 }
 
@@ -1110,13 +1140,13 @@ function newOrder() {
   Sfx.play('pop');
   return o;
 }
-function orderProgress(t) {
+function orderProgress(t, a) {
   const o = orderFor(t);
   if (!o) return;
   o.got++; o.pop = 1;
   if (o.got < o.n) return;
   const tip = orderTip(o);
-  addMoney(tip, P);
+  addMoney(tip, a || P);
   S.stats.orders = (S.stats.orders | 0) + 1;
   o.st = 'out';
   ftext(o.x, o.y - 96, '+$' + fmt(tip) + ' чаевые', { color: '#ffe066', size: 20, life: 1.6 });
@@ -1141,6 +1171,79 @@ function updateOrders(dt) {
       if (o.pat <= 0) { o.st = 'out'; o.sad = true; ftext(o.x, o.y - 80, 'Не дождался…', { color: '#ffb3a8', size: 14, life: 1.4 }); }
     } else if (moveTo(o, o.side * 340, 150, 105, dt) < 8 || Math.abs(o.x) > 330) W.orders.splice(i, 1);
   }
+}
+
+/* ---------- managers: take a waiting order of their district, get or make the goods, hand them over ---------- */
+function doSellOrder(a, o) {
+  const it = takeOne(a, t => t === o.t);
+  if (!it) return false;
+  const v = ITEMS[it.t].v * priceMult() * fairMult(it.t);
+  addMoney(v, a);
+  S.stats.sold++; S.stats.soldBy[it.t] = (S.stats.soldBy[it.t] | 0) + 1;
+  const top = stackTop(a);
+  fly(it.t, top.x, top.y, { x: o.x, y: o.y - 34 }, 0);
+  Sfx.play('coin', 1.15);
+  orderProgress(it.t, a);
+  return true;
+}
+function mgrHarvest(w, dt, spd) {
+  const f = W.fields[w.ch];
+  if (!w.tile || w.tile.res !== w || w.tile.g < 1 || !w.tile.active) {
+    releaseTile(w);
+    const tl = pickTile(f, w);
+    if (!tl) { walkTo(w, f.home.x + w.ox, f.home.y + w.oy, spd * 0.6, dt); return; }
+    w.tile = tl; tl.res = w; w.hcd = 0.15;
+  }
+  if (walkTo(w, w.tile.x, w.tile.y + 6, spd, dt) < 10) {
+    w.swing = 1; w.hcd -= dt;
+    if (w.hcd <= 0) { harvest(w, f, w.tile); releaseTile(w); }
+  }
+}
+/* move one step towards having n items of type t: collect it, or make it by feeding the workshop upstream */
+function mgrFetch(w, t, n, dt, spd) {
+  const info = ITEM_CHAIN[t];
+  if (info.st === 0) { mgrHarvest(w, dt, spd); return; }
+  const pr = W.procs[w.ch][info.st - 1];
+  const holdsIn = w.carry.some(c => c.t === pr.inType);
+  if (pr.st.out >= 1 || pr.st.in >= 1 || holdsIn) {
+    releaseTile(w);
+    if (walkTo(w, pr.zx + w.ox * 0.4, pr.zy + w.oy * 0.4, spd, dt) < pr.zr * 0.8) {
+      transfer(w, dt, () => doDeposit(w, pr) || (w.carry.filter(c => c.t === t).length < n && doCollect(w, pr)), 0.07);
+    }
+    return;
+  }
+  mgrFetch(w, pr.inType, n, dt, spd);   /* workshop is idle: bring it what it needs */
+}
+function updateManager(w, dt) {
+  const spd = wSpeed() * 1.1, cap = wCap();
+  let o = w.ord;
+  if (o && (o.st !== 'wait' || W.orders.indexOf(o) < 0)) { if (o.mg === w) o.mg = null; o = w.ord = null; w.st = 'idle'; }
+  if (!o) {
+    o = W.orders.find(x => x.st === 'wait' && !x.mg && ITEM_CHAIN[x.t] && ITEM_CHAIN[x.t].ch === w.ch);
+    if (o) { o.mg = w; w.ord = o; w.st = 'get'; ftext(w.x, w.y - 62, 'Заказ: ' + ITEMS[o.t].n, { color: '#ffe9a8', size: 13, life: 1.3 }); }
+  }
+  if (!o) {
+    releaseTile(w);
+    if (w.carry.length) {   /* leftovers from a finished order go to the market */
+      const m = W.market;
+      if (walkTo(w, m.zx + w.ox * 0.5, m.zy + w.oy * 0.5, spd, dt) < m.zr * 0.85) transfer(w, dt, () => doSell(w, true), 0.08);
+      return;
+    }
+    const h = mgrHome(w.ch);
+    walkTo(w, h.x, h.y, spd * 0.6, dt);
+    return;
+  }
+  const t = o.t, have = w.carry.filter(c => c.t === t).length, need = o.n - o.got - have;
+  if (w.st === 'go' || need <= 0 || (o.pat < 10 && have > 0) || (w.carry.length >= cap && have > 0)) {
+    w.st = 'go'; releaseTile(w);
+    if (walkTo(w, o.x - o.side * 24, o.y + 8, spd, dt) < 18) {
+      transfer(w, dt, () => doSellOrder(w, o), 0.08);
+      if (!w.carry.some(c => c.t === t)) w.st = 'get';
+    }
+    return;
+  }
+  if (w.carry.length >= cap) { w.carry.length = 0; return; }   /* stuck with unrelated goods: never freeze */
+  mgrFetch(w, t, have + need, dt, spd);
 }
 
 /* ---------- fair: one product sells at triple price for a short while ---------- */
@@ -1360,6 +1463,9 @@ goal({ t: () => 'Построй «' + CHAINS[3].n2 + '»: $' + fmt(CHAINS[3].cos
 goal({ t: () => 'Накопи $' + fmt(CHAINS[4].unlock) + ' и открой «' + CHAINS[4].name + '»', done: () => S.ch[4].unlocked, tg: () => padPos('u4'), r: 6000000 });
 goal({ t: () => 'Построй «' + CHAINS[4].n1 + '»: $' + fmt(CHAINS[4].cost1), done: () => S.ch[4].procs[0].built, tg: () => padPos('b1_4'), r: 12000000 });
 goal({ t: () => 'Построй «' + CHAINS[4].n2 + '»: $' + fmt(CHAINS[4].cost2), done: () => S.ch[4].procs[1].built, tg: () => padPos('b2_4'), r: 30000000 });
+goal({ t: () => 'Накопи $' + fmt(CHAINS[5].unlock) + ' и открой «' + CHAINS[5].name + '»', done: () => S.ch[5].unlocked, tg: () => padPos('u5'), r: 60000000 });
+goal({ t: () => 'Построй «' + CHAINS[5].n1 + '»: $' + fmt(CHAINS[5].cost1), done: () => S.ch[5].procs[0].built, tg: () => padPos('b1_5'), r: 120000000 });
+goal({ t: () => 'Построй «' + CHAINS[5].n2 + '»: $' + fmt(CHAINS[5].cost2), done: () => S.ch[5].procs[1].built, tg: () => padPos('b2_5'), r: 300000000 });
 goal({ t: () => 'Заработай $' + fmt(PRESTIGE_BASE * 100) + ' за одну ферму: это 10 золотых колосьев', done: () => prestigeGain() >= 10, prog: () => [S.runEarned, PRESTIGE_BASE * 100], tg: () => null, r: 0 });
 goal({ t: () => 'Новая ферма даёт +' + prestigeGain() + ' золотых колосьев. Загляни на вкладку «Золото»', done: () => false, tg: () => null, ui: 'shop', r: 0 });
 
@@ -1507,6 +1613,27 @@ function drawItem(c, t, x, y, s) {
       for (let k = 0; k < 10; k++) { c.save(); c.rotate(k * TAU / 10); ell(c, 0, -5.6, 2.3, 3.6, k % 2 ? '#ffb81c' : '#ffd23f'); c.restore(); }
       circ(c, 0, 0, 4.6, '#6b3f1d'); circ(c, -1.2, -1.2, 1.3, '#8a5a2b'); circ(c, 1.4, 1, 0.9, '#3b2210');
       break;
+    case 'flower':   /* small bouquet */
+      c.strokeStyle = '#3a9a46'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(0, 7); c.lineTo(-3, -1); c.moveTo(0, 7); c.lineTo(0, -2); c.moveTo(0, 7); c.lineTo(3.5, -1); c.stroke();
+      [[-3.6, -2.4, '#ff6fa5'], [3.8, -2.2, '#a56cf0'], [0, -5.2, '#ffd23f']].forEach(([fx, fy, col]) => {
+        for (let k = 0; k < 5; k++) { const a = k * TAU / 5; circ(c, fx + Math.cos(a) * 2, fy + Math.sin(a) * 2, 1.9, col); }
+        circ(c, fx, fy, 1.3, '#fff3b0');
+      });
+      c.fillStyle = '#f7e3c2'; c.beginPath(); c.moveTo(-3.4, 3); c.lineTo(3.4, 3); c.lineTo(1.6, 8); c.lineTo(-1.6, 8); c.closePath(); c.fill();
+      break;
+    case 'seeds':    /* paper bag of sunflower seeds */
+      c.fillStyle = '#e9c98f'; rr(c, -6, -5, 12, 12.5, 2.5); c.fill();
+      c.fillStyle = '#d6b071'; c.fillRect(-6, -5, 12, 2.6);
+      for (const [sx, sy, a] of [[-2.6, 1.4, 0.4], [0.6, 3.6, -0.5], [2.9, 0.6, 0.9], [-0.4, -0.6, -0.2]]) { c.save(); c.translate(sx, sy); c.rotate(a); ell(c, 0, 0, 1.4, 2.4, '#2e2a26'); ell(c, -0.4, -0.3, 0.4, 1.4, '#e8e1d4'); c.restore(); }
+      break;
+    case 'oil':      /* bottle of sunflower oil */
+      c.fillStyle = '#ffd23f'; rr(c, -4.6, -3.6, 9.2, 11.4, 3); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.45)'; rr(c, -3.2, -2.2, 1.8, 8, 0.9); c.fill();
+      c.fillStyle = '#e8a817'; c.fillRect(-2, -7, 4, 3.6);
+      c.fillStyle = '#2f8f5b'; rr(c, -2.6, -8.6, 5.2, 2.4, 1); c.fill();
+      c.fillStyle = '#fff'; rr(c, -3.6, 0.6, 7.2, 4, 1); c.fill();
+      circ(c, 0, 2.6, 1.4, '#ffb81c');
+      break;
     case 'honey':
       c.fillStyle = '#f2a516'; rr(c, -6, -4, 12, 11.5, 3.5); c.fill();
       c.fillStyle = 'rgba(255,255,255,.4)'; rr(c, -4.4, -2.4, 2.4, 7.6, 1.2); c.fill();
@@ -1574,6 +1701,19 @@ function drawCrop(c, kind, x, y, g, t, ph, pop, shake) {
       const bc = ripe ? '#e63950' : g > 0.6 ? '#ff9aa6' : '#dff0a8';
       circ(c, bx[i] * s + sw * 0.2, by[i] * s, 3.4 * s, bc);
       if (ripe) circ(c, bx[i] * s - 1, by[i] * s - 1, 1, 'rgba(255,255,255,.8)');
+    }
+  } else if (kind === 'flower') {
+    const s = 0.5 + 0.5 * g, ripe = g >= 1, cols = ['#ff6fa5', '#a56cf0', '#ffd23f', '#ff8a3d'];
+    const fx = [-7, 1, 7, -2], fy = [-10, -15, -9, -6];
+    c.strokeStyle = '#3a9a46'; c.lineWidth = 1.8; c.lineCap = 'round';
+    for (let k = 0; k < 4; k++) { c.beginPath(); c.moveTo(fx[k] * 0.5, 0); c.lineTo(fx[k] * s + sw * 0.4, fy[k] * s); c.stroke(); }
+    ell(c, -5 * s, -3 * s, 4 * s, 2 * s, '#4cad52'); ell(c, 5 * s, -4 * s, 4 * s, 2 * s, '#3f9a45');
+    for (let k = 0; k < 4; k++) {
+      const hx = fx[k] * s + sw * 0.4, hy = fy[k] * s;
+      if (g < 0.45) { circ(c, hx, hy, 2.2 * s, '#7ccf5a'); continue; }
+      const pr = (ripe ? 3.4 : 2.4) * s, col = ripe ? cols[(k + Math.round(ph * 3)) % 4] : '#f4c9d8';
+      for (let q = 0; q < 5; q++) { const a = q * TAU / 5 + k; circ(c, hx + Math.cos(a) * pr * 0.75, hy + Math.sin(a) * pr * 0.75, pr * 0.62, col); }
+      circ(c, hx, hy, pr * 0.45, '#fff3b0');
     }
   } else if (kind === 'sunflower') {
     const s = 0.5 + 0.5 * g, ripe = g >= 1, hx = sw * 0.5, hy = -22 * s;
@@ -1691,13 +1831,13 @@ function drawPress(c, p) {
   const x = p.x, by = p.y + p.h / 2;
   shadow(c, x, by - 1, 56, 14);
   c.fillStyle = '#7b5a3c'; rr(c, x - 48, by - 20, 96, 20, 6); c.fill();
-  c.fillStyle = '#f08a2a'; rr(c, x - 38, by - 68, 76, 52, 10); c.fill();
+  c.fillStyle = p.c.press || '#f08a2a'; rr(c, x - 38, by - 68, 76, 52, 10); c.fill();
   c.fillStyle = 'rgba(255,255,255,.22)'; rr(c, x - 38, by - 68, 76, 18, 10); c.fill();
   c.fillStyle = 'rgba(0,0,0,.12)'; rr(c, x + 14, by - 68, 24, 52, 10); c.fill();
   c.fillStyle = '#9aa3ab'; rr(c, x - 40, by - 54, 80, 6, 3); c.fill(); rr(c, x - 40, by - 32, 80, 6, 3); c.fill();
   c.fillStyle = '#b8c0c8'; c.beginPath(); c.moveTo(x - 30, by - 96); c.lineTo(x + 30, by - 96); c.lineTo(x + 16, by - 68); c.lineTo(x - 16, by - 68); c.closePath(); c.fill();
   c.fillStyle = '#8f98a1'; c.beginPath(); c.moveTo(x + 6, by - 96); c.lineTo(x + 30, by - 96); c.lineTo(x + 16, by - 68); c.lineTo(x + 6, by - 68); c.closePath(); c.fill();
-  drawItem(c, 'pumpkin', x - 8, by - 42, 1.7);
+  drawItem(c, p.inType, x - 8, by - 42, 1.7);
   c.save(); c.translate(x + 40, by - 40); c.rotate(p.ang);
   c.fillStyle = '#6f7a84'; for (let k = 0; k < 8; k++) { c.save(); c.rotate(k * Math.PI / 4); c.fillRect(-2.5, -14, 5, 6); c.restore(); }
   circ(c, 0, 0, 10, '#7d8892'); circ(c, 0, 0, 3.4, '#c9d1d8');
@@ -1966,6 +2106,14 @@ function drawProcBadge(c, p) {
   drawItem(c, p.outType, ax + 19, y, 0.85); txt(c, b, ax + 30 + wb / 2, y + 0.5, 12, '#fff', null);
   if (p.working) { rr(c, x0 + 6, y + 13, w - 12, 4, 2); c.fillStyle = 'rgba(0,0,0,.35)'; c.fill(); rr(c, x0 + 6, y + 13, (w - 12) * clamp(st.prog, 0, 1), 4, 2); c.fillStyle = '#ffd23f'; c.fill(); }
 }
+function drawMgrTag(c, w) {   /* gold tie badge, plus the product he is working on */
+  const y = w.y - 58;
+  c.fillStyle = '#ffd23f'; c.beginPath(); c.moveTo(w.x - 3, w.y - 30); c.lineTo(w.x + 3, w.y - 30); c.lineTo(w.x + 2, w.y - 20); c.lineTo(w.x, w.y - 17); c.lineTo(w.x - 2, w.y - 20); c.closePath(); c.fill();
+  if (w.ord) {
+    c.fillStyle = 'rgba(20,32,24,.8)'; rr(c, w.x - 14, y - 12, 28, 24, 12); c.fill();
+    drawItem(c, w.ord.t, w.x, y, 0.85);
+  }
+}
 function drawOrderBubble(c, o) {
   if (o.st === 'out' && !o.sad && o.got < o.n) return;
   const s = 1 + o.pop * 0.18, x = o.x, y = o.y - 66;
@@ -1976,6 +2124,7 @@ function drawOrderBubble(c, o) {
   c.fillStyle = 'rgba(0,0,0,.18)'; rr(c, -w / 2, -h / 2 + 2, w, h, 12); c.fill();
   c.fillStyle = o.sad ? '#ffe1dc' : '#fff'; rr(c, -w / 2, -h / 2, w, h, 12); c.fill();
   c.beginPath(); c.moveTo(-6, h / 2 - 1); c.lineTo(6, h / 2 - 1); c.lineTo(0, h / 2 + 8); c.closePath(); c.fill();
+  if (o.mg && !done) { c.fillStyle = '#34445c'; rr(c, w / 2 - 12, -h / 2 - 8, 18, 18, 9); c.fill(); c.fillStyle = '#ffd23f'; c.beginPath(); c.moveTo(w / 2 - 5, -h / 2 - 4); c.lineTo(w / 2 - 1, -h / 2 - 4); c.lineTo(w / 2 - 2, -h / 2 + 5); c.lineTo(w / 2 - 3, -h / 2 + 7); c.lineTo(w / 2 - 4, -h / 2 + 5); c.closePath(); c.fill(); }
   if (done) txt(c, '♥', 0, 1, 18, '#ff5b7a', null);
   else {
     drawItem(c, o.t, -w / 2 + 16, 0, 1.05);
@@ -2088,7 +2237,7 @@ function render() {
       case 2: drawProc(e.o, true); break;
       case 3: drawMarket(c, e.o); break;
       case 4: drawPerson(c, P, { body: '#2f8f5b', trim: '#1f6e44', hat: 'straw', pants: '#3b5ba5', pill: true }); drawSlash(c, P); break;
-      case 5: { const ch = CHAINS[e.o.ch]; drawPerson(c, e.o, { s: 0.88, body: ch.vest, hatc: e.o.role === 'h' ? '#f2c230' : e.o.role === 'c1' ? '#47a7ff' : '#a56cf0', hatd: '#00000033', pants: '#4a4f66', skin: SKINS[e.o.id % 4] }); break; }
+      case 5: { const ch = CHAINS[e.o.ch]; if (e.o.role === 'm') { drawPerson(c, e.o, { s: 0.95, body: '#34445c', hatc: '#ffd23f', hatd: '#00000033', pants: '#252c38', skin: SKINS[e.o.id % 4] }); drawMgrTag(c, e.o); break; } drawPerson(c, e.o, { s: 0.88, body: ch.vest, hatc: e.o.role === 'h' ? '#f2c230' : e.o.role === 'c1' ? '#47a7ff' : '#a56cf0', hatd: '#00000033', pants: '#4a4f66', skin: SKINS[e.o.id % 4] }); break; }
       case 6: drawCoverSign(c, e.o); break;
       case 7: drawPerson(c, e.o, { s: 0.9, body: e.o.col, pants: '#4a4f66', skin: SKINS[e.o.skin], hatc: e.o.col, hatd: '#00000033' }); break;
       case 8: drawCrate(c, e.o); break;
@@ -2570,7 +2719,8 @@ function uiInit() {
    other players in a browser see none of it. Bought ears only feed the Golden shop: they never raise
    the leaderboard or the +20% income bonus, so the leaderboard stays fair. */
 const PROD = [
-  { id: 'income_x2', kind: 'perm', ic: '🏆', name: 'Золотой амбар', desc: 'Весь доход ×2 навсегда, на всех фермах', demo: '$2.99' },
+  { id: 'income_x2', kind: 'perm', flag: 'x2', ic: '🏆', name: 'Золотой амбар', desc: 'Весь доход ×2 навсегда, на всех фермах', demo: '$2.99' },
+  { id: 'managers', kind: 'perm', flag: 'mgr', ic: '👔', name: 'Все управляющие', desc: 'Управляющий в каждом районе бесплатно, на всех фермах', demo: '$3.99' },
   { id: 'ears_10', kind: 'ears', n: 10, ic: '🌟', name: 'Горсть колосьев', desc: '+10 колосьев для Золотой лавки', demo: '$0.99' },
   { id: 'ears_60', kind: 'ears', n: 60, ic: '🌾', name: 'Сноп колосьев', desc: '+60 колосьев для Золотой лавки', demo: '$4.99' },
 ];
@@ -2667,12 +2817,17 @@ async function iapInit(Purchases) {
 /* permanent purchases come back from the store (new phone, full reset) */
 function applyEnt(ci) {
   if (!ci) return;
-  const act = (ci.entitlements && ci.entitlements.active) || {};
-  const owned = !!act.income_x2 || (ci.nonSubscriptionTransactions || []).some(t => t.productIdentifier === 'income_x2');
-  if (owned && !premX2()) { S.prem.x2 = true; saveGame(); }
+  const act = (ci.entitlements && ci.entitlements.active) || {}, tx = ci.nonSubscriptionTransactions || [];
+  let changed = false;
+  for (const p of PROD) {
+    if (p.kind !== 'perm') continue;
+    const owned = !!act[p.id] || tx.some(t => t.productIdentifier === p.id);
+    if (owned && !S.prem[p.flag]) { S.prem[p.flag] = true; changed = true; }
+  }
+  if (changed) { syncWorkers(true); saveGame(); }
 }
 function grant(p) {
-  if (p.kind === 'perm') { S.prem.x2 = true; banner(p.name + '!', p.desc); }
+  if (p.kind === 'perm') { S.prem[p.flag] = true; banner(p.name + '!', p.desc); syncWorkers(true); }
   else { S.gbuy = (S.gbuy | 0) + p.n; banner('+' + p.n + ' 🌟', 'Потрать их в «Золотой лавке»'); }
   Sfx.play('unlock'); fxConfetti(P.x, P.y - 40, 50);
   saveGame(); cloudPush(true);
@@ -2680,7 +2835,7 @@ function grant(p) {
 }
 async function monetBuy(id) {
   const p = PRODM[id];
-  if (!p || Monet.busy || (p.kind === 'perm' && premX2())) return;
+  if (!p || Monet.busy || (p.kind === 'perm' && S.prem[p.flag])) return;
   if (Monet.mode === 'demo') {
     showModal('Демо-покупка', '<p class="how">В приложении здесь откроется оплата Google Play или App Store (' + p.demo + '). Сейчас это демо для проверки: покупка бесплатная и действует только в твоей игре.</p>',
       [{ label: 'Купить (демо)', cls: 'gold', fn: () => grant(p) }, { label: 'Отмена', cls: 'main' }]);
@@ -2702,7 +2857,7 @@ async function monetBuy(id) {
 async function monetRestore() {
   if (Monet.mode === 'demo') { toast('Демо: в приложении здесь вернутся прошлые покупки', 'good'); return; }
   if (!Monet.rc) return;
-  try { const r = await Monet.rc.restorePurchases(); applyEnt(r && r.customerInfo); toast(premX2() ? 'Покупки восстановлены' : 'Покупок для восстановления нет', 'good'); }
+  try { const r = await Monet.rc.restorePurchases(); applyEnt(r && r.customerInfo); toast(premX2() || premMgr() ? 'Покупки восстановлены' : 'Покупок для восстановления нет', 'good'); }
   catch (e) { toast('Не удалось связаться с магазином', 'warn'); }
   refreshShop();
 }
@@ -2733,7 +2888,7 @@ function refreshPrem() {
   }
   $('list').querySelectorAll('.prm[data-prod]').forEach(card => {
     const p = PRODM[card.dataset.prod], btn = card.querySelector('.buy');
-    const owned = p.kind === 'perm' && premX2();
+    const owned = p.kind === 'perm' && !!S.prem[p.flag];
     btn.className = 'buy gb pbuy' + (owned ? ' done' : '');
     btn.querySelector('b').textContent = owned ? 'Куплено' : priceOf(p);
   });
@@ -2856,7 +3011,8 @@ function titleInfo() {
 /* saves from before the two extra districts: their end-of-list goals now point into the new content */
 function migrateSave(sv) {
   if ((sv.gv | 0) < 2) S.goal = Math.min(S.goal, 18);
-  S.gv = 2;
+  if ((sv.gv | 0) < 3 && S.goal >= 24) S.goal = 24;   /* sixth district (sunflower oil) added before the golden-ear goal */
+  S.gv = 3;
 }
 function loadSave(sv) {
   S = newState(); mergeInto(S, sv); migrateSave(sv);
@@ -2991,7 +3147,7 @@ window.addEventListener('pagehide', () => { saveGame(); cloudPush(true); boardPu
 
 if (/[?&]debug/.test(location.search)) {
   window.__g = {
-    get S() { return S; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval, drawItem, drawPerson,
+    get S() { return S; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval, drawItem, drawPerson, syncWorkers,
     update, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
     saveGame, setShop, sinkFor, pCap, wCap, priceMult, applyBoost, spawnCrate, openMenu, openPrestige, applyOffline,
     setPaused: v => { paused = v; }, setRunning: v => { running = v; },

@@ -24,9 +24,9 @@ function makeField(c, i) {
   for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++)
     tiles.push({ x: x0 + q * TILE + TILE / 2, y: y0 + r * TILE + TILE / 2, g: 1, active: false, ph: rnd(TAU), res: null, pop: 0, shake: 0 });
   const ex = f.ent === 'e' ? x1 : f.ent === 'w' ? x0 : f.cx;
-  const ey = f.ent === 'n' ? y0 : f.cy;
+  const ey = f.ent === 'n' ? y0 : f.ent === 's' ? y1 : f.cy;
   const order = tiles.map((_, k) => k).sort((a, b) => dist(tiles[a].x, tiles[a].y, ex, ey) - dist(tiles[b].x, tiles[b].y, ex, ey));
-  const home = { x: f.ent === 'e' ? x1 + 34 : f.ent === 'w' ? x0 - 34 : f.cx, y: f.ent === 'n' ? y0 - 34 : f.cy };
+  const home = { x: f.ent === 'e' ? x1 + 34 : f.ent === 'w' ? x0 - 34 : f.cx, y: f.ent === 'n' ? y0 - 34 : f.ent === 's' ? y1 + 34 : f.cy };
   return { ch: i, c, cx: f.cx, cy: f.cy, x0, y0, x1, y1, tiles, order, ex, ey, home, nAct: 0, ent: f.ent };
 }
 
@@ -145,8 +145,13 @@ function syncActiveTiles(anim) {
   });
 }
 
+function mgrHome(i) {   /* manager waits beside the district's newest workshop */
+  const p = W.procs[i], z = p[1].st.built ? p[1] : p[0].st.built ? p[0] : null;
+  return z ? { x: z.zx + 40, y: z.zy + 30 } : W.fields[i].home;
+}
 function homeOf(role, i) {
   if (role === 'h') return W.fields[i].home;
+  if (role === 'm') return mgrHome(i);
   const pr = W.procs[i][role === 'c1' ? 0 : 1];
   return { x: pr.zx, y: pr.zy };
 }
@@ -162,8 +167,8 @@ function spawnWorker(role, i, anim) {
 }
 function syncWorkers(anim) {
   CHAINS.forEach((c, i) => {
-    ['h', 'c1', 'c2'].forEach(role => {
-      const want = lvl(hireId(role, i));
+    ['h', 'c1', 'c2', 'm'].forEach(role => {
+      const want = role === 'm' ? (mgrOwned(i) && S.ch[i].unlocked ? 1 : 0) : lvl(hireId(role, i));
       let have = 0;
       for (const w of W.workers) if (w.ch === i && w.role === role) have++;
       for (let n = have; n < want; n++) spawnWorker(role, i, anim);

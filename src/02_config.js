@@ -1,5 +1,5 @@
 /* ===== 02 config: world, items, production chains, boosts ===== */
-const WORLD = { x0: -780, y0: -380, x1: 780, y1: 760 };
+const WORLD = { x0: -780, y0: -960, x1: 780, y1: 760 };
 const TILE = 44, COLS = 8, ROWS = 6;
 const FONT = '"Nunito",ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,-apple-system,Roboto,sans-serif';
 
@@ -14,12 +14,15 @@ const ITEMS = {
   pumpkin: { n: 'Тыква',    v: 700 },
   puree:   { n: 'Пюре',     v: 2400 },
   pie:     { n: 'Пирог',    v: 8200 },
-  sunflower: { n: 'Подсолнух', v: 12000 },
+  flower:    { n: 'Цветы',     v: 12000 },
   honey:     { n: 'Мёд',       v: 42000 },
   medovik:   { n: 'Медовик',   v: 145000 },
   cocoa:     { n: 'Какао',     v: 210000 },
   choco:     { n: 'Шоколад',   v: 735000 },
   truffle:   { n: 'Трюфели',   v: 2500000 },
+  sunflower: { n: 'Подсолнух', v: 3600000 },
+  seeds:     { n: 'Семечки',   v: 12600000 },
+  oil:       { n: 'Масло',     v: 44000000 },
 };
 
 /* Each chain: field (crop) -> building 1 (crop -> it1) -> building 2 (it1 [+ ex2] -> it2) -> market */
@@ -62,8 +65,8 @@ const CHAINS = [
     cover: { x0: -200, y0: 355, x1: 200, y1: 650 }, col: '#f58a1f', vest: '#2bb5a0',
   },
   {
-    id: 'sunflower', name: 'Подсолнечное поле', short: 'Подсолнухи', ic: '🌻',
-    crop: 'sunflower', it1: 'honey', it2: 'medovik',
+    id: 'flowers', name: 'Цветочный луг', short: 'Цветы', ic: '🌸',
+    crop: 'flower', it1: 'honey', it2: 'medovik',
     n1: 'Пасека', n2: 'Медовая пекарня', s1: 'hives', s2: 'house',
     hs: { wall: '#fff0b8', roof: '#c9871f', trim: '#8a5a12' },
     grow: 20, r1: 1.3, r2: 1.0, unlock: 2400000, cost1: 3500000, cost2: 15000000, cs: 25000,
@@ -86,6 +89,18 @@ const CHAINS = [
     pads: { h: [312, 585], c1: [530, 361], c2: [325, 361], unlock: [300, 232] },
     cover: { x0: 282, y0: 290, x1: 760, y1: 740 }, col: '#8c5a3c', vest: '#7b4fb8',
   },
+  {
+    id: 'sunflower', name: 'Подсолнечное поле', short: 'Подсолнухи', ic: '🌻',
+    crop: 'sunflower', it1: 'seeds', it2: 'oil',
+    n1: 'Сушилка семечек', n2: 'Маслобойня', s1: 'house', s2: 'press', press: '#e2b43a',
+    hs: { wall: '#fff3c4', roof: '#d79a1e', trim: '#8a5a12' },
+    grow: 30, r1: 1.3, r2: 1.0, unlock: 720000000, cost1: 1100000000, cost2: 4000000000, cs: 7000000,
+    field: { cx: 0, cy: -760, ent: 's' },
+    b1: { x: -150, y: -505, w: 120, h: 50, zx: -150, zy: -425 },
+    b2: { x: 150, y: -500, w: 110, h: 48, zx: 150, zy: -426 },
+    pads: { h: [-250, -760], c1: [-268, -425], c2: [268, -426], unlock: [0, -340] },
+    cover: { x0: -330, y0: -940, x1: 330, y1: -385 }, col: '#f2c230', vest: '#e0a21a',
+  },
 ];
 
 /* decorative dirt paths (world coords) */
@@ -106,6 +121,9 @@ const PATHS = [
   [[0, 80], [150, 150], [330, 235], [420, 361]],
   [[420, 361], [640, 361]],
   [[530, 361], [530, 440]],
+  [[0, -25], [0, -425]],
+  [[-150, -425], [150, -425]],
+  [[0, -425], [0, -628]],
 ];
 
 /* worker roles (per chain). base price is multiplied by chain scale */
@@ -126,5 +144,5 @@ const BOOSTS = {
 };
 
 const SAVE_KEY = 'bread-empire-v1';
-const PRESTIGE_BASE = 5000000;  /* runEarned for the first golden ear; n ears need n*n*PRESTIGE_BASE */
+const PRESTIGE_BASE = 20000000;  /* runEarned for the first golden ear; n ears need n*n*PRESTIGE_BASE */
 const PRESTIGE_BONUS = 0.2;    /* +20% income per golden ear */
