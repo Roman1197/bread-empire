@@ -29,6 +29,7 @@ src/05_logic.js    simulation: harvesting, workshops, helpers, market, prestige
 src/06_goals.js    guided task list
 src/07_draw.js     canvas rendering
 src/08_ui.js       HUD, shop, leaderboard, modals
+src/45_daily.js    daily gift (7-day streak) and 3 daily quests
 src/40_monet.js    rewarded ads + premium shop (active in the mobile app; demo for the owner on Claude)
 src/50_main.js     loop, saving, cloud save, leaderboard sync, boot
 src/99_tail.html   closing tags
@@ -77,6 +78,7 @@ node mix.js        # production mix routing and UI
 node cake.js       # cake = jam + flour (second ingredient)
 node orders.js     # customers with orders
 node next.js       # golden-ear shop, fairs, truffles = chocolate + honey
+node daily.js      # daily gift and daily quests
 node lang.js       # languages, right-to-left, no untranslated text
 node managers.js   # managers fill their district's orders
 node monet.js      # ads and purchases: hidden on web, demo mode, app mode with mocked plugins

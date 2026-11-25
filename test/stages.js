@@ -28,6 +28,7 @@ const check = (ok, name, info) => { if (!ok) fails++; console.log((ok ? 'PASS ' 
   const label = await p.textContent('#bPlay');
   await p.click('#bPlay', { force: true });
   await p.waitForTimeout(300);
+  await p.evaluate(() => { __g.S.daily.last = __g.dayKey(); });   // keep the daily gift from popping up over the test
   // close an offline-income popup if one shows
   await p.evaluate(() => { const m = document.querySelector('.modal.on button, .modal button'); if (m && m.offsetParent) m.click(); });
 
@@ -100,7 +101,8 @@ const check = (ok, name, info) => { if (!ok) fails++; console.log((ok ? 'PASS ' 
   // shop shows both new districts
   await p.evaluate(() => __g.setShop(true));
   await p.waitForTimeout(300);
-  await p.click('text=Ферма');
+  console.log('modal:', await p.evaluate(() => document.getElementById('modal').classList.contains('on') ? document.getElementById('mbox').textContent.slice(0, 80) : 'none'));
+  await p.click('.tab[data-tab="farm"]');
   await p.waitForTimeout(300);
   const shop = await p.evaluate(() => document.body.innerText);
   const iA = shop.search(/Какао-плантация/i), iB = shop.search(/Цветочный луг/i), iC = shop.search(/Пшеничное поле/i);

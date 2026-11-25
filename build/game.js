@@ -421,7 +421,25 @@ const I18N = {
 "Звук": "Sound",
 "Доход ×2 за рекламу": "Income ×2 for an ad",
 "+0/с": "+0/s",
-"Выращивай, перерабатывай, продавай, нанимай помощников и строй империю": "Grow, process, sell, hire helpers and build an empire"
+"Выращивай, перерабатывай, продавай, нанимай помощников и строй империю": "Grow, process, sell, hire helpers and build an empire",
+"День ": "Day ",
+"Продай товары": "Sell goods",
+"Собери урожай": "Harvest crops",
+"Выполни заказы покупателей": "Fill customer orders",
+"Заработай деньги": "Earn money",
+"Открой бонус-ящики": "Open bonus crates",
+"Купи улучшения": "Buy upgrades",
+"Сделай: ": "Make: ",
+"Задание дня выполнено! Забери награду": "Daily task done! Collect your reward",
+"Все задания дня!": "All daily tasks done!",
+"Подарок за вход": "Daily gift",
+"день ": "day ",
+" из 7": " of 7",
+"Следующий подарок завтра. Не пропускай дни: на 7-й день колосья!": "Next gift tomorrow. Don't skip a day: day 7 gives golden ears!",
+"Задания дня": "Daily tasks",
+"Все 3 задания: ": "All 3 tasks: ",
+"Новые задания каждый день.": "New tasks every day.",
+"Ежедневно": "Daily"
 },
   he: {
 " ч ": " ש׳ ",
@@ -694,7 +712,25 @@ const I18N = {
 "Звук": "צליל",
 "Доход ×2 за рекламу": "הכנסה ×2 תמורת פרסומת",
 "+0/с": "+0/שנ׳",
-"Выращивай, перерабатывай, продавай, нанимай помощников и строй империю": "גדלו, עבדו, מכרו, גייסו עוזרים ובנו אימפריה"
+"Выращивай, перерабатывай, продавай, нанимай помощников и строй империю": "גדלו, עבדו, מכרו, גייסו עוזרים ובנו אימפריה",
+"День ": "יום ",
+"Продай товары": "מכרו סחורה",
+"Собери урожай": "אספו יבול",
+"Выполни заказы покупателей": "מלאו הזמנות של לקוחות",
+"Заработай деньги": "הרוויחו כסף",
+"Открой бонус-ящики": "פתחו תיבות בונוס",
+"Купи улучшения": "קנו שדרוגים",
+"Сделай: ": "הכינו: ",
+"Задание дня выполнено! Забери награду": "משימה יומית הושלמה! אספו את הפרס",
+"Все задания дня!": "כל המשימות היומיות!",
+"Подарок за вход": "מתנה יומית",
+"день ": "יום ",
+" из 7": " מתוך 7",
+"Следующий подарок завтра. Не пропускай дни: на 7-й день колосья!": "המתנה הבאה מחר. אל תפספסו יום: ביום השביעי יש שיבולי זהב!",
+"Задания дня": "משימות היום",
+"Все 3 задания: ": "כל 3 המשימות: ",
+"Новые задания каждый день.": "משימות חדשות בכל יום.",
+"Ежедневно": "יומי"
 },
 };
 
@@ -867,7 +903,8 @@ function newState() {
     stats: { harvested: 0, sold: 0, soldBy: {}, made: {}, crates: 0 },
     mix: CHAINS.map(() => [0, 0, 100]),
     perk: {}, gspent: 0,
-    prem: {}, gbuy: 0,                    /* paid: permanent x2 income flag, ears bought for the Golden shop */                  /* golden-ear shop: levels and ears spent (the income bonus counts all ears) */   /* % of each district's harvest sold as crop / product 1 / product 2 */
+    prem: {}, gbuy: 0,
+    daily: { last: '', streak: 0, qday: '', q: [], bonus: false },   /* login streak + today's quests (kept on a new farm) */                    /* paid: permanent x2 income flag, ears bought for the Golden shop */                  /* golden-ear shop: levels and ears spent (the income bonus counts all ears) */   /* % of each district's harvest sold as crop / product 1 / product 2 */
     autoRate: 0, sound: true, intro: false,
   };
 }
@@ -989,7 +1026,7 @@ function buyUpg(id, free) {
   const u = UPGM[id], l = lvl(id);
   if (l >= u.max) return false;
   const c = u.costF(l);
-  if (!free) { if (S.money < c) return false; S.money -= c; }
+  if (!free) { if (S.money < c) return false; S.money -= c; dq('upg', 1); }
   S.upg[id] = l + 1;
   if (u.onBuy) u.onBuy(l + 1);
   return true;
@@ -1270,6 +1307,7 @@ function coinsToHud(n, wx, wy) {
 /* ---------- items & money ---------- */
 function addMoney(v, a) {
   S.money += v; S.totalEarned += v; S.runEarned += v;
+  dq('earn', v);
   inc.acc += v;
   if (a && !a.isP) inc.work += v;
 }
@@ -1339,7 +1377,7 @@ function doSell(a, force) {
   const m = W.market, v = ITEMS[it.t].v * priceMult() * fairMult(it.t);
   addMoney(v, a);
   if (a.isP) orderProgress(it.t);
-  S.stats.sold++; S.stats.soldBy[it.t] = (S.stats.soldBy[it.t] | 0) + 1;
+  S.stats.sold++; dq('sell', 1); S.stats.soldBy[it.t] = (S.stats.soldBy[it.t] | 0) + 1;
   m.bounce = 1; m.pend += v; m.pendN++;
   const top = stackTop(a);
   fly(it.t, top.x, top.y, { x: m.x, y: m.y - 30 }, 0);
@@ -1383,7 +1421,7 @@ function findRipe(x, y, rad, field) {
 }
 function harvest(a, f, t) {
   t.g = 0; t.shake = 0.25;
-  S.stats.harvested++;
+  S.stats.harvested++; dq('harvest', 1);
   giveItem(a, f.c.crop, t.x, t.y);
   for (let i = 0; i < 4; i++) part(t.x, t.y, { vx: rnd(-55, 55), vy: rnd(-95, -35), g: 280, life: rnd(0.35, 0.6), size: rnd(2, 3.6), color: i % 2 ? f.c.col : '#fff6c0' });
 }
@@ -1415,7 +1453,7 @@ function updateProcs(dt) {
       st.prog += dt * procRate(i, k);
       while (st.prog >= 1 && st.in >= 1 && exOk() && st.out < pr.outCap) {
         st.prog -= 1; st.in -= 1; st.out += 1; if (pr.exType) st.in2 -= 1;
-        S.stats.made[pr.outType] = (S.stats.made[pr.outType] | 0) + 1;
+        S.stats.made[pr.outType] = (S.stats.made[pr.outType] | 0) + 1; dq('make', 1, pr.outType);
         pr.pulse = 1;
       }
       if (st.in < 1 || !exOk() || st.out >= pr.outCap) st.prog = Math.min(st.prog, 0.99);
@@ -1749,7 +1787,7 @@ function orderProgress(t, a) {
   if (o.got < o.n) return;
   const tip = orderTip(o);
   addMoney(tip, a || P);
-  S.stats.orders = (S.stats.orders | 0) + 1;
+  S.stats.orders = (S.stats.orders | 0) + 1; dq('order', 1);
   o.st = 'out';
   ftext(o.x, o.y - 96, '+$' + fmt(tip) + L(' чаевые'), { color: '#ffe066', size: 20, life: 1.6 });
   coinsToHud(7, o.x, o.y - 50); fxConfetti(o.x, o.y - 60, 16);
@@ -1781,7 +1819,7 @@ function doSellOrder(a, o) {
   if (!it) return false;
   const v = ITEMS[it.t].v * priceMult() * fairMult(it.t);
   addMoney(v, a);
-  S.stats.sold++; S.stats.soldBy[it.t] = (S.stats.soldBy[it.t] | 0) + 1;
+  S.stats.sold++; dq('sell', 1); S.stats.soldBy[it.t] = (S.stats.soldBy[it.t] | 0) + 1;
   const top = stackTop(a);
   fly(it.t, top.x, top.y, { x: o.x, y: o.y - 34 }, 0);
   Sfx.play('coin', 1.15);
@@ -1896,7 +1934,7 @@ function spawnCrate() {
 function nearPads(x, y) { for (const p of W.pads) if (p.shown > 0.5 && dist(x, y, p.x, p.y) < p.r + 24) return true; return false; }
 function applyBoost(type) {
   const b = BOOSTS[type];
-  S.stats.crates++;
+  S.stats.crates++; dq('crate', 1);
   Sfx.play('boost');
   if (type === 'cash') {
     const amt = Math.max(60, Math.round(inc.rate * 45));
@@ -2010,6 +2048,7 @@ function doPrestige() {
   if (old.mix) S.mix = old.mix.map(m => m.slice());   /* the player's production mix survives a new farm */
   S.perk = Object.assign({}, old.perk || {}); S.gspent = old.gspent | 0;
   S.prem = Object.assign({}, old.prem || {}); S.gbuy = old.gbuy | 0;   /* purchases are never lost */
+  if (old.daily) S.daily = old.daily;
   S.money = pval('pstart');
   S.totalEarned = old.totalEarned; S.time = old.time;
   S.goal = 4;
@@ -3231,6 +3270,7 @@ function updateChips() {
 
 /* ---------- per-frame ---------- */
 function uiSlow() {
+  dailyTick();
   setText('rate', '+' + fmt(inc.rate) + L('/с'));
   const gi = goalInfo();
   UI.tg = gi.tg;
@@ -3504,6 +3544,143 @@ function monetChanged() {
   if (UI.shopOpen) renderShop();
 }
 
+/* >>> 45_daily.js */
+/* ===== 45 daily: login gift with a 7-day streak, and 3 daily quests =====
+   Kept in S.daily, which survives a new farm. Dates are the phone's local calendar days. */
+const dayKey = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const prevDay = k => { const [y, m, d] = k.split('-').map(Number); return dayKey(new Date(y, m - 1, d - 1)); };
+const dailyOn = () => S.goal >= 5 || S.prestiges > 0;   /* after the first steps of the tutorial */
+const DQ_BONUS_EARS = 2;
+
+function dailyState() {
+  const t = dayKey(), d = S.daily;
+  const avail = d.last !== t;
+  const day = avail ? (d.last === prevDay(t) ? (d.streak % 7) + 1 : 1) : Math.max(1, d.streak);
+  return { avail, day, today: t };
+}
+const incomeNow = () => Math.max(inc.rate || 0, S.autoRate || 0, 1);
+function dailyGift(day) {
+  return { money: Math.round(Math.max(300 * day, incomeNow() * (60 + 30 * day))), ears: day === 7 ? 3 : 0 };
+}
+function claimDaily(mult) {
+  const st = dailyState();
+  if (!st.avail) return;
+  const g = dailyGift(st.day);
+  S.daily.last = st.today; S.daily.streak = st.day;
+  giftMoney(g.money * mult);
+  if (g.ears) S.gbuy = (S.gbuy | 0) + g.ears;
+  banner(L('День ') + st.day + '!', '+$' + fmt(g.money * mult) + (g.ears ? ' · +' + g.ears + ' 🌟' : ''));
+  coinsToHud(10, P.x, P.y - 40); fxConfetti(P.x, P.y - 40, 30); Sfx.play('unlock');
+  saveGame(); openDaily();
+}
+
+/* ---- quests ---- */
+const QK = {
+  sell:    { ic: '🧺', t: () => L('Продай товары') },
+  harvest: { ic: '🌾', t: () => L('Собери урожай') },
+  order:   { ic: '🙋', t: () => L('Выполни заказы покупателей') },
+  earn:    { ic: '💰', t: () => L('Заработай деньги') },
+  crate:   { ic: '🎁', t: () => L('Открой бонус-ящики') },
+  upg:     { ic: '⬆️', t: () => L('Купи улучшения') },
+  make:    { ic: '🏭', t: q => L('Сделай: ') + ITEMS[q.t].n },
+};
+function seeded(str) { let h = 2166136261; for (const ch of str) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296; }
+function pickQuests(day) {
+  const k = S.ch.filter(c => c.unlocked).length, rate = incomeNow();
+  const lastBuilt = (() => { for (let i = CHAINS.length - 1; i >= 0; i--) { if (S.ch[i].procs[1].built) return CHAINS[i].it2; if (S.ch[i].procs[0].built) return CHAINS[i].it1; } return null; })();
+  const pool = [
+    { k: 'sell', n: 120 * k },
+    { k: 'harvest', n: 90 * k },
+    { k: 'earn', n: Math.round(Math.max(2000, rate * 900)) },
+    { k: 'crate', n: 3 },
+    { k: 'upg', n: 4 + k },
+  ];
+  if (lastBuilt) pool.push({ k: 'make', n: 30 * k, t: lastBuilt });   /* only products made in a workshop */
+  if (ordersOn()) pool.push({ k: 'order', n: 2 + k });
+  const r = seeded(day + ':' + S.prestiges);
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  return pool.slice(0, 3).map((q, i) => ({ k: q.k, n: q.n, t: q.t || null, got: 0, done: false, claimed: false, r: Math.round(Math.max(400, rate * (150 + 60 * i))) }));
+}
+function ensureQuests() {
+  const t = dayKey();
+  const early = S.daily.qday === t && !S.daily.qon && dailyOn() && !S.daily.q.some(q => q.got > 0);   /* picked during the tutorial: pick again */
+  if (S.daily.qday === t && S.daily.q.length && !early) return;
+  S.daily.qday = t; S.daily.bonus = false; S.daily.q = pickQuests(t); S.daily.qon = dailyOn();
+}
+/* progress hook, called from the game logic */
+function dq(kind, v, t) {
+  const d = S.daily;
+  if (!d || !d.q || !d.q.length) return;
+  for (const q of d.q) {
+    if (q.done || q.k !== kind || (q.t && q.t !== t)) continue;
+    q.got += v;
+    if (q.got >= q.n) {
+      q.got = q.n; q.done = true;
+      if (dailyOn()) { toast(L('Задание дня выполнено! Забери награду') + ' 🎁', 'good'); Sfx.play('goal'); }
+    }
+  }
+}
+function claimQuest(i) {
+  const q = S.daily.q[i];
+  if (!q || !q.done || q.claimed) return;
+  q.claimed = true;
+  giftMoney(q.r); coinsToHud(7, P.x, P.y - 40); Sfx.play('coin', 1.2);
+  if (S.daily.q.every(x => x.claimed) && !S.daily.bonus) {
+    S.daily.bonus = true; S.gbuy = (S.gbuy | 0) + DQ_BONUS_EARS;
+    banner(L('Все задания дня!'), '+' + DQ_BONUS_EARS + ' 🌟'); fxConfetti(P.x, P.y - 40, 40); Sfx.play('unlock');
+  }
+  saveGame(); openDaily();
+}
+const dailyPending = () => dailyOn() && (dailyState().avail || S.daily.q.some(q => q.done && !q.claimed));
+
+/* ---- screen ---- */
+function openDaily() {
+  ensureQuests();
+  const st = dailyState(), g = dailyGift(st.day);
+  let h = '<div class="dsec">' + L('Подарок за вход') + ' · ' + L('день ') + st.day + L(' из 7') + '</div><div class="days">';
+  for (let d = 1; d <= 7; d++) {
+    const cls = d < st.day || (!st.avail && d === st.day) ? 'done' : d === st.day ? 'now' : '';
+    h += '<div class="dday ' + cls + '"><b>' + d + '</b><span>' + (d === 7 ? '🌟' : '💰') + '</span></div>';
+  }
+  h += '</div>';
+  if (st.avail) {
+    h += '<div class="dgift">+$' + fmt(g.money) + (g.ears ? ' · +' + g.ears + ' 🌟' : '') + '</div><div class="drow2"><button class="buy gb dg-claim"><b>' + L('Забрать') + '</b></button>' +
+      (adsOn() ? '<button class="buy dg-ad"><b>📺 ×2</b></button>' : '') + '</div>';
+  } else h += '<p class="dnext">' + L('Следующий подарок завтра. Не пропускай дни: на 7-й день колосья!') + '</p>';
+  h += '<div class="dsec">' + L('Задания дня') + '</div>';
+  S.daily.q.forEach((q, i) => {
+    const K = QK[q.k], f = clamp(q.got / q.n, 0, 1);
+    const prog = q.k === 'earn' ? '$' + fmt(q.got) + ' / $' + fmt(q.n) : Math.floor(q.got) + ' / ' + q.n;
+    const btn = q.claimed ? '<span class="dok">✓</span>' : q.done ? '<button class="buy gb dq-claim" data-i="' + i + '"><b>+$' + fmt(q.r) + '</b></button>' : '<span class="drew">+$' + fmt(q.r) + '</span>';
+    h += '<div class="dq' + (q.claimed ? ' cl' : '') + '"><div class="ic">' + K.ic + '</div><div class="mid"><div class="nm">' + K.t(q) + '</div><div class="bar"><i style="width:' + (f * 100) + '%"></i></div><div class="ef">' + prog + '</div></div>' + btn + '</div>';
+  });
+  h += '<p class="dnext">' + (S.daily.bonus ? '✓ ' : '') + L('Все 3 задания: ') + '+' + DQ_BONUS_EARS + ' 🌟. ' + L('Новые задания каждый день.') + '</p>';
+  showModal(L('Ежедневно'), h, [{ label: L('Закрыть'), cls: 'main' }]);
+}
+function dailyInit() {
+  if (!S.daily || !S.daily.q) S.daily = { last: '', streak: 0, qday: '', q: [], bonus: false };
+  ensureQuests();
+  document.addEventListener('click', e => {
+    if (e.target.closest('.dg-claim')) { claimDaily(1); return; }
+    if (e.target.closest('.dg-ad')) { showAd(() => claimDaily(2)); return; }
+    const qb = e.target.closest('.dq-claim');
+    if (qb) claimQuest(+qb.dataset.i);
+  });
+  $('bDaily').addEventListener('click', () => { Sfx.init(); openDaily(); });
+}
+/* every few seconds: new day, HUD button, first gift of the day pops up by itself */
+function dailyTick() {
+  if (!S.daily) return;
+  ensureQuests();
+  const b = $('bDaily');
+  b.style.display = dailyOn() ? '' : 'none';
+  b.classList.toggle('dot', dailyPending());
+  if (!UI.dailyAuto && running && dailyOn() && dailyState().avail && !$('modal').classList.contains('on') && !UI.shopOpen) {
+    UI.dailyAuto = true;
+    setTimeout(() => { if (dailyState().avail && !$('modal').classList.contains('on') && !UI.shopOpen) openDaily(); }, 600);
+  }
+}
+
 /* >>> 50_main.js */
 /* ===== 09 main: input, save/load, loop, boot ===== */
 const joy = { id: null, on: false, ox: 0, oy: 0, x: 0, y: 0 };
@@ -3728,6 +3905,7 @@ function boot(data) {
   camSnap();
   cam.ox = cam.oy = 0;
   uiInit();
+  dailyInit();
   monetInit();
   UI.dm = S.money;
   $('hint').textContent = window.matchMedia && matchMedia('(pointer:coarse)').matches ? L('Води пальцем по экрану, чтобы бегать') : L('Бегай: WASD или стрелки, либо тяни мышью');
@@ -3752,7 +3930,7 @@ window.addEventListener('pagehide', () => { saveGame(); cloudPush(true); boardPu
 
 if (/[?&]debug/.test(location.search)) {
   window.__g = {
-    get S() { return S; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval, drawItem, drawPerson, syncWorkers,
+    get S() { return S; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval, drawItem, drawPerson, syncWorkers, openDaily, dailyState, dq, claimDaily, claimQuest, dayKey,
     update, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
     saveGame, setShop, sinkFor, pCap, wCap, priceMult, applyBoost, spawnCrate, openMenu, openPrestige, applyOffline,
     setPaused: v => { paused = v; }, setRunning: v => { running = v; },

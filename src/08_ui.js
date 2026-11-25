@@ -344,6 +344,7 @@ function updateChips() {
 
 /* ---------- per-frame ---------- */
 function uiSlow() {
+  dailyTick();
   setText('rate', '+' + fmt(inc.rate) + L('/с'));
   const gi = goalInfo();
   UI.tg = gi.tg;

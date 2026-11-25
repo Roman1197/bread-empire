@@ -45,6 +45,7 @@ function coinsToHud(n, wx, wy) {
 /* ---------- items & money ---------- */
 function addMoney(v, a) {
   S.money += v; S.totalEarned += v; S.runEarned += v;
+  dq('earn', v);
   inc.acc += v;
   if (a && !a.isP) inc.work += v;
 }
@@ -114,7 +115,7 @@ function doSell(a, force) {
   const m = W.market, v = ITEMS[it.t].v * priceMult() * fairMult(it.t);
   addMoney(v, a);
   if (a.isP) orderProgress(it.t);
-  S.stats.sold++; S.stats.soldBy[it.t] = (S.stats.soldBy[it.t] | 0) + 1;
+  S.stats.sold++; dq('sell', 1); S.stats.soldBy[it.t] = (S.stats.soldBy[it.t] | 0) + 1;
   m.bounce = 1; m.pend += v; m.pendN++;
   const top = stackTop(a);
   fly(it.t, top.x, top.y, { x: m.x, y: m.y - 30 }, 0);
@@ -158,7 +159,7 @@ function findRipe(x, y, rad, field) {
 }
 function harvest(a, f, t) {
   t.g = 0; t.shake = 0.25;
-  S.stats.harvested++;
+  S.stats.harvested++; dq('harvest', 1);
   giveItem(a, f.c.crop, t.x, t.y);
   for (let i = 0; i < 4; i++) part(t.x, t.y, { vx: rnd(-55, 55), vy: rnd(-95, -35), g: 280, life: rnd(0.35, 0.6), size: rnd(2, 3.6), color: i % 2 ? f.c.col : '#fff6c0' });
 }
@@ -190,7 +191,7 @@ function updateProcs(dt) {
       st.prog += dt * procRate(i, k);
       while (st.prog >= 1 && st.in >= 1 && exOk() && st.out < pr.outCap) {
         st.prog -= 1; st.in -= 1; st.out += 1; if (pr.exType) st.in2 -= 1;
-        S.stats.made[pr.outType] = (S.stats.made[pr.outType] | 0) + 1;
+        S.stats.made[pr.outType] = (S.stats.made[pr.outType] | 0) + 1; dq('make', 1, pr.outType);
         pr.pulse = 1;
       }
       if (st.in < 1 || !exOk() || st.out >= pr.outCap) st.prog = Math.min(st.prog, 0.99);
@@ -524,7 +525,7 @@ function orderProgress(t, a) {
   if (o.got < o.n) return;
   const tip = orderTip(o);
   addMoney(tip, a || P);
-  S.stats.orders = (S.stats.orders | 0) + 1;
+  S.stats.orders = (S.stats.orders | 0) + 1; dq('order', 1);
   o.st = 'out';
   ftext(o.x, o.y - 96, '+$' + fmt(tip) + L(' чаевые'), { color: '#ffe066', size: 20, life: 1.6 });
   coinsToHud(7, o.x, o.y - 50); fxConfetti(o.x, o.y - 60, 16);
@@ -556,7 +557,7 @@ function doSellOrder(a, o) {
   if (!it) return false;
   const v = ITEMS[it.t].v * priceMult() * fairMult(it.t);
   addMoney(v, a);
-  S.stats.sold++; S.stats.soldBy[it.t] = (S.stats.soldBy[it.t] | 0) + 1;
+  S.stats.sold++; dq('sell', 1); S.stats.soldBy[it.t] = (S.stats.soldBy[it.t] | 0) + 1;
   const top = stackTop(a);
   fly(it.t, top.x, top.y, { x: o.x, y: o.y - 34 }, 0);
   Sfx.play('coin', 1.15);
@@ -671,7 +672,7 @@ function spawnCrate() {
 function nearPads(x, y) { for (const p of W.pads) if (p.shown > 0.5 && dist(x, y, p.x, p.y) < p.r + 24) return true; return false; }
 function applyBoost(type) {
   const b = BOOSTS[type];
-  S.stats.crates++;
+  S.stats.crates++; dq('crate', 1);
   Sfx.play('boost');
   if (type === 'cash') {
     const amt = Math.max(60, Math.round(inc.rate * 45));
@@ -785,6 +786,7 @@ function doPrestige() {
   if (old.mix) S.mix = old.mix.map(m => m.slice());   /* the player's production mix survives a new farm */
   S.perk = Object.assign({}, old.perk || {}); S.gspent = old.gspent | 0;
   S.prem = Object.assign({}, old.prem || {}); S.gbuy = old.gbuy | 0;   /* purchases are never lost */
+  if (old.daily) S.daily = old.daily;
   S.money = pval('pstart');
   S.totalEarned = old.totalEarned; S.time = old.time;
   S.goal = 4;

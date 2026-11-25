@@ -16,6 +16,7 @@ const CYR = /[А-Яа-яЁё]/;
   // texts that the player can see on many screens
   const visibleRussian = p => p.evaluate(async () => {
     const g = __g, S = g.S, bad = new Set();
+    S.daily.last = g.dayKey();
     const scan = () => { const t = document.body.innerText; for (const line of t.split('\n')) if (/[А-Яа-яЁё]/.test(line) && line.trim() !== 'Русский') bad.add(line.trim().slice(0, 70)); };
     scan();
     for (let i = 0; i < 6; i++) { S.ch[i].unlocked = true; S.ch[i].procs[0].built = true; S.ch[i].procs[1].built = true; }
@@ -26,7 +27,8 @@ const CYR = /[А-Яа-яЁё]/;
     }
     g.setShop(false);
     g.openMenu(); await new Promise(r => setTimeout(r, 100)); scan(); document.querySelector('.mbtn.main').click();
-    g.openPrestige(); await new Promise(r => setTimeout(r, 100)); scan(); document.querySelectorAll('.mbtn')[1].click();
+    S.goal = 8; S.daily.last = ''; g.openDaily(); await new Promise(r => setTimeout(r, 100)); scan(); document.querySelector('.mbtn.main').click(); S.daily.last = g.dayKey(); await new Promise(r => setTimeout(r, 350));
+    S.runEarned = g.PRESTIGE_BASE * 4; g.openPrestige(); await new Promise(r => setTimeout(r, 100)); scan(); document.querySelectorAll('.mbtn')[1].click(); await new Promise(r => setTimeout(r, 350));
     S.autoRate = 50; g.applyOffline(3600); await new Promise(r => setTimeout(r, 100)); scan(); document.querySelector('.mbtn').click();
     for (let k = 0; k < 40; k++) { S.goal = k; await new Promise(r => setTimeout(r, 0)); g.update(1 / 30); scan(); }
     const o = g.newOrder(); g.startFair('bread'); await new Promise(r => setTimeout(r, 300)); scan();

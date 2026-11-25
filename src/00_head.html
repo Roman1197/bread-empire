@@ -168,6 +168,29 @@ body.shop #bAdHud,body.intro #bAdHud{display:none}
 .lb .gap{text-align:center;color:var(--ink2);font-weight:900;line-height:.6;letter-spacing:.3em}
 .big{font:900 34px var(--f-d);color:var(--leaf-d);text-align:center;margin:8px 0 2px}
 .mbtns{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+#bDaily{position:relative}
+#bDaily.dot::after{content:'';position:absolute;top:2px;right:2px;width:11px;height:11px;border-radius:50%;background:#ff5b4a;box-shadow:0 0 0 2px #fff}
+.dsec{font:900 11px var(--f-d);letter-spacing:.06em;color:var(--leaf-d);text-transform:uppercase;margin:4px 0 8px}
+.days{display:flex;gap:4px;margin-bottom:10px}
+.dday{flex:1;border-radius:10px;background:#e3edd9;padding:5px 0 4px;text-align:center;font-size:15px;line-height:1.1}
+.dday b{display:block;font:900 11px var(--f-d);color:var(--ink2)}
+.dday.done{opacity:.45}
+.dday.now{background:var(--sun);box-shadow:0 3px 0 var(--sun-d)}
+.dgift{text-align:center;font:900 22px var(--f-d);margin:2px 0 8px}
+.drow2{display:flex;gap:8px;margin-bottom:12px}
+.drow2 .buy{flex:1;justify-content:center}
+.dg-ad{background:#fff;color:#e0568f;box-shadow:0 3px 0 #e8d4dd}
+.dnext{font-size:12.5px;font-weight:700;color:var(--ink2);margin:4px 0 12px;line-height:1.35}
+.dq{display:flex;align-items:center;gap:9px;background:#fff;border-radius:14px;padding:8px 10px;margin-bottom:7px;box-shadow:0 0 0 1.5px var(--line)}
+.dq .ic{font-size:22px;flex:none}
+.dq .mid{flex:1;min-width:0}
+.dq .nm{font-weight:900;font-size:13.5px}
+.dq .ef{font-size:11.5px;font-weight:800;color:var(--ink2)}
+.dq .bar{height:6px;border-radius:3px;background:#e3edd9;margin:4px 0 2px;overflow:hidden}
+.dq .bar i{display:block;height:100%;background:var(--leaf);border-radius:3px}
+.dq.cl{opacity:.55}
+.dq .drew{font-weight:900;font-size:12.5px;color:var(--ink2);flex:none}
+.dq .dok{font-size:20px;color:var(--leaf);flex:none;padding:0 8px}
 .langs{display:flex;gap:6px;margin:4px 0 12px}
 .langs .lg{flex:1;padding:9px 4px;border-radius:12px;background:#e3edd9;font-weight:900;font-size:13.5px;color:var(--ink)}
 .langs .lg.on{background:var(--leaf);color:#fff}
@@ -202,6 +225,7 @@ body.intro #hud,body.intro #bShop,body.intro #hint{visibility:hidden}
   <div class="row">
     <div id="moneyBox"><i class="coin"></i><div><b id="money">0</b><span id="rate">+0/с</span></div></div>
     <div class="sp"></div>
+    <button id="bDaily" class="rbtn" aria-label="Ежедневно" style="display:none">🎁</button>
     <button id="bSound" class="rbtn" aria-label="Звук">🔊</button>
     <button id="bMenu" class="rbtn" aria-label="Меню">☰</button>
   </div>
