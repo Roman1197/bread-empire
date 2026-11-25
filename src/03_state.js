@@ -1,0 +1,119 @@
+/* ===== 03 state: save data, upgrades, derived stats ===== */
+let S = null;                                   /* persistent state (plain JSON) */
+const BO = { speed: 0, income: 0, grow: 0, work: 0 };   /* runtime boosts, seconds left */
+
+const ITEM_CHAIN = {};
+CHAINS.forEach((c, i) => { ITEM_CHAIN[c.crop] = { ch: i, st: 0 }; ITEM_CHAIN[c.it1] = { ch: i, st: 1 }; ITEM_CHAIN[c.it2] = { ch: i, st: 2 }; });
+
+function newState() {
+  return {
+    v: 1, gv: 2, money: 0, totalEarned: 0, runEarned: 0, gold: 0, prestiges: 0,
+    time: 0, saved: Date.now(), goal: 0, upg: {}, pads: {},
+    ch: CHAINS.map((c, i) => ({
+      unlocked: i === 0,
+      procs: [{ built: false, in: 0, out: 0, prog: 0 }, { built: false, in: 0, out: 0, prog: 0 }],
+    })),
+    stats: { harvested: 0, sold: 0, soldBy: {}, made: {}, crates: 0 },
+    mix: CHAINS.map(() => [0, 0, 100]),   /* % of each district's harvest sold as crop / product 1 / product 2 */
+    autoRate: 0, sound: true, intro: false,
+  };
+}
+function mergeInto(base, src) {
+  for (const k in src) {
+    const sv = src[k], bv = base[k];
+    if (sv && typeof sv === 'object' && !Array.isArray(sv) && bv && typeof bv === 'object' && !Array.isArray(bv)) mergeInto(bv, sv);
+    else if (Array.isArray(sv) && Array.isArray(bv)) { sv.forEach((el, j) => { if (el && typeof el === 'object' && bv[j] && typeof bv[j] === 'object') mergeInto(bv[j], el); else if (j < bv.length) bv[j] = el; }); }
+    else base[k] = sv;
+  }
+  return base;
+}
+
+/* ---- upgrades registry ---- */
+const UPG = [], UPGM = {};
+function niceNum(x) {
+  if (x < 100) return Math.max(1, Math.round(x));
+  const p = Math.pow(10, Math.floor(Math.log10(x)) - 1);
+  return Math.round(x / p) * p;
+}
+function U(o) {
+  o.costF = o.costF || (l => niceNum(o.base * Math.pow(o.g, l)));
+  o.f = o.f || (v => String(Math.round(v * 100) / 100));
+  UPG.push(o); UPGM[o.id] = o;
+  return o;
+}
+const hireId = (role, i) => (role === 'h' ? 'hh' : role === 'c1' ? 'hc1_' : 'hc2_') + i;
+
+/* hero */
+U({ id: 'spd',   tab: 'hero', ic: '👟', name: 'Скорость бега', desc: 'Быстрее бегаешь по ферме', max: 12, base: 30, g: 1.55, val: l => 130 * (1 + 0.07 * l), f: v => String(Math.round(v)) });
+U({ id: 'cap',   tab: 'hero', ic: '🎒', name: 'Рюкзак', desc: 'Больше товара за одну ходку', max: 16, base: 25, g: 1.5, val: l => 10 + 4 * l, f: v => v + ' шт' });
+U({ id: 'hrate', tab: 'hero', ic: '✂️', name: 'Скорость косы', desc: 'Срезаешь урожай чаще', max: 12, base: 45, g: 1.55, val: l => 0.30 * Math.pow(0.88, l), f: v => (1 / v).toFixed(1) + '/с' });
+U({ id: 'hrad',  tab: 'hero', ic: '🎯', name: 'Размах косы', desc: 'Достаёшь до дальних колосьев', max: 8, base: 70, g: 1.7, val: l => 48 + 7 * l, f: v => String(Math.round(v)) });
+/* team (global) */
+U({ id: 'wspd', tab: 'team', ic: '🏃', name: 'Скорость команды', desc: 'Все помощники бегают быстрее', max: 12, base: 90, g: 1.6, val: l => 95 * (1 + 0.08 * l), f: v => String(Math.round(v)) });
+U({ id: 'wcap', tab: 'team', ic: '📦', name: 'Грузоподъёмность', desc: 'Помощники носят больше за раз', max: 14, base: 110, g: 1.55, val: l => 5 + 2 * l, f: v => v + ' шт' });
+/* business */
+U({ id: 'price', tab: 'biz', ic: '📣', name: 'Реклама', desc: 'Больше денег за каждую продажу', max: 40, base: 120, g: 1.55, val: l => 1 + 0.12 * l, f: v => '×' + v.toFixed(2) });
+U({ id: 'bonus', tab: 'biz', ic: '🎁', name: 'Бонус-ящики', desc: 'Падают с неба чаще', max: 6, base: 400, g: 2.2, val: l => 95 * Math.pow(0.88, l), f: v => 'раз в ' + Math.round(v) + ' с' });
+U({ id: 'offl', tab: 'biz', ic: '🌙', name: 'Ночная смена', desc: 'Доход, пока тебя нет в игре', max: 8, base: 3000, g: 2.2, val: l => 0.35 + 0.08 * l, f: v => Math.round(v * 100) + '%' });
+
+/* per chain */
+CHAINS.forEach((c, i) => {
+  const cs = c.cs;
+  U({ id: 'grow' + i, tab: 'farm', ch: i, ic: '🌱', name: 'Удобрения', desc: 'Урожай созревает быстрее', max: 14, base: 60 * cs, g: 1.6, val: l => c.grow * Math.pow(0.9, l), f: v => v.toFixed(1) + ' с' });
+  U({ id: 'plots' + i, tab: 'farm', ch: i, ic: '🟫', name: 'Больше грядок', desc: 'Засеваем новые участки', max: 9, base: 90 * cs, g: 1.75, val: l => 12 + 4 * l, f: v => v + ' шт', onBuy: () => syncActiveTiles(true) });
+  U({ id: 'rate1_' + i, tab: 'farm', ch: i, ic: '⚙️', name: c.n1 + ': скорость', desc: 'Перерабатывает быстрее', need: () => S.ch[i].procs[0].built, max: 14, base: 150 * cs, g: 1.6, val: l => c.r1 * Math.pow(1.2, l), f: v => v.toFixed(1) + '/с' });
+  U({ id: 'rate2_' + i, tab: 'farm', ch: i, ic: '🔥', name: c.n2 + ': скорость', desc: 'Готовит быстрее', need: () => S.ch[i].procs[1].built, max: 14, base: 600 * cs, g: 1.6, val: l => c.r2 * Math.pow(1.2, l), f: v => v.toFixed(1) + '/с' });
+  [['h', 'Сам срезает урожай и несёт дальше', () => true],
+   ['c1', 'Возит ' + ITEMS[c.it1].n.toLowerCase() + ' на следующий этап', () => S.ch[i].procs[0].built],
+   ['c2', 'Возит ' + ITEMS[c.it2].n.toLowerCase() + ' на рынок', () => S.ch[i].procs[1].built]].forEach(([role, desc, need]) => {
+    const R = ROLES[role];
+    U({ id: hireId(role, i), tab: 'team', ch: i, hire: role, ic: R.ic, name: R.name, desc, need, max: R.max, base: R.base * cs, g: R.g, val: l => l, f: v => String(v), onBuy: () => syncWorkers(true) });
+  });
+});
+
+/* ---- derived values ---- */
+const lvl = id => (S.upg[id] | 0);
+const uval = id => UPGM[id].val(S.upg[id] | 0);
+const upgCost = id => UPGM[id].costF(lvl(id));
+const upgMaxed = id => lvl(id) >= UPGM[id].max;
+const pSpeed = () => uval('spd') * (BO.speed > 0 ? 1.45 : 1);
+const pCap = () => Math.round(uval('cap'));
+const pHInt = () => uval('hrate');
+const pHRad = () => uval('hrad');
+const wSpeed = () => uval('wspd') * (BO.work > 0 ? 1.5 : 1);
+const wCap = () => Math.round(uval('wcap'));
+const priceMult = () => uval('price') * (1 + PRESTIGE_BONUS * S.gold) * (BO.income > 0 ? 2 : 1);
+const growTime = i => uval('grow' + i) / (BO.grow > 0 ? 3 : 1);
+const nPlots = i => Math.round(uval('plots' + i));
+const procRate = (i, k) => uval((k === 0 ? 'rate1_' : 'rate2_') + i);
+/* production mix: share (0..1) of items at stage st (0 crop, 1 product 1) that should go on to the next workshop */
+function mixOf(i) { const m = S.mix && S.mix[i]; return m && m.length === 3 ? m : [0, 0, 100]; }
+function mixQ(i, st) {
+  const m = mixOf(i);
+  if (st === 0) return (m[1] + m[2]) / 100;
+  const s = m[1] + m[2];
+  return s > 0 ? m[2] / s : 0;
+}
+function setMix(i, m) { S.mix[i] = m.slice(); MIXN[i] = [[0, 0], [0, 0]]; }
+const MIXN = CHAINS.map(() => [[0, 0], [0, 0]]);   /* runtime: [sent to workshop, total] per stage, keeps the split exact */
+const prestigeGain = () => Math.floor(Math.sqrt(Math.max(0, S.runEarned) / PRESTIGE_BASE));
+
+function upgVisible(u) {
+  if (u.ch !== undefined && !S.ch[u.ch].unlocked) return false;
+  return !u.need || u.need();
+}
+function buyUpg(id, free) {
+  const u = UPGM[id], l = lvl(id);
+  if (l >= u.max) return false;
+  const c = u.costF(l);
+  if (!free) { if (S.money < c) return false; S.money -= c; }
+  S.upg[id] = l + 1;
+  if (u.onBuy) u.onBuy(l + 1);
+  return true;
+}
+function buyMany(id, mode) {
+  const lim = mode === 'max' ? 999 : (+mode || 1);
+  let n = 0;
+  while (n < lim && buyUpg(id, false)) n++;
+  return n;
+}

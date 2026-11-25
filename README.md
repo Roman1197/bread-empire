@@ -1,0 +1,66 @@
+# Хлебная империя (Bread Empire)
+
+A mobile-first idle/tycoon browser game. You run around a farm, harvest crops, process them in workshops, sell the goods at the market, hire helpers, buy upgrades and open new districts.
+
+**Districts (production chains)**
+
+| District | Crop | Workshop 1 | Workshop 2 |
+|---|---|---|---|
+| 🌾 Пшеничное поле | wheat | Мельница → flour | Пекарня → bread |
+| 🍓 Ягодная поляна | berries | Джемоварня → jam | Кондитерская → cake |
+| 🎃 Тыквенная ферма | pumpkins | Пресс для пюре → purée | Пирожковая → pie |
+| 🌻 Подсолнечное поле | sunflowers | Пасека → honey | Медовая пекарня → honey cake |
+| 🍫 Какао-плантация | cocoa | Шоколадный чан → chocolate | Конфетная фабрика → truffles |
+
+Features: helpers (harvesters, couriers, loaders), a per-district production mix (how much of the harvest is sold raw or processed into each product), bonus crates, offline income, prestige ("golden ears", +20% income each), cloud save and a shared leaderboard.
+
+## Structure
+
+```
+src/00_head.html   HTML shell and CSS
+src/01_core.js     helpers, sound
+src/02_config.js   world, items, chains, balance numbers
+src/03_state.js    save state, upgrades, production mix
+src/04_world.js    world layout: fields, workshops, pads, trees
+src/05_logic.js    simulation: harvesting, workshops, helpers, market, prestige
+src/06_goals.js    guided task list
+src/07_draw.js     canvas rendering
+src/08_ui.js       HUD, shop, leaderboard, modals
+src/09_main.js     loop, saving, cloud save, leaderboard sync, boot
+src/99_tail.html   closing tags
+build.js           concatenates src/ into index.html (single self-contained file)
+test/              Playwright tests and the economy-simulation bot
+```
+
+## Build
+
+```
+node build.js          # writes index.html and build/game.js
+node --check build/game.js
+```
+
+Open `index.html` in a browser. Add `?debug` to the URL to expose `window.__g` for tests.
+
+## Backend
+
+There is no separate server. Cloud save and the leaderboard use the database built into the Claude artifact platform (`window.claude.use('db')`, `use('user')`):
+
+- `data/users/{id}/save` holds each player's private save.
+- `board/{id}` holds each player's public leaderboard entry (golden ears and earnings, no names or e-mails).
+
+Outside that platform the game runs offline with `localStorage` only.
+
+## Tests
+
+Tests need Node, Playwright and Chrome (`/usr/bin/google-chrome`).
+
+```
+cd test
+node smoke.js      # boots and plays briefly
+node flow.js       # touch input, reload, offline income, unlocks
+node cloud.js      # cloud save (mocked db)
+node board.js      # leaderboard (mocked db)
+node stages.js     # districts 4–5, old-save migration
+node mix.js        # production mix routing and UI
+node bot.js 9000 0.12 q 1 600 '' '' all   # economy bot: time to build every district
+```

@@ -1,0 +1,253 @@
+/* ===== 09 main: input, save/load, loop, boot ===== */
+const joy = { id: null, on: false, ox: 0, oy: 0, x: 0, y: 0 };
+const keys = {};
+let running = false, paused = false, lastTs = 0, saveT = 0, hiddenAt = 0;
+
+function readInput() {
+  if (inp.ov) return;
+  let x = 0, y = 0;
+  if (keys.ArrowLeft || keys.KeyA) x -= 1;
+  if (keys.ArrowRight || keys.KeyD) x += 1;
+  if (keys.ArrowUp || keys.KeyW) y -= 1;
+  if (keys.ArrowDown || keys.KeyS) y += 1;
+  if (x || y) { const l = Math.hypot(x, y); x /= l; y /= l; }
+  if (joy.on) {
+    const m = Math.hypot(joy.x, joy.y);
+    if (m > 0.12) { const k = Math.min(1, (m - 0.12) / 0.78) / m; x = joy.x * k; y = joy.y * k; }
+  }
+  inp.x = x; inp.y = y;
+}
+function releaseInput() { joy.id = null; joy.on = false; joy.x = joy.y = 0; for (const k in keys) keys[k] = false; }
+
+cv.addEventListener('pointerdown', e => {
+  if (joy.id !== null) return;
+  joy.id = e.pointerId; joy.on = true; joy.ox = e.clientX; joy.oy = e.clientY; joy.x = joy.y = 0;
+  try { cv.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ }
+  Sfx.init();
+  e.preventDefault();
+});
+cv.addEventListener('pointermove', e => {
+  if (e.pointerId !== joy.id) return;
+  const R = 54;
+  let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy;
+  const d = Math.hypot(dx, dy);
+  if (d > R) { const k = (d - R) / d; joy.ox += dx * k; joy.oy += dy * k; dx = dx / d * R; dy = dy / d * R; }
+  joy.x = dx / R; joy.y = dy / R;
+});
+const endPtr = e => { if (e.pointerId === joy.id) { joy.id = null; joy.on = false; joy.x = joy.y = 0; } };
+cv.addEventListener('pointerup', endPtr);
+cv.addEventListener('pointercancel', endPtr);
+cv.addEventListener('contextmenu', e => e.preventDefault());
+window.addEventListener('keydown', e => {
+  if (e.code === 'ArrowUp' || e.code === 'ArrowDown' || e.code === 'ArrowLeft' || e.code === 'ArrowRight' || e.code === 'Space') e.preventDefault();
+  keys[e.code] = true;
+  if (e.code === 'KeyU' || e.code === 'KeyE') { if (running) setShop(!UI.shopOpen); }
+});
+window.addEventListener('keyup', e => { keys[e.code] = false; });
+window.addEventListener('blur', releaseInput);
+
+/* ---------- save / load ---------- */
+function saveGame() {
+  if (!S) return;
+  try { S.saved = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* storage may be unavailable */ }
+  cloudPush(false);
+  boardPush(false);
+}
+
+/* ---------- cloud save: a second copy of the same JSON, used only where the page may use the db capability ---------- */
+const Cloud = { ref: null, db: null, user: null, uid: null, state: 'off', hold: false, busy: false, lastPush: 0 };
+/* leaderboard: one small shared document per player, board/<id>; names are never stored, the page resolves them from ids */
+const Board = { busy: false, off: false, lastPush: 0, sig: '' };
+function boardPush(force) {
+  if (!Cloud.db || !Cloud.uid || Board.off || Board.busy || Cloud.hold || !S || !S.intro) return;
+  const now = Date.now();
+  if (!force && now - Board.lastPush < 60000) return;
+  const gold = S.gold || 0, earned = Math.max(0, Math.floor(S.totalEarned || 0));
+  const sig = gold + ':' + earned;
+  if (!force && sig === Board.sig) return;
+  const body = { v: 1, gold, earned, rank: gold * 1e13 + Math.min(earned, 1e13 - 1), t: now };
+  Board.busy = true; Board.lastPush = now;
+  const ref = Cloud.db.doc('board/' + Cloud.uid);
+  Promise.resolve().then(() => ref.set(body)).then(
+    () => { Board.sig = sig; },
+    e => {
+      const c = e && e.code;
+      if (c === 'invalid_argument' || c === 'revoked' || c === 'quota_exceeded' || c === 'not_granted' || c === 'capability_disabled' || c === 'capability_removed') Board.off = true;
+    }
+  ).then(() => { Board.busy = false; });
+}
+let localSaveAt = 0;
+function progCmp(a, b) {
+  const pa = a.prestiges || 0, pb = b.prestiges || 0;
+  if (pa !== pb) return pa > pb ? 1 : -1;
+  const ra = a.runEarned || 0, rb = b.runEarned || 0;
+  return ra === rb ? 0 : ra > rb ? 1 : -1;
+}
+function cloudLine() {
+  return Cloud.state === 'on' ? 'в облаке и на устройстве' : Cloud.state === 'err' ? 'на устройстве (облако не отвечает)' : 'на устройстве';
+}
+function cloudPush(force) {
+  if (!Cloud.ref || Cloud.hold || Cloud.busy || !S || !S.intro) return;
+  const now = Date.now();
+  if (!force && now - Cloud.lastPush < 30000) return;
+  let body;
+  try { body = { v: 1, saved: S.saved || now, json: JSON.stringify(S) }; } catch (e) { return; }
+  Cloud.busy = true; Cloud.lastPush = now;
+  const ref = Cloud.ref;
+  Promise.resolve().then(() => ref.set(body)).then(
+    () => { Cloud.state = 'on'; },
+    e => {
+      const c = e && e.code;
+      if (c === 'invalid_argument' || c === 'revoked' || c === 'quota_exceeded' || c === 'not_granted' || c === 'capability_disabled' || c === 'capability_removed') { Cloud.ref = null; Cloud.state = 'off'; }
+      else Cloud.state = 'err';
+    }
+  ).then(() => { Cloud.busy = false; });
+}
+function titleInfo() {
+  if (S.intro) { $('playLabel').textContent = 'Продолжить'; $('startInfo').textContent = 'Накоплено $' + fmt(S.money) + ' · золото: ' + S.gold; }
+}
+/* saves from before the two extra districts: their end-of-list goals now point into the new content */
+function migrateSave(sv) {
+  if ((sv.gv | 0) < 2) S.goal = Math.min(S.goal, 18);
+  S.gv = 2;
+}
+function loadSave(sv) {
+  S = newState(); mergeInto(S, sv); migrateSave(sv);
+  Sfx.set(S.sound); syncSoundBtn();
+  resetRuntime(); buildWorld();
+  UI.dm = S.money;
+  setShop(false); camSnap(); cam.ox = cam.oy = 0;
+  localSaveAt = sv.saved || 0;
+  if (S.stats.harvested > 0) { UI.hintOn = false; $('hint').classList.add('off'); }
+  titleInfo();
+}
+function askCloudLoad(remote) {
+  showModal('Найдено облачное сохранение',
+    '<p class="how">В облаке прогресс дальше: накоплено <b>$' + fmt(remote.money || 0) + '</b>, золотых колосьев: <b>' + (remote.gold || 0) + '</b>. Загрузить его? Игра на этом устройстве будет заменена.</p>',
+    [
+      { label: 'Загрузить', cls: 'main', fn: () => { loadSave(remote); Cloud.hold = false; } },
+      { label: 'Оставить мою игру', fn: () => { Cloud.hold = false; cloudPush(true); } },
+    ]);
+}
+async function cloudInit(attempt) {
+  try {
+    const cl = window.claude;
+    if (!cl || typeof cl.use !== 'function') return;
+    const db = await cl.use('db'), user = await cl.use('user');
+    if (!db || !user) return;
+    const uid = await user.id();
+    if (!uid) return;
+    Cloud.db = db; Cloud.user = user; Cloud.uid = uid;
+    const ref = db.doc('data/users/' + uid + '/save');
+    const snap = await Promise.race([ref.get(), new Promise((_, rej) => setTimeout(() => rej({ code: 'timeout' }), 10000))]);
+    let remote = null;
+    if (snap.exists) {
+      try { const o = JSON.parse(snap.data().json); if (o && o.v === 1 && o.ch) remote = o; } catch (e) { /* unreadable cloud copy */ }
+    }
+    Cloud.ref = ref; Cloud.state = 'on';
+    let adopted = false;
+    if (remote && (remote.saved || 0) > localSaveAt) {
+      if (!running) { loadSave(remote); adopted = true; }
+      else if (progCmp(remote, S) > 0) { Cloud.hold = true; askCloudLoad(remote); }
+    }
+    if (!adopted && !Cloud.hold) cloudPush(true);
+    if (!Cloud.hold) boardPush(true);
+  } catch (e) {
+    if (attempt < 4) setTimeout(() => cloudInit(attempt + 1), 20000);
+  }
+}
+function loadSaved() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    const o = JSON.parse(raw);
+    return o && o.v === 1 && o.ch ? o : null;
+  } catch (e) { return null; }
+}
+function offlineGain(sec) { return S.autoRate * Math.min(sec, 4 * 3600) * uval('offl'); }
+function applyOffline(sec) {
+  if (sec < 60) return;
+  const gain = offlineGain(sec);
+  if (gain >= 1) { giftMoney(gain); showOffline(sec, gain); }
+}
+function resetAll() {
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
+  S = newState(); S.intro = true;
+  Sfx.set(S.sound); syncSoundBtn();
+  resetRuntime(); buildWorld();
+  UI.dm = 0; UI.hintOn = true; $('hint').classList.remove('off');
+  setShop(false); camSnap();
+  localSaveAt = 0; Cloud.hold = false;
+  saveGame(); cloudPush(true); boardPush(true);
+}
+
+/* ---------- loop ---------- */
+function frame(ts) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
+  lastTs = ts;
+  readInput();
+  if (running && !paused) update(dt);
+  updateCamera(dt);
+  render();
+  uiFrame(dt);
+  if (running) { saveT += dt; if (saveT > 8) { saveT = 0; saveGame(); } }
+}
+function startGame() {
+  Sfx.init();
+  $('start').classList.add('off');
+  document.body.classList.remove('intro');
+  if (running) return;
+  running = true;
+  const away = (Date.now() - (S.saved || Date.now())) / 1000;
+  if (S.intro) applyOffline(away);
+  S.intro = true;
+  if (S.stats.harvested > 0) { UI.hintOn = false; $('hint').classList.add('off'); }
+}
+
+function boot(data) {
+  const restored = !!(data && data.v === 1 && data.ch);
+  const saved = restored ? data : loadSaved();
+  S = newState();
+  if (saved) { mergeInto(S, saved); migrateSave(saved); }
+  localSaveAt = saved ? (saved.saved || 0) : 0;
+  Sfx.set(S.sound);
+  buildWorld();
+  resize();
+  makeGrass();
+  camSnap();
+  cam.ox = cam.oy = 0;
+  uiInit();
+  UI.dm = S.money;
+  $('hint').textContent = window.matchMedia && matchMedia('(pointer:coarse)').matches ? 'Води пальцем по экрану, чтобы бегать' : 'Бегай: WASD или стрелки, либо тяни мышью';
+  titleInfo();
+  $('bPlay').addEventListener('click', startGame);
+  try {
+    if (document.fonts && document.fonts.load) {
+      document.fonts.load('900 16px Nunito').catch(() => {});
+      document.fonts.load('900 16px Unbounded').catch(() => {});
+    }
+  } catch (e) { /* ignore */ }
+  if (restored) startGame();
+  requestAnimationFrame(frame);
+  cloudInit(0);
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); releaseInput(); saveGame(); cloudPush(true); boardPush(true); }
+  else if (running && hiddenAt) { const away = (Date.now() - hiddenAt) / 1000; hiddenAt = 0; if (away > 45) applyOffline(away); }
+});
+window.addEventListener('pagehide', () => { saveGame(); cloudPush(true); boardPush(true); });
+
+if (/[?&]debug/.test(location.search)) {
+  window.__g = {
+    get S() { return S; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove,
+    update, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
+    saveGame, setShop, sinkFor, pCap, wCap, priceMult, applyBoost, spawnCrate, openMenu, openPrestige, applyOffline,
+    setPaused: v => { paused = v; }, setRunning: v => { running = v; },
+  };
+}
+
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) { try { hot.snapshot(() => JSON.parse(JSON.stringify(S))); } catch (e) { /* ignore */ } }
+if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {});
