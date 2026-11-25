@@ -56,6 +56,19 @@ The game shows Google's consent form automatically where the law requires one (E
 
 Push, and the next build has a working shop. Test purchases with a Play Console **license tester** account so no real money moves.
 
+## 3b. Cloud save, leaderboard and moving to a new phone: Firebase (free)
+
+Without this the app still works, but saves stay on the phone and there is no leaderboard.
+
+1. console.firebase.google.com → **Add project** (Google Analytics can be off). The free **Spark** plan is enough.
+2. **Build → Authentication → Get started → Sign-in method → Anonymous → Enable.** Players don't create accounts; each phone gets a private id.
+3. **Build → Firestore Database → Create database** (production mode, a region near your players, e.g. `europe-west`).
+4. **Firestore → Rules**: replace everything with the contents of `app/firestore.rules` and **Publish**. These rules let each player touch only their own save and leaderboard row.
+5. **Project settings → Your apps → Web (`</>`)** → register the app (no hosting) and copy `apiKey`, `authDomain`, `projectId`, `appId` into `app/monet.config.json` → `firebase`. This web config is public by design; the rules are what protect the data.
+6. Push. In the app, the menu (☰) now shows **Перенести на другой телефон / У меня есть код**, and the leaderboard lets players pick a name (16 letters max, shown as plain text).
+
+What players get: the save is backed up to the cloud and restored after a restart; on a new phone they move the game with an 8-character code (valid 24 hours, works once); a global leaderboard of all app players.
+
 ## 4. Signing for Google Play
 
 Google Play needs a signed `.aab` file. The workflow builds one automatically once these four repository secrets exist (GitHub → Settings → Secrets and variables → Actions):
@@ -74,7 +87,7 @@ Then: Actions → newest run → artifact **bread-empire-google-play-aab** → u
 ## 5. Store listing checklist
 
 - **Privacy policy URL**: required because of ads. A template is in `docs/privacy.html`; fill in your e-mail and host it (a public GitHub Pages site, Google Sites, or your own site).
-- **Data safety form**: declare that ads (AdMob) collect device identifiers and that purchases are processed by Google Play / RevenueCat; the game itself stores progress only on the device.
+- **Data safety form**: declare that ads (AdMob) collect device identifiers, that purchases are processed by Google Play / RevenueCat, and (with Firebase on) that game progress, an anonymous user id and an optional player name are stored in the cloud (Firebase), the name being shown publicly on the leaderboard.
 - **Target audience**: choose 13+ unless you want to target children (child-directed apps fall under stricter ad rules).
 - **Content rating** questionnaire, screenshots (phone portrait), short and full description, the icon from `app/assets`.
 - **App id** `com.roman1197.breadempire` (in `capacitor.config.json`) is permanent after the first upload: change it now if you want another.
@@ -97,6 +110,7 @@ npm run android:sync     # after every game change
 
 ## Notes
 
-- **Saves in the app** stay on the phone. Cloud save and the leaderboard use the Claude page's database, which the app can't reach; a Firebase or Google Play Games backend would be the next step for that.
+- **Saves in the app**: on the phone, plus Firebase cloud backup once step 3b is done. The Claude page keeps its own separate save and leaderboard.
+- **Languages**: the app picks Russian, English or Hebrew from the phone's language; players can switch in the menu. Write the store listing in all three.
 - **Money and taxes**: payouts are income. Check with an accountant how to report it (in Israel, for example, as עוסק פטור or מורשה). This guide is not legal or tax advice.
 - **Prices** are set in Play Console per country; the game shows whatever the store returns, in the player's currency.

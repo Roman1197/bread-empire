@@ -16,7 +16,7 @@ function newState() {
     stats: { harvested: 0, sold: 0, soldBy: {}, made: {}, crates: 0 },
     mix: CHAINS.map(() => [0, 0, 100]),
     perk: {}, gspent: 0,
-    prem: {}, gbuy: 0,
+    prem: {}, gbuy: 0, name: '',
     daily: { last: '', streak: 0, qday: '', q: [], bonus: false },   /* login streak + today's quests (kept on a new farm) */                    /* paid: permanent x2 income flag, ears bought for the Golden shop */                  /* golden-ear shop: levels and ears spent (the income bonus counts all ears) */   /* % of each district's harvest sold as crop / product 1 / product 2 */
     autoRate: 0, sound: true, intro: false,
   };

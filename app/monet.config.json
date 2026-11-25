@@ -1,5 +1,5 @@
 {
-  "_readme": "Ads and purchases settings for the app. The values below are Google's official TEST ids: they show test ads and earn nothing. Replace them with your own ids from AdMob and RevenueCat before publishing (see app/README.md), and set admob.test to false.",
+  "_readme": "Ads and purchases settings for the app. The values below are Google's official TEST ids: they show test ads and earn nothing. Replace them with your own ids from AdMob and RevenueCat before publishing (see app/README.md), and set admob.test to false. Firebase (cloud save, leaderboard, transfer code): paste the web-app config from the Firebase console; empty = app works offline only.",
   "admob": {
     "test": true,
     "androidAppId": "ca-app-pub-3940256099942544~3347511713",
@@ -10,5 +10,11 @@
   "revenuecat": {
     "androidKey": "",
     "iosKey": ""
+  },
+  "firebase": {
+    "apiKey": "",
+    "authDomain": "",
+    "projectId": "",
+    "appId": ""
   }
 }

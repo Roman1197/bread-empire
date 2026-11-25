@@ -59,6 +59,7 @@ function openMenu() {
     L('<p class="stat">Всего заработано: <b>$') + fmt(S.totalEarned) + L('</b><br>Время в игре: <b>') + fmtDur(S.time) + L('</b><br>Золотых колосьев: <b>') + S.gold + L('</b><br>Сохранение: <b>') + cloudLine() + '</b></p>',
     [
       { label: L('Таблица лидеров'), fn: () => setTimeout(openBoard, 0) },
+      ...(xferOn() ? [{ label: L('Перенести на другой телефон'), fn: () => setTimeout(xferMake, 0) }, { label: L('У меня есть код'), fn: () => setTimeout(xferAsk, 0) }] : []),
       { label: on ? L('Звук: включён') : L('Звук: выключен'), keep: true, fn: () => { toggleSound(); openMenu(); } },
       { label: L('Сбросить прогресс'), cls: 'danger', fn: () => setTimeout(confirmReset, 0) },
       { label: L('Закрыть'), cls: 'main' },
@@ -82,14 +83,15 @@ function boardRow(rank, r, p, isMe) {
   return row;
 }
 function openBoard() {
-  showModal(L('Таблица лидеров'), L('<p class="how">Сначала золотые колосья, потом всего заработано.</p><div class="lb"></div>'), [{ label: L('Закрыть'), cls: 'main' }]);
+  showModal(L('Таблица лидеров'), nameBox() + L('<p class="how">Сначала золотые колосья, потом всего заработано.</p><div class="lb"></div>'), [{ label: L('Закрыть'), cls: 'main' }]);
   const box = document.querySelector('#mbox .lb');
+  nameInit(box);
   boardNote(box, L('Загружаю…'));
   boardLoad(box);
 }
 async function boardLoad(box) {
   const clear = () => { box.textContent = ''; };
-  if (!Cloud.db || !Cloud.uid) { clear(); boardNote(box, L('Таблица работает, когда игра открыта в Claude под твоим аккаунтом. В этом окне её не видно.')); return; }
+  if (!Cloud.db || !Cloud.uid) { clear(); boardNote(box, window.Capacitor ? L('Таблица лидеров появится, когда игра подключится к интернету.') : L('Таблица работает, когда игра открыта в Claude под твоим аккаунтом. В этом окне её не видно.')); return; }
   let rows, ps = {}, owner = false;
   try {
     const snap = await Promise.race([

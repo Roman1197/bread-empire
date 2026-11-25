@@ -55,7 +55,7 @@ function saveGame() {
 }
 
 /* ---------- cloud save: a second copy of the same JSON, used only where the page may use the db capability ---------- */
-const Cloud = { ref: null, db: null, user: null, uid: null, state: 'off', hold: false, busy: false, lastPush: 0 };
+const Cloud = { ref: null, db: null, user: null, uid: null, state: 'off', hold: false, busy: false, lastPush: 0, kind: '' };   /* kind: 'claude' page db or 'fb' Firebase in the app */
 /* leaderboard: one small shared document per player, board/<id>; names are never stored, the page resolves them from ids */
 const Board = { busy: false, off: false, lastPush: 0, sig: '' };
 function boardPush(force) {
@@ -66,6 +66,7 @@ function boardPush(force) {
   const sig = gold + ':' + earned;
   if (!force && sig === Board.sig) return;
   const body = { v: 1, gold, earned, rank: gold * 1e13 + Math.min(earned, 1e13 - 1), t: now };
+  if (Cloud.kind === 'fb') body.name = cleanName(S.name);   /* the app has no accounts: players pick a name */
   Board.busy = true; Board.lastPush = now;
   const ref = Cloud.db.doc('board/' + Cloud.uid);
   Promise.resolve().then(() => ref.set(body)).then(
@@ -132,9 +133,11 @@ function askCloudLoad(remote) {
 }
 async function cloudInit(attempt) {
   try {
-    const cl = window.claude;
-    if (!cl || typeof cl.use !== 'function') return;
-    const db = await cl.use('db'), user = await cl.use('user');
+    const cl = window.claude, fbc = window.BREAD_APP && window.BREAD_APP.firebase;
+    let db, user;
+    if (cl && typeof cl.use === 'function') { db = await cl.use('db'); user = await cl.use('user'); Cloud.kind = 'claude'; }
+    else if (fbc && fbc.apiKey && fbc.projectId) { const f = await fireOpen(fbc); db = f.db; user = f.user; Cloud.kind = 'fb'; }
+    else return;
     if (!db || !user) return;
     const uid = await user.id();
     if (!uid) return;
@@ -173,9 +176,9 @@ function applyOffline(sec) {
 }
 function resetAll() {
   try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
-  const keep = { prem: Object.assign({}, S.prem || {}), gbuy: S.gbuy | 0 };
+  const keep = { prem: Object.assign({}, S.prem || {}), gbuy: S.gbuy | 0, name: S.name || '' };
   S = newState(); S.intro = true;
-  S.prem = keep.prem; S.gbuy = keep.gbuy;
+  S.prem = keep.prem; S.gbuy = keep.gbuy; S.name = keep.name;
   Sfx.set(S.sound); syncSoundBtn();
   resetRuntime(); buildWorld();
   UI.dm = 0; UI.hintOn = true; $('hint').classList.remove('off');
@@ -246,7 +249,7 @@ window.addEventListener('pagehide', () => { saveGame(); cloudPush(true); boardPu
 
 if (/[?&]debug/.test(location.search)) {
   window.__g = {
-    get S() { return S; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval, drawItem, drawPerson, syncWorkers, openDaily, dailyState, dq, claimDaily, claimQuest, dayKey,
+    get S() { return S; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval, drawItem, drawPerson, syncWorkers, Cloud, Board, cloudInit, openBoard, xferMake, xferAsk, cleanName, openDaily, dailyState, dq, claimDaily, claimQuest, dayKey,
     update, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
     saveGame, setShop, sinkFor, pCap, wCap, priceMult, applyBoost, spawnCrate, openMenu, openPrestige, applyOffline,
     setPaused: v => { paused = v; }, setRunning: v => { running = v; },

@@ -787,6 +787,7 @@ function doPrestige() {
   S.perk = Object.assign({}, old.perk || {}); S.gspent = old.gspent | 0;
   S.prem = Object.assign({}, old.prem || {}); S.gbuy = old.gbuy | 0;   /* purchases are never lost */
   if (old.daily) S.daily = old.daily;
+  S.name = old.name || '';
   S.money = pval('pstart');
   S.totalEarned = old.totalEarned; S.time = old.time;
   S.goal = 4;

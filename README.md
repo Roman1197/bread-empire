@@ -29,6 +29,7 @@ src/05_logic.js    simulation: harvesting, workshops, helpers, market, prestige
 src/06_goals.js    guided task list
 src/07_draw.js     canvas rendering
 src/08_ui.js       HUD, shop, leaderboard, modals
+src/48_fire.js     Firebase backend for the app (cloud save, leaderboard names, transfer code)
 src/45_daily.js    daily gift (7-day streak) and 3 daily quests
 src/40_monet.js    rewarded ads + premium shop (active in the mobile app; demo for the owner on Claude)
 src/50_main.js     loop, saving, cloud save, leaderboard sync, boot
@@ -61,7 +62,7 @@ There is no separate server. Cloud save and the leaderboard use the database bui
 - `data/users/{id}/save` holds each player's private save.
 - `board/{id}` holds each player's public leaderboard entry (golden ears and earnings, no names or e-mails).
 
-Outside that platform the game runs offline with `localStorage` only.
+In the mobile app the same code talks to Firebase instead (see app/README.md, step 3b). Without either, the game runs offline with `localStorage` only.
 
 ## Tests
 
@@ -78,6 +79,7 @@ node mix.js        # production mix routing and UI
 node cake.js       # cake = jam + flour (second ingredient)
 node orders.js     # customers with orders
 node next.js       # golden-ear shop, fairs, truffles = chocolate + honey
+node fire.js       # app cloud via Firebase (mocked): backup, names, transfer code
 node daily.js      # daily gift and daily quests
 node lang.js       # languages, right-to-left, no untranslated text
 node managers.js   # managers fill their district's orders

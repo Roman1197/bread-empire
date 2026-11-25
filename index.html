@@ -191,6 +191,10 @@ body.shop #bAdHud,body.intro #bAdHud{display:none}
 .dq.cl{opacity:.55}
 .dq .drew{font-weight:900;font-size:12.5px;color:var(--ink2);flex:none}
 .dq .dok{font-size:20px;color:var(--leaf);flex:none;padding:0 8px}
+.xcode{text-align:center;font:900 30px var(--f-d);letter-spacing:.12em;margin:6px 0 10px;user-select:text;-webkit-user-select:text}
+.xin{width:100%;padding:12px 14px;border-radius:12px;border:2px solid var(--line);font:900 20px var(--f-d);letter-spacing:.1em;text-align:center;margin:4px 0 12px;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}
+.nbox{display:flex;gap:8px;align-items:center;margin:0 0 8px}
+.nbox .nin{flex:1;min-width:0;margin:0;font:800 15px var(--f-b);letter-spacing:0;text-align:start}
 .langs{display:flex;gap:6px;margin:4px 0 12px}
 .langs .lg{flex:1;padding:9px 4px;border-radius:12px;background:#e3edd9;font-weight:900;font-size:13.5px;color:var(--ink)}
 .langs .lg.on{background:var(--leaf);color:#fff}
@@ -704,7 +708,22 @@ const I18N = {
 "Задания дня": "Daily tasks",
 "Все 3 задания: ": "All 3 tasks: ",
 "Новые задания каждый день.": "New tasks every day.",
-"Ежедневно": "Daily"
+"Ежедневно": "Daily",
+"Нет связи с облаком. Проверь интернет.": "No connection to the cloud. Check your internet.",
+"Код переноса": "Transfer code",
+"На новом телефоне открой игру, Меню → «У меня есть код» и введи:": "On the new phone open the game, Menu → «I have a code», and enter:",
+"Код работает 24 часа и только один раз.": "The code works for 24 hours and only once.",
+"Готово": "Done",
+"У меня есть код": "I have a code",
+"Введи код со старого телефона. Игра на этом телефоне будет заменена.": "Enter the code from your old phone. The game on this phone will be replaced.",
+"Код из 8 знаков": "The code has 8 characters",
+"Код не найден или устарел": "Code not found or expired",
+"Игра перенесена!": "Game moved!",
+"Твоё имя": "Your name",
+"Сохранить": "Save",
+"Имя сохранено": "Name saved",
+"Таблица лидеров появится, когда игра подключится к интернету.": "The leaderboard appears once the game connects to the internet.",
+"Перенести на другой телефон": "Move to another phone"
 },
   he: {
 " ч ": " ש׳ ",
@@ -995,7 +1014,22 @@ const I18N = {
 "Задания дня": "משימות היום",
 "Все 3 задания: ": "כל 3 המשימות: ",
 "Новые задания каждый день.": "משימות חדשות בכל יום.",
-"Ежедневно": "יומי"
+"Ежедневно": "יומי",
+"Нет связи с облаком. Проверь интернет.": "אין חיבור לענן. בדקו את האינטרנט.",
+"Код переноса": "קוד העברה",
+"На новом телефоне открой игру, Меню → «У меня есть код» и введи:": "בטלפון החדש פתחו את המשחק, תפריט → «יש לי קוד», והקלידו:",
+"Код работает 24 часа и только один раз.": "הקוד עובד 24 שעות ופעם אחת בלבד.",
+"Готово": "סיום",
+"У меня есть код": "יש לי קוד",
+"Введи код со старого телефона. Игра на этом телефоне будет заменена.": "הקלידו את הקוד מהטלפון הישן. המשחק בטלפון הזה יוחלף.",
+"Код из 8 знаков": "הקוד בן 8 תווים",
+"Код не найден или устарел": "הקוד לא נמצא או שפג תוקפו",
+"Игра перенесена!": "המשחק הועבר!",
+"Твоё имя": "השם שלך",
+"Сохранить": "שמירה",
+"Имя сохранено": "השם נשמר",
+"Таблица лидеров появится, когда игра подключится к интернету.": "טבלת המובילים תופיע כשהמשחק יתחבר לאינטרנט.",
+"Перенести на другой телефон": "העברה לטלפון אחר"
 },
 };
 
@@ -1168,7 +1202,7 @@ function newState() {
     stats: { harvested: 0, sold: 0, soldBy: {}, made: {}, crates: 0 },
     mix: CHAINS.map(() => [0, 0, 100]),
     perk: {}, gspent: 0,
-    prem: {}, gbuy: 0,
+    prem: {}, gbuy: 0, name: '',
     daily: { last: '', streak: 0, qday: '', q: [], bonus: false },   /* login streak + today's quests (kept on a new farm) */                    /* paid: permanent x2 income flag, ears bought for the Golden shop */                  /* golden-ear shop: levels and ears spent (the income bonus counts all ears) */   /* % of each district's harvest sold as crop / product 1 / product 2 */
     autoRate: 0, sound: true, intro: false,
   };
@@ -2314,6 +2348,7 @@ function doPrestige() {
   S.perk = Object.assign({}, old.perk || {}); S.gspent = old.gspent | 0;
   S.prem = Object.assign({}, old.prem || {}); S.gbuy = old.gbuy | 0;   /* purchases are never lost */
   if (old.daily) S.daily = old.daily;
+  S.name = old.name || '';
   S.money = pval('pstart');
   S.totalEarned = old.totalEarned; S.time = old.time;
   S.goal = 4;
@@ -3250,6 +3285,7 @@ function openMenu() {
     L('<p class="stat">Всего заработано: <b>$') + fmt(S.totalEarned) + L('</b><br>Время в игре: <b>') + fmtDur(S.time) + L('</b><br>Золотых колосьев: <b>') + S.gold + L('</b><br>Сохранение: <b>') + cloudLine() + '</b></p>',
     [
       { label: L('Таблица лидеров'), fn: () => setTimeout(openBoard, 0) },
+      ...(xferOn() ? [{ label: L('Перенести на другой телефон'), fn: () => setTimeout(xferMake, 0) }, { label: L('У меня есть код'), fn: () => setTimeout(xferAsk, 0) }] : []),
       { label: on ? L('Звук: включён') : L('Звук: выключен'), keep: true, fn: () => { toggleSound(); openMenu(); } },
       { label: L('Сбросить прогресс'), cls: 'danger', fn: () => setTimeout(confirmReset, 0) },
       { label: L('Закрыть'), cls: 'main' },
@@ -3273,14 +3309,15 @@ function boardRow(rank, r, p, isMe) {
   return row;
 }
 function openBoard() {
-  showModal(L('Таблица лидеров'), L('<p class="how">Сначала золотые колосья, потом всего заработано.</p><div class="lb"></div>'), [{ label: L('Закрыть'), cls: 'main' }]);
+  showModal(L('Таблица лидеров'), nameBox() + L('<p class="how">Сначала золотые колосья, потом всего заработано.</p><div class="lb"></div>'), [{ label: L('Закрыть'), cls: 'main' }]);
   const box = document.querySelector('#mbox .lb');
+  nameInit(box);
   boardNote(box, L('Загружаю…'));
   boardLoad(box);
 }
 async function boardLoad(box) {
   const clear = () => { box.textContent = ''; };
-  if (!Cloud.db || !Cloud.uid) { clear(); boardNote(box, L('Таблица работает, когда игра открыта в Claude под твоим аккаунтом. В этом окне её не видно.')); return; }
+  if (!Cloud.db || !Cloud.uid) { clear(); boardNote(box, window.Capacitor ? L('Таблица лидеров появится, когда игра подключится к интернету.') : L('Таблица работает, когда игра открыта в Claude под твоим аккаунтом. В этом окне её не видно.')); return; }
   let rows, ps = {}, owner = false;
   try {
     const snap = await Promise.race([
@@ -3946,6 +3983,116 @@ function dailyTick() {
   }
 }
 
+/* >>> 48_fire.js */
+/* ===== 48 Firebase backend for the mobile app =====
+   The Claude page has its own database; the app has none, so it uses Firebase (anonymous sign-in + Firestore).
+   This file wraps Firebase in the same small interface as the Claude db (doc().get/set, collection().orderBy().limit().get(),
+   user.id/profiles/isOwner), so the cloud-save and leaderboard code in 50_main / 08_ui works unchanged.
+   Only used when window.BREAD_APP.firebase is filled in (see app/monet.config.json and app/README.md). */
+const FB_VER = '10.12.2';
+const fbImport = u => (window.__fireImport ? window.__fireImport(u) : import(u));   /* tests swap in a fake */
+async function fireOpen(cfg) {
+  const base = 'https://www.gstatic.com/firebasejs/' + FB_VER + '/';
+  const [A, Au, F] = await Promise.all([fbImport(base + 'firebase-app.js'), fbImport(base + 'firebase-auth.js'), fbImport(base + 'firebase-firestore.js')]);
+  const app = A.initializeApp(cfg);
+  const auth = Au.getAuth(app);
+  if (Au.authStateReady) await auth.authStateReady();   /* the same anonymous player comes back after a restart */
+  if (!auth.currentUser) await Au.signInAnonymously(auth);
+  const uid = auth.currentUser.uid;
+  const fs = F.getFirestore(app);
+  const path = p => (p.indexOf('data/users/') === 0 ? 'saves/' + p.split('/')[2] : p);   /* private save lives at saves/<uid> */
+  const names = {};
+  const doc = p => {
+    const r = F.doc(fs, path(p));
+    return {
+      get: async () => { const s = await F.getDoc(r); return { exists: s.exists(), data: () => s.data() }; },
+      set: b => F.setDoc(r, b),
+      delete: () => F.deleteDoc(r),
+    };
+  };
+  const collection = name => {
+    let ord = null, lim = 50;
+    const q = {
+      orderBy: (f, d) => { ord = [f, d || 'asc']; return q; },
+      limit: n => { lim = n; return q; },
+      get: async () => {
+        const parts = [F.collection(fs, name)];
+        if (ord) parts.push(F.orderBy(ord[0], ord[1]));
+        parts.push(F.limit(lim));
+        const s = await F.getDocs(F.query.apply(null, parts));
+        const docs = s.docs.map(d => ({ id: d.id, data: () => d.data() }));
+        for (const d of docs) { const n = d.data().name; if (typeof n === 'string' && n) names[d.id] = cleanName(n); }
+        return { docs };
+      },
+    };
+    return q;
+  };
+  const user = {
+    id: async () => uid,
+    profiles: async ids => { const o = {}; for (const i of ids) if (names[i]) o[i] = { name: names[i] }; return o; },
+    isOwner: async () => false,
+  };
+  return { db: { doc, collection }, user };
+}
+/* player names are typed by players and shown to everyone: short, letters/digits/space/_- only, always rendered as text */
+function cleanName(s) {
+  return String(s || '').replace(/[^\p{L}\p{N} _\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+}
+
+/* ---- moving the game to another phone with a one-time code ---- */
+const XFER_AB = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const XFER_TTL = 24 * 3600 * 1000;
+const xferOn = () => Cloud.kind === 'fb' && !!Cloud.db;
+function newCode() { let s = ''; const a = new Uint32Array(8); crypto.getRandomValues(a); for (const v of a) s += XFER_AB[v % XFER_AB.length]; return s; }
+async function xferMake() {
+  const code = newCode();
+  try {
+    S.saved = Date.now(); saveGame();
+    await Cloud.db.doc('transfer/' + code).set({ v: 1, json: JSON.stringify(S), t: Date.now() });
+  } catch (e) { toast(L('Нет связи с облаком. Проверь интернет.'), 'warn'); return; }
+  showModal(L('Код переноса'),
+    '<p class="how">' + L('На новом телефоне открой игру, Меню → «У меня есть код» и введи:') + '</p><p class="xcode">' + code + '</p><p class="how">' + L('Код работает 24 часа и только один раз.') + '</p>',
+    [{ label: L('Готово'), cls: 'main' }]);
+}
+function xferAsk() {
+  showModal(L('У меня есть код'),
+    '<p class="how">' + L('Введи код со старого телефона. Игра на этом телефоне будет заменена.') + '</p><input id="xIn" class="xin" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false">',
+    [{ label: L('Загрузить'), cls: 'gold', keep: true, fn: xferUse }, { label: L('Отмена'), cls: 'main' }]);
+  setTimeout(() => { const i = $('xIn'); if (i) i.focus(); }, 250);
+}
+async function xferUse() {
+  const i = $('xIn'), code = (i ? i.value : '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.length !== 8) { toast(L('Код из 8 знаков'), 'warn'); return; }
+  try {
+    const ref = Cloud.db.doc('transfer/' + code), snap = await ref.get();
+    const o = snap.exists ? snap.data() : null;
+    if (!o || typeof o.json !== 'string' || Date.now() - (o.t || 0) > XFER_TTL) { toast(L('Код не найден или устарел'), 'warn'); return; }
+    const sv = JSON.parse(o.json);
+    if (!sv || sv.v !== 1 || !sv.ch) { toast(L('Код не найден или устарел'), 'warn'); return; }
+    try { await ref.delete(); } catch (e) { /* expires anyway */ }
+    sv.saved = Date.now();
+    loadSave(sv); saveGame(); cloudPush(true); boardPush(true);
+    hideModal();
+    banner(L('Игра перенесена!'), L('Накоплено $') + fmt(S.money));
+  } catch (e) { toast(L('Нет связи с облаком. Проверь интернет.'), 'warn'); }
+}
+
+/* ---- leaderboard name (app only; on Claude names come from accounts) ---- */
+function nameBox() {
+  if (Cloud.kind !== 'fb') return '';
+  return '<div class="nbox"><input id="nIn" class="xin nin" maxlength="16" placeholder="' + L('Твоё имя') + '" value=""><button class="buy gb" id="nSave"><b>' + L('Сохранить') + '</b></button></div>';
+}
+function nameInit(box) {
+  const i = $('nIn'); if (!i) return;
+  i.value = S.name || '';
+  $('nSave').addEventListener('click', () => {
+    S.name = cleanName(i.value); i.value = S.name;
+    saveGame(); Board.sig = ''; boardPush(true);
+    toast(L('Имя сохранено'), 'good');
+    setTimeout(() => boardLoad(box), 800);
+  });
+}
+
 /* >>> 50_main.js */
 /* ===== 09 main: input, save/load, loop, boot ===== */
 const joy = { id: null, on: false, ox: 0, oy: 0, x: 0, y: 0 };
@@ -4004,7 +4151,7 @@ function saveGame() {
 }
 
 /* ---------- cloud save: a second copy of the same JSON, used only where the page may use the db capability ---------- */
-const Cloud = { ref: null, db: null, user: null, uid: null, state: 'off', hold: false, busy: false, lastPush: 0 };
+const Cloud = { ref: null, db: null, user: null, uid: null, state: 'off', hold: false, busy: false, lastPush: 0, kind: '' };   /* kind: 'claude' page db or 'fb' Firebase in the app */
 /* leaderboard: one small shared document per player, board/<id>; names are never stored, the page resolves them from ids */
 const Board = { busy: false, off: false, lastPush: 0, sig: '' };
 function boardPush(force) {
@@ -4015,6 +4162,7 @@ function boardPush(force) {
   const sig = gold + ':' + earned;
   if (!force && sig === Board.sig) return;
   const body = { v: 1, gold, earned, rank: gold * 1e13 + Math.min(earned, 1e13 - 1), t: now };
+  if (Cloud.kind === 'fb') body.name = cleanName(S.name);   /* the app has no accounts: players pick a name */
   Board.busy = true; Board.lastPush = now;
   const ref = Cloud.db.doc('board/' + Cloud.uid);
   Promise.resolve().then(() => ref.set(body)).then(
@@ -4081,9 +4229,11 @@ function askCloudLoad(remote) {
 }
 async function cloudInit(attempt) {
   try {
-    const cl = window.claude;
-    if (!cl || typeof cl.use !== 'function') return;
-    const db = await cl.use('db'), user = await cl.use('user');
+    const cl = window.claude, fbc = window.BREAD_APP && window.BREAD_APP.firebase;
+    let db, user;
+    if (cl && typeof cl.use === 'function') { db = await cl.use('db'); user = await cl.use('user'); Cloud.kind = 'claude'; }
+    else if (fbc && fbc.apiKey && fbc.projectId) { const f = await fireOpen(fbc); db = f.db; user = f.user; Cloud.kind = 'fb'; }
+    else return;
     if (!db || !user) return;
     const uid = await user.id();
     if (!uid) return;
@@ -4122,9 +4272,9 @@ function applyOffline(sec) {
 }
 function resetAll() {
   try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
-  const keep = { prem: Object.assign({}, S.prem || {}), gbuy: S.gbuy | 0 };
+  const keep = { prem: Object.assign({}, S.prem || {}), gbuy: S.gbuy | 0, name: S.name || '' };
   S = newState(); S.intro = true;
-  S.prem = keep.prem; S.gbuy = keep.gbuy;
+  S.prem = keep.prem; S.gbuy = keep.gbuy; S.name = keep.name;
   Sfx.set(S.sound); syncSoundBtn();
   resetRuntime(); buildWorld();
   UI.dm = 0; UI.hintOn = true; $('hint').classList.remove('off');
@@ -4195,7 +4345,7 @@ window.addEventListener('pagehide', () => { saveGame(); cloudPush(true); boardPu
 
 if (/[?&]debug/.test(location.search)) {
   window.__g = {
-    get S() { return S; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval, drawItem, drawPerson, syncWorkers, openDaily, dailyState, dq, claimDaily, claimQuest, dayKey,
+    get S() { return S; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval, drawItem, drawPerson, syncWorkers, Cloud, Board, cloudInit, openBoard, xferMake, xferAsk, cleanName, openDaily, dailyState, dq, claimDaily, claimQuest, dayKey,
     update, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
     saveGame, setShop, sinkFor, pCap, wCap, priceMult, applyBoost, spawnCrate, openMenu, openPrestige, applyOffline,
     setPaused: v => { paused = v; }, setRunning: v => { running = v; },

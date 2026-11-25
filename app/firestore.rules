@@ -1,0 +1,31 @@
+rules_version = '2';
+// Firestore security rules for Хлебная империя (paste into Firebase console → Firestore → Rules → Publish).
+// Players sign in anonymously. Each player can only read/write their own save and their own leaderboard row.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // private cloud copy of the save: saves/<uid>
+    match /saves/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.json is string && request.resource.data.json.size() < 400000;
+    }
+
+    // public leaderboard row: board/<uid>
+    match /board/{uid} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['v', 'gold', 'earned', 'rank', 't', 'name'])
+        && request.resource.data.gold is int && request.resource.data.gold >= 0 && request.resource.data.gold < 100000
+        && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() <= 16));
+    }
+
+    // one-time transfer codes for moving to a new phone: transfer/<8-character code>
+    match /transfer/{code} {
+      allow create: if request.auth != null && code.size() == 8
+        && request.resource.data.json is string && request.resource.data.json.size() < 400000;
+      allow get, delete: if request.auth != null;
+      allow list, update: if false;
+    }
+  }
+}
