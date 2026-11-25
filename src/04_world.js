@@ -37,6 +37,7 @@ function makeProc(c, i, k) {
     st: S.ch[i].procs[k],
     inType: k === 0 ? c.crop : c.it1, outType: k === 0 ? c.it1 : c.it2,
     inCap: 60, outCap: 100,
+    exType: k === 1 ? (c.ex2 || null) : null, exCap: 60,
     style: k === 0 ? c.s1 : c.s2, name: k === 0 ? c.n1 : c.n2, hs: c.hs,
     ang: rnd(TAU), working: false, spawn: 1, pulse: 0, smokeT: 0, full: 0,
     fp: { x0: b.x - b.w / 2, y0: b.y - b.h / 2, x1: b.x + b.w / 2, y1: b.y + b.h / 2 },
@@ -177,6 +178,7 @@ function buildProc(i, k) {
   FX.shake = 7;
   Sfx.play('unlock');
   toast('Построено: ' + pr.name + '!', 'good');
+  if (pr.exType) setTimeout(() => toast(ITEMS[pr.outType].n + ' = ' + ITEMS[pr.inType].n.toLowerCase() + ' + ' + ITEMS[pr.exType].n.toLowerCase() + '. Вези ' + ITEMS[pr.exType].n.toLowerCase() + ' сюда!', 'good'), 1800);
 }
 function unlockChain(i) {
   S.ch[i].unlocked = true;

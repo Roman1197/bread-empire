@@ -51,6 +51,15 @@ function addMoney(v, a) {
 function giftMoney(v) { S.money += v; S.totalEarned += v; S.runEarned += v; }
 
 /* the market refuses goods that a workshop is meant to process, unless that workshop's input is full (overflow valve) */
+/* workshops that use t as their second ingredient and want more of it now */
+function exNeed(t) {
+  for (const row of W.procs) for (const pr of row) {
+    if (pr.exType !== t || !pr.st.built) continue;
+    if (pr.st.in2 < 24) return pr;   /* keep a small buffer; the rest of it goes down its own chain */
+  }
+  return null;
+}
+const takes = (pr, t) => (t === pr.inType && pr.st.in < pr.inCap) || (t === pr.exType && pr.st.in2 < pr.exCap);
 function marketAccepts(t) {
   const info = ITEM_CHAIN[t];
   if (!info) return false;
@@ -61,12 +70,14 @@ function marketAccepts(t) {
 function sinkFor(t) {
   const info = ITEM_CHAIN[t];
   if (!info) return null;
+  const ex = exNeed(t); if (ex) return { kind: 'proc', pr: ex };
   if (info.st < 2 && mixQ(info.ch, info.st) > 0) { const pr = W.procs[info.ch][info.st]; if (pr.st.built && pr.st.in < pr.inCap) return { kind: 'proc', pr }; }
   return marketAccepts(t) ? { kind: 'market' } : null;
 }
 /* helpers split their loads between the workshop and the market so the totals follow the production mix */
 function routeFor(t, n) {
   const info = ITEM_CHAIN[t];
+  const ex = exNeed(t); if (ex) return { kind: 'proc', pr: ex };   /* a second-ingredient workshop is short: feed it first */
   if (!info || info.st === 2) return { kind: 'market' };
   const pr = W.procs[info.ch][info.st];
   if (!pr.st.built) return { kind: 'market' };
@@ -112,10 +123,10 @@ function doSell(a, force) {
   return true;
 }
 function doDeposit(a, pr) {
-  if (pr.st.in >= pr.inCap) return false;
-  const it = takeOne(a, t => t === pr.inType);
+  const it = takeOne(a, t => takes(pr, t));
   if (!it) return false;
-  pr.st.in++; pr.pulse = 1;
+  if (it.t === pr.inType) pr.st.in++; else pr.st.in2++;
+  pr.pulse = 1;
   const top = stackTop(a);
   fly(it.t, top.x, top.y, { x: pr.x, y: pr.y - 10 }, 0);
   Sfx.play('drop');
@@ -172,15 +183,16 @@ function updateProcs(dt) {
     pr.pulse = Math.max(0, pr.pulse - dt * 4);
     if (!st.built) continue;
     pr.working = false;
-    if (st.in >= 1 && st.out < pr.outCap) {
+    const exOk = () => !pr.exType || st.in2 >= 1;
+    if (st.in >= 1 && exOk() && st.out < pr.outCap) {
       pr.working = true;
       st.prog += dt * procRate(i, k);
-      while (st.prog >= 1 && st.in >= 1 && st.out < pr.outCap) {
-        st.prog -= 1; st.in -= 1; st.out += 1;
+      while (st.prog >= 1 && st.in >= 1 && exOk() && st.out < pr.outCap) {
+        st.prog -= 1; st.in -= 1; st.out += 1; if (pr.exType) st.in2 -= 1;
         S.stats.made[pr.outType] = (S.stats.made[pr.outType] | 0) + 1;
         pr.pulse = 1;
       }
-      if (st.in < 1 || st.out >= pr.outCap) st.prog = Math.min(st.prog, 0.99);
+      if (st.in < 1 || !exOk() || st.out >= pr.outCap) st.prog = Math.min(st.prog, 0.99);
     }
     pr.ang += dt * (pr.working ? 2.6 : 0.45);
     pr.full = st.out >= pr.outCap ? 1 : 0;
@@ -318,7 +330,8 @@ function updateZones(dt) {
     P.zone = pr;
     const moved = transfer(P, dt, () => doDeposit(P, pr) || doCollect(P, pr), 0.05);
     if (!moved && P.fullT <= 0) {
-      if (pr.st.in >= pr.inCap && P.carry.some(it => it.t === pr.inType)) { ftext(pr.zx, pr.zy - 52, 'Склад полон', { color: '#ffb3a8', size: 14 }); P.fullT = 1.6; }
+      if (P.carry.some(it => it.t === pr.inType || it.t === pr.exType) && !P.carry.some(it => takes(pr, it.t))) { ftext(pr.zx, pr.zy - 52, 'Склад полон', { color: '#ffb3a8', size: 14 }); P.fullT = 1.6; }
+      else if (pr.exType && pr.st.in >= 1 && pr.st.in2 < 1) { ftext(pr.zx, pr.zy - 52, 'Нужна ' + ITEMS[pr.exType].n.toLowerCase() + ' с мельницы', { color: '#ffe9a8', size: 14, life: 1.6 }); P.fullT = 2.5; }
       else if (pr.st.out >= 1 && P.carry.length >= pCap()) { ftext(P.x, P.y - 70, 'Рюкзак полон', { color: '#ffb3a8', size: 14 }); P.fullT = 1.6; }
     }
     return;
@@ -379,7 +392,10 @@ function workerDeliver(w, dt) {
   walkTo(w, z.zx + w.ox * 0.6, z.zy + w.oy * 0.6, wSpeed(), dt);
   if (dist(w.x, w.y, z.zx, z.zy) < z.zr * 0.85) {
     const n = transfer(w, dt, () => (d.kind === 'market' ? doSell(w, true) : doDeposit(w, d.pr)), 0.08);
-    if (!n && d.kind === 'proc' && d.pr.st.in >= d.pr.inCap) w.dest = { t: top, kind: 'market' };   /* workshop is full: sell the surplus instead */
+    if (!n && d.kind === 'proc' && !takes(d.pr, top)) {   /* workshop is full: try the item's own workshop, else sell the surplus */
+      const info = ITEM_CHAIN[top], own = info && info.st < 2 ? W.procs[info.ch][info.st] : null;
+      w.dest = own && own !== d.pr && own.st.built && takes(own, top) ? { t: top, kind: 'proc', pr: own } : { t: top, kind: 'market' };
+    }   /* workshop is full: sell the surplus instead */
   }
   if (!w.carry.length) { w.dest = null; return true; }   /* next load gets a fresh route (production mix) */
   return false;

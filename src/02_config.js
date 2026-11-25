@@ -22,7 +22,7 @@ const ITEMS = {
   truffle:   { n: 'Трюфели',   v: 2500000 },
 };
 
-/* Each chain: field (crop) -> building 1 (crop -> it1) -> building 2 (it1 -> it2) -> market */
+/* Each chain: field (crop) -> building 1 (crop -> it1) -> building 2 (it1 [+ ex2] -> it2) -> market */
 const CHAINS = [
   {
     id: 'wheat', name: 'Пшеничное поле', short: 'Пшеница', ic: '🌾',
@@ -40,6 +40,7 @@ const CHAINS = [
     id: 'berry', name: 'Ягодная поляна', short: 'Ягоды', ic: '🍓',
     crop: 'berry', it1: 'jam', it2: 'cake',
     n1: 'Джемоварня', n2: 'Кондитерская', s1: 'cauldron', s2: 'house',
+    ex2: 'flour',   /* second ingredient of workshop 2: every cake takes 1 jam + 1 flour */
     hs: { wall: '#ffd9e8', roof: '#e0568f', trim: '#a82e63' },
     grow: 11, r1: 1.3, r2: 1.0, unlock: 8000, cost1: 12000, cost2: 45000, cs: 40,
     field: { cx: 390, cy: 40, ent: 'w' },

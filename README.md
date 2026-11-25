@@ -7,7 +7,7 @@ A mobile-first idle/tycoon browser game. You run around a farm, harvest crops, p
 | District | Crop | Workshop 1 | Workshop 2 |
 |---|---|---|---|
 | 🌾 Пшеничное поле | wheat | Мельница → flour | Пекарня → bread |
-| 🍓 Ягодная поляна | berries | Джемоварня → jam | Кондитерская → cake |
+| 🍓 Ягодная поляна | berries | Джемоварня → jam | Кондитерская → cake (jam + flour) |
 | 🎃 Тыквенная ферма | pumpkins | Пресс для пюре → purée | Пирожковая → pie |
 | 🌻 Подсолнечное поле | sunflowers | Пасека → honey | Медовая пекарня → honey cake |
 | 🍫 Какао-плантация | cocoa | Шоколадный чан → chocolate | Конфетная фабрика → truffles |
@@ -62,5 +62,6 @@ node cloud.js      # cloud save (mocked db)
 node board.js      # leaderboard (mocked db)
 node stages.js     # districts 4–5, old-save migration
 node mix.js        # production mix routing and UI
+node cake.js       # cake = jam + flour (second ingredient)
 node bot.js 9000 0.12 q 1 600 '' '' all   # economy bot: time to build every district
 ```

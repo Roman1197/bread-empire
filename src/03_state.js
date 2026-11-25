@@ -11,7 +11,7 @@ function newState() {
     time: 0, saved: Date.now(), goal: 0, upg: {}, pads: {},
     ch: CHAINS.map((c, i) => ({
       unlocked: i === 0,
-      procs: [{ built: false, in: 0, out: 0, prog: 0 }, { built: false, in: 0, out: 0, prog: 0 }],
+      procs: [{ built: false, in: 0, in2: 0, out: 0, prog: 0 }, { built: false, in: 0, in2: 0, out: 0, prog: 0 }],
     })),
     stats: { harvested: 0, sold: 0, soldBy: {}, made: {}, crates: 0 },
     mix: CHAINS.map(() => [0, 0, 100]),   /* % of each district's harvest sold as crop / product 1 / product 2 */

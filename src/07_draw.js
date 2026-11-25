@@ -502,13 +502,14 @@ function drawDecor(c, d, t) {
 }
 
 /* ---------- plates, pads, labels ---------- */
-function drawZonePlate(c, z, active, iin, iout) {
+function drawZonePlate(c, z, active, iin, iout, iex) {
   c.save(); c.translate(z.zx, z.zy); c.scale(1, 0.8);
   circ(c, 0, 0, z.zr, active ? 'rgba(255,255,255,.36)' : 'rgba(255,255,255,.2)');
   c.lineWidth = 3; c.strokeStyle = active ? 'rgba(255,255,255,.95)' : 'rgba(255,255,255,.5)';
   c.setLineDash([9, 7]); c.lineDashOffset = -T.t * 12; c.stroke(); c.setLineDash([]);
   c.restore();
-  if (iin) { drawItem(c, iin, z.zx - 20, z.zy - 2, 1.05); c.fillStyle = 'rgba(40,60,40,.55)'; c.beginPath(); c.moveTo(z.zx - 25, z.zy + 12); c.lineTo(z.zx - 15, z.zy + 12); c.lineTo(z.zx - 20, z.zy + 18); c.closePath(); c.fill(); }
+  if (iex) { drawItem(c, iex, z.zx - 34, z.zy - 4, 0.95); txt(c, '+', z.zx - 21, z.zy - 3, 13, 'rgba(40,60,40,.7)', null); }
+  if (iin) { drawItem(c, iin, z.zx - (iex ? 8 : 20), z.zy - 2, 1.05); c.fillStyle = 'rgba(40,60,40,.55)'; c.beginPath(); c.moveTo(z.zx - 25, z.zy + 12); c.lineTo(z.zx - 15, z.zy + 12); c.lineTo(z.zx - 20, z.zy + 18); c.closePath(); c.fill(); }
   if (iout) { drawItem(c, iout, z.zx + 20, z.zy - 2, 1.05); c.fillStyle = 'rgba(40,60,40,.55)'; c.beginPath(); c.moveTo(z.zx + 15, z.zy + 18); c.lineTo(z.zx + 25, z.zy + 18); c.lineTo(z.zx + 20, z.zy + 12); c.closePath(); c.fill(); }
 }
 function padColor(pd) { return pd.kind === 'unlock' ? '#ffc72c' : pd.kind === 'build' ? '#47a7ff' : '#38c26b'; }
@@ -559,14 +560,18 @@ function drawPadLabel(c, pd) {
 }
 function drawProcBadge(c, p) {
   const st = p.st, y = p.y + p.h / 2 - (p.style === 'windmill' ? 122 : p.style === 'house' ? 116 : p.style === 'vat' ? 138 : p.style === 'hives' ? 96 : 108);
-  const a = String(st.in), b = String(st.out);
+  const a = String(st.in), b = String(st.out), e = p.exType ? String(st.in2 | 0) : '';
   c.font = '900 12px ' + FONT;
-  const wa = c.measureText(a).width, wb = c.measureText(b).width, w = 62 + wa + wb;
-  const x0 = p.x - w / 2;
+  const wa = c.measureText(a).width, wb = c.measureText(b).width, we = p.exType ? c.measureText(e).width + 30 : 0;
+  const w = 62 + wa + wb + we, x0 = p.x - w / 2, ax = x0 + 31 + wa + we;   /* ax: arrow centre */
   rr(c, x0, y - 12, w, 24, 12); c.fillStyle = p.full ? '#ff5b4a' : 'rgba(20,32,24,.82)'; c.fill();
   drawItem(c, p.inType, x0 + 13, y, 0.85); txt(c, a, x0 + 24 + wa / 2, y + 0.5, 12, '#fff', null);
-  c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.moveTo(p.x - 4, y - 5); c.lineTo(p.x + 4, y); c.lineTo(p.x - 4, y + 5); c.closePath(); c.fill();
-  drawItem(c, p.outType, p.x + 15, y, 0.85); txt(c, b, p.x + 26 + wb / 2, y + 0.5, 12, '#fff', null);
+  if (p.exType) {
+    const ex0 = x0 + 28 + wa;
+    drawItem(c, p.exType, ex0 + 11, y, 0.85); txt(c, e, ex0 + 22 + (we - 30) / 2, y + 0.5, 12, st.in2 < 1 && st.in >= 1 ? '#ffb3a8' : '#fff', null);
+  }
+  c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.moveTo(ax - 4, y - 5); c.lineTo(ax + 4, y); c.lineTo(ax - 4, y + 5); c.closePath(); c.fill();
+  drawItem(c, p.outType, ax + 19, y, 0.85); txt(c, b, ax + 30 + wb / 2, y + 0.5, 12, '#fff', null);
   if (p.working) { rr(c, x0 + 6, y + 13, w - 12, 4, 2); c.fillStyle = 'rgba(0,0,0,.35)'; c.fill(); rr(c, x0 + 6, y + 13, (w - 12) * clamp(st.prog, 0, 1), 4, 2); c.fillStyle = '#ffd23f'; c.fill(); }
 }
 function drawCoverSign(c, i) {
@@ -640,7 +645,7 @@ function render() {
   /* ground-level plates */
   drawZonePlate(c, W.market, P.zone === W.market, null, null);
   drawItem(c, 'coin', W.market.zx, W.market.zy - 3, 1.5);
-  for (const row of W.procs) for (const pr of row) if (pr.st.built) drawZonePlate(c, pr, P.zone === pr, pr.inType, pr.outType);
+  for (const row of W.procs) for (const pr of row) if (pr.st.built) drawZonePlate(c, pr, P.zone === pr, pr.inType, pr.outType, pr.exType);
   for (const f of W.fields) if (S.ch[f.ch].unlocked && inView((f.x0 + f.x1) / 2, (f.y0 + f.y1) / 2, 260)) drawField(f);
   for (const pd of W.pads) drawPadPlate(c, pd);
 

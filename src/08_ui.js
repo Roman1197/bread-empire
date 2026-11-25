@@ -196,7 +196,7 @@ function mixCardHtml(i, b2) {
   for (let k = 0; k < 3; k++) h += '<i style="background:' + MIXCOL[k] + '"></i>';
   h += '</div>';
   for (let k = 0; k < 3; k++) {
-    const note = k === 1 ? c.n1 : k === 2 ? (b2 ? c.n2 : 'нужна «' + c.n2 + '»') : 'сразу с поля';
+    const note = k === 1 ? c.n1 : k === 2 ? (b2 ? c.n2 + (c.ex2 ? ' + ' + ITEMS[c.ex2].n.toLowerCase() : '') : 'нужна «' + c.n2 + '»') : 'сразу с поля';
     h += '<div class="mxr' + (k === 2 && !b2 ? ' off' : '') + '"><img alt="" src="' + itemIcon(its[k]) + '"><div class="mxn">' + ITEMS[its[k]].n + '<small>$' + fmt(ITEMS[its[k]].v) + ' · ' + note + '</small></div>' +
       '<input type="range" min="0" max="100" step="5" data-k="' + k + '" style="--c:' + MIXCOL[k] + '"><span class="mxp"></span></div>';
   }

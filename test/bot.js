@@ -81,7 +81,7 @@ function botMain(opts) {
     if (z) {
       if (z === W.market) { if (P.carry.some(it => g.sinkFor(it.t) && g.sinkFor(it.t).kind === 'market')) { stop(); mode = 'sell'; return; } }
       else {
-        const can = (P.carry.some(it => it.t === z.inType) && z.st.in < z.inCap) || (z.st.out >= 1 && P.carry.length < cap);
+        const can = (P.carry.some(it => (it.t === z.inType && z.st.in < z.inCap) || (it.t === z.exType && z.st.in2 < z.exCap))) || (z.st.out >= 1 && P.carry.length < cap);
         if (can) { stop(); mode = 'proc'; return; }
       }
     }

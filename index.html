@@ -346,7 +346,7 @@ const ITEMS = {
   truffle:   { n: 'Трюфели',   v: 2500000 },
 };
 
-/* Each chain: field (crop) -> building 1 (crop -> it1) -> building 2 (it1 -> it2) -> market */
+/* Each chain: field (crop) -> building 1 (crop -> it1) -> building 2 (it1 [+ ex2] -> it2) -> market */
 const CHAINS = [
   {
     id: 'wheat', name: 'Пшеничное поле', short: 'Пшеница', ic: '🌾',
@@ -364,6 +364,7 @@ const CHAINS = [
     id: 'berry', name: 'Ягодная поляна', short: 'Ягоды', ic: '🍓',
     crop: 'berry', it1: 'jam', it2: 'cake',
     n1: 'Джемоварня', n2: 'Кондитерская', s1: 'cauldron', s2: 'house',
+    ex2: 'flour',   /* second ingredient of workshop 2: every cake takes 1 jam + 1 flour */
     hs: { wall: '#ffd9e8', roof: '#e0568f', trim: '#a82e63' },
     grow: 11, r1: 1.3, r2: 1.0, unlock: 8000, cost1: 12000, cost2: 45000, cs: 40,
     field: { cx: 390, cy: 40, ent: 'w' },
@@ -464,7 +465,7 @@ function newState() {
     time: 0, saved: Date.now(), goal: 0, upg: {}, pads: {},
     ch: CHAINS.map((c, i) => ({
       unlocked: i === 0,
-      procs: [{ built: false, in: 0, out: 0, prog: 0 }, { built: false, in: 0, out: 0, prog: 0 }],
+      procs: [{ built: false, in: 0, in2: 0, out: 0, prog: 0 }, { built: false, in: 0, in2: 0, out: 0, prog: 0 }],
     })),
     stats: { harvested: 0, sold: 0, soldBy: {}, made: {}, crates: 0 },
     mix: CHAINS.map(() => [0, 0, 100]),   /* % of each district's harvest sold as crop / product 1 / product 2 */
@@ -611,6 +612,7 @@ function makeProc(c, i, k) {
     st: S.ch[i].procs[k],
     inType: k === 0 ? c.crop : c.it1, outType: k === 0 ? c.it1 : c.it2,
     inCap: 60, outCap: 100,
+    exType: k === 1 ? (c.ex2 || null) : null, exCap: 60,
     style: k === 0 ? c.s1 : c.s2, name: k === 0 ? c.n1 : c.n2, hs: c.hs,
     ang: rnd(TAU), working: false, spawn: 1, pulse: 0, smokeT: 0, full: 0,
     fp: { x0: b.x - b.w / 2, y0: b.y - b.h / 2, x1: b.x + b.w / 2, y1: b.y + b.h / 2 },
@@ -751,6 +753,7 @@ function buildProc(i, k) {
   FX.shake = 7;
   Sfx.play('unlock');
   toast('Построено: ' + pr.name + '!', 'good');
+  if (pr.exType) setTimeout(() => toast(ITEMS[pr.outType].n + ' = ' + ITEMS[pr.inType].n.toLowerCase() + ' + ' + ITEMS[pr.exType].n.toLowerCase() + '. Вези ' + ITEMS[pr.exType].n.toLowerCase() + ' сюда!', 'good'), 1800);
 }
 function unlockChain(i) {
   S.ch[i].unlocked = true;
@@ -839,6 +842,15 @@ function addMoney(v, a) {
 function giftMoney(v) { S.money += v; S.totalEarned += v; S.runEarned += v; }
 
 /* the market refuses goods that a workshop is meant to process, unless that workshop's input is full (overflow valve) */
+/* workshops that use t as their second ingredient and want more of it now */
+function exNeed(t) {
+  for (const row of W.procs) for (const pr of row) {
+    if (pr.exType !== t || !pr.st.built) continue;
+    if (pr.st.in2 < 24) return pr;   /* keep a small buffer; the rest of it goes down its own chain */
+  }
+  return null;
+}
+const takes = (pr, t) => (t === pr.inType && pr.st.in < pr.inCap) || (t === pr.exType && pr.st.in2 < pr.exCap);
 function marketAccepts(t) {
   const info = ITEM_CHAIN[t];
   if (!info) return false;
@@ -849,12 +861,14 @@ function marketAccepts(t) {
 function sinkFor(t) {
   const info = ITEM_CHAIN[t];
   if (!info) return null;
+  const ex = exNeed(t); if (ex) return { kind: 'proc', pr: ex };
   if (info.st < 2 && mixQ(info.ch, info.st) > 0) { const pr = W.procs[info.ch][info.st]; if (pr.st.built && pr.st.in < pr.inCap) return { kind: 'proc', pr }; }
   return marketAccepts(t) ? { kind: 'market' } : null;
 }
 /* helpers split their loads between the workshop and the market so the totals follow the production mix */
 function routeFor(t, n) {
   const info = ITEM_CHAIN[t];
+  const ex = exNeed(t); if (ex) return { kind: 'proc', pr: ex };   /* a second-ingredient workshop is short: feed it first */
   if (!info || info.st === 2) return { kind: 'market' };
   const pr = W.procs[info.ch][info.st];
   if (!pr.st.built) return { kind: 'market' };
@@ -900,10 +914,10 @@ function doSell(a, force) {
   return true;
 }
 function doDeposit(a, pr) {
-  if (pr.st.in >= pr.inCap) return false;
-  const it = takeOne(a, t => t === pr.inType);
+  const it = takeOne(a, t => takes(pr, t));
   if (!it) return false;
-  pr.st.in++; pr.pulse = 1;
+  if (it.t === pr.inType) pr.st.in++; else pr.st.in2++;
+  pr.pulse = 1;
   const top = stackTop(a);
   fly(it.t, top.x, top.y, { x: pr.x, y: pr.y - 10 }, 0);
   Sfx.play('drop');
@@ -960,15 +974,16 @@ function updateProcs(dt) {
     pr.pulse = Math.max(0, pr.pulse - dt * 4);
     if (!st.built) continue;
     pr.working = false;
-    if (st.in >= 1 && st.out < pr.outCap) {
+    const exOk = () => !pr.exType || st.in2 >= 1;
+    if (st.in >= 1 && exOk() && st.out < pr.outCap) {
       pr.working = true;
       st.prog += dt * procRate(i, k);
-      while (st.prog >= 1 && st.in >= 1 && st.out < pr.outCap) {
-        st.prog -= 1; st.in -= 1; st.out += 1;
+      while (st.prog >= 1 && st.in >= 1 && exOk() && st.out < pr.outCap) {
+        st.prog -= 1; st.in -= 1; st.out += 1; if (pr.exType) st.in2 -= 1;
         S.stats.made[pr.outType] = (S.stats.made[pr.outType] | 0) + 1;
         pr.pulse = 1;
       }
-      if (st.in < 1 || st.out >= pr.outCap) st.prog = Math.min(st.prog, 0.99);
+      if (st.in < 1 || !exOk() || st.out >= pr.outCap) st.prog = Math.min(st.prog, 0.99);
     }
     pr.ang += dt * (pr.working ? 2.6 : 0.45);
     pr.full = st.out >= pr.outCap ? 1 : 0;
@@ -1106,7 +1121,8 @@ function updateZones(dt) {
     P.zone = pr;
     const moved = transfer(P, dt, () => doDeposit(P, pr) || doCollect(P, pr), 0.05);
     if (!moved && P.fullT <= 0) {
-      if (pr.st.in >= pr.inCap && P.carry.some(it => it.t === pr.inType)) { ftext(pr.zx, pr.zy - 52, 'Склад полон', { color: '#ffb3a8', size: 14 }); P.fullT = 1.6; }
+      if (P.carry.some(it => it.t === pr.inType || it.t === pr.exType) && !P.carry.some(it => takes(pr, it.t))) { ftext(pr.zx, pr.zy - 52, 'Склад полон', { color: '#ffb3a8', size: 14 }); P.fullT = 1.6; }
+      else if (pr.exType && pr.st.in >= 1 && pr.st.in2 < 1) { ftext(pr.zx, pr.zy - 52, 'Нужна ' + ITEMS[pr.exType].n.toLowerCase() + ' с мельницы', { color: '#ffe9a8', size: 14, life: 1.6 }); P.fullT = 2.5; }
       else if (pr.st.out >= 1 && P.carry.length >= pCap()) { ftext(P.x, P.y - 70, 'Рюкзак полон', { color: '#ffb3a8', size: 14 }); P.fullT = 1.6; }
     }
     return;
@@ -1167,7 +1183,10 @@ function workerDeliver(w, dt) {
   walkTo(w, z.zx + w.ox * 0.6, z.zy + w.oy * 0.6, wSpeed(), dt);
   if (dist(w.x, w.y, z.zx, z.zy) < z.zr * 0.85) {
     const n = transfer(w, dt, () => (d.kind === 'market' ? doSell(w, true) : doDeposit(w, d.pr)), 0.08);
-    if (!n && d.kind === 'proc' && d.pr.st.in >= d.pr.inCap) w.dest = { t: top, kind: 'market' };   /* workshop is full: sell the surplus instead */
+    if (!n && d.kind === 'proc' && !takes(d.pr, top)) {   /* workshop is full: try the item's own workshop, else sell the surplus */
+      const info = ITEM_CHAIN[top], own = info && info.st < 2 ? W.procs[info.ch][info.st] : null;
+      w.dest = own && own !== d.pr && own.st.built && takes(own, top) ? { t: top, kind: 'proc', pr: own } : { t: top, kind: 'market' };
+    }   /* workshop is full: sell the surplus instead */
   }
   if (!w.carry.length) { w.dest = null; return true; }   /* next load gets a fresh route (production mix) */
   return false;
@@ -1970,13 +1989,14 @@ function drawDecor(c, d, t) {
 }
 
 /* ---------- plates, pads, labels ---------- */
-function drawZonePlate(c, z, active, iin, iout) {
+function drawZonePlate(c, z, active, iin, iout, iex) {
   c.save(); c.translate(z.zx, z.zy); c.scale(1, 0.8);
   circ(c, 0, 0, z.zr, active ? 'rgba(255,255,255,.36)' : 'rgba(255,255,255,.2)');
   c.lineWidth = 3; c.strokeStyle = active ? 'rgba(255,255,255,.95)' : 'rgba(255,255,255,.5)';
   c.setLineDash([9, 7]); c.lineDashOffset = -T.t * 12; c.stroke(); c.setLineDash([]);
   c.restore();
-  if (iin) { drawItem(c, iin, z.zx - 20, z.zy - 2, 1.05); c.fillStyle = 'rgba(40,60,40,.55)'; c.beginPath(); c.moveTo(z.zx - 25, z.zy + 12); c.lineTo(z.zx - 15, z.zy + 12); c.lineTo(z.zx - 20, z.zy + 18); c.closePath(); c.fill(); }
+  if (iex) { drawItem(c, iex, z.zx - 34, z.zy - 4, 0.95); txt(c, '+', z.zx - 21, z.zy - 3, 13, 'rgba(40,60,40,.7)', null); }
+  if (iin) { drawItem(c, iin, z.zx - (iex ? 8 : 20), z.zy - 2, 1.05); c.fillStyle = 'rgba(40,60,40,.55)'; c.beginPath(); c.moveTo(z.zx - 25, z.zy + 12); c.lineTo(z.zx - 15, z.zy + 12); c.lineTo(z.zx - 20, z.zy + 18); c.closePath(); c.fill(); }
   if (iout) { drawItem(c, iout, z.zx + 20, z.zy - 2, 1.05); c.fillStyle = 'rgba(40,60,40,.55)'; c.beginPath(); c.moveTo(z.zx + 15, z.zy + 18); c.lineTo(z.zx + 25, z.zy + 18); c.lineTo(z.zx + 20, z.zy + 12); c.closePath(); c.fill(); }
 }
 function padColor(pd) { return pd.kind === 'unlock' ? '#ffc72c' : pd.kind === 'build' ? '#47a7ff' : '#38c26b'; }
@@ -2027,14 +2047,18 @@ function drawPadLabel(c, pd) {
 }
 function drawProcBadge(c, p) {
   const st = p.st, y = p.y + p.h / 2 - (p.style === 'windmill' ? 122 : p.style === 'house' ? 116 : p.style === 'vat' ? 138 : p.style === 'hives' ? 96 : 108);
-  const a = String(st.in), b = String(st.out);
+  const a = String(st.in), b = String(st.out), e = p.exType ? String(st.in2 | 0) : '';
   c.font = '900 12px ' + FONT;
-  const wa = c.measureText(a).width, wb = c.measureText(b).width, w = 62 + wa + wb;
-  const x0 = p.x - w / 2;
+  const wa = c.measureText(a).width, wb = c.measureText(b).width, we = p.exType ? c.measureText(e).width + 30 : 0;
+  const w = 62 + wa + wb + we, x0 = p.x - w / 2, ax = x0 + 31 + wa + we;   /* ax: arrow centre */
   rr(c, x0, y - 12, w, 24, 12); c.fillStyle = p.full ? '#ff5b4a' : 'rgba(20,32,24,.82)'; c.fill();
   drawItem(c, p.inType, x0 + 13, y, 0.85); txt(c, a, x0 + 24 + wa / 2, y + 0.5, 12, '#fff', null);
-  c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.moveTo(p.x - 4, y - 5); c.lineTo(p.x + 4, y); c.lineTo(p.x - 4, y + 5); c.closePath(); c.fill();
-  drawItem(c, p.outType, p.x + 15, y, 0.85); txt(c, b, p.x + 26 + wb / 2, y + 0.5, 12, '#fff', null);
+  if (p.exType) {
+    const ex0 = x0 + 28 + wa;
+    drawItem(c, p.exType, ex0 + 11, y, 0.85); txt(c, e, ex0 + 22 + (we - 30) / 2, y + 0.5, 12, st.in2 < 1 && st.in >= 1 ? '#ffb3a8' : '#fff', null);
+  }
+  c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.moveTo(ax - 4, y - 5); c.lineTo(ax + 4, y); c.lineTo(ax - 4, y + 5); c.closePath(); c.fill();
+  drawItem(c, p.outType, ax + 19, y, 0.85); txt(c, b, ax + 30 + wb / 2, y + 0.5, 12, '#fff', null);
   if (p.working) { rr(c, x0 + 6, y + 13, w - 12, 4, 2); c.fillStyle = 'rgba(0,0,0,.35)'; c.fill(); rr(c, x0 + 6, y + 13, (w - 12) * clamp(st.prog, 0, 1), 4, 2); c.fillStyle = '#ffd23f'; c.fill(); }
 }
 function drawCoverSign(c, i) {
@@ -2108,7 +2132,7 @@ function render() {
   /* ground-level plates */
   drawZonePlate(c, W.market, P.zone === W.market, null, null);
   drawItem(c, 'coin', W.market.zx, W.market.zy - 3, 1.5);
-  for (const row of W.procs) for (const pr of row) if (pr.st.built) drawZonePlate(c, pr, P.zone === pr, pr.inType, pr.outType);
+  for (const row of W.procs) for (const pr of row) if (pr.st.built) drawZonePlate(c, pr, P.zone === pr, pr.inType, pr.outType, pr.exType);
   for (const f of W.fields) if (S.ch[f.ch].unlocked && inView((f.x0 + f.x1) / 2, (f.y0 + f.y1) / 2, 260)) drawField(f);
   for (const pd of W.pads) drawPadPlate(c, pd);
 
@@ -2370,7 +2394,7 @@ function mixCardHtml(i, b2) {
   for (let k = 0; k < 3; k++) h += '<i style="background:' + MIXCOL[k] + '"></i>';
   h += '</div>';
   for (let k = 0; k < 3; k++) {
-    const note = k === 1 ? c.n1 : k === 2 ? (b2 ? c.n2 : 'нужна «' + c.n2 + '»') : 'сразу с поля';
+    const note = k === 1 ? c.n1 : k === 2 ? (b2 ? c.n2 + (c.ex2 ? ' + ' + ITEMS[c.ex2].n.toLowerCase() : '') : 'нужна «' + c.n2 + '»') : 'сразу с поля';
     h += '<div class="mxr' + (k === 2 && !b2 ? ' off' : '') + '"><img alt="" src="' + itemIcon(its[k]) + '"><div class="mxn">' + ITEMS[its[k]].n + '<small>$' + fmt(ITEMS[its[k]].v) + ' · ' + note + '</small></div>' +
       '<input type="range" min="0" max="100" step="5" data-k="' + k + '" style="--c:' + MIXCOL[k] + '"><span class="mxp"></span></div>';
   }
