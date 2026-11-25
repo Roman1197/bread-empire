@@ -89,7 +89,7 @@ function routeFor(t, n) {
   if (toProc && pr.st.in < pr.inCap) return { kind: 'proc', pr };
   return { kind: 'market' };
 }
-const capOf = a => (a.isP ? pCap() : wCap());
+const capOf = a => (a.isP ? pCap() : a.role === 'c1' || a.role === 'c2' ? cCap() : wCap());
 function stackTop(a) {
   const s = a.isP ? 1 : 0.88;
   return { x: a.x, y: a.y - (44 + Math.min(a.carry.length, 14) * 4.5) * s };
@@ -424,12 +424,12 @@ function updateHarvester(w, dt) {
   }
 }
 function updateCourier(w, dt) {
-  const pr = W.procs[w.ch][w.role === 'c1' ? 0 : 1], cap = wCap();
+  const pr = W.procs[w.ch][w.role === 'c1' ? 0 : 1], cap = cCap();
   if (w.st === 'idle') {
-    walkTo(w, pr.zx + w.ox, pr.zy + 22 + w.oy * 0.4, wSpeed() * 0.6, dt);
+    walkTo(w, pr.zx + w.ox, pr.zy + 22 + w.oy * 0.4, cSpeed() * 0.6, dt);
     if (pr.st.built && pr.st.out >= 1) { w.st = 'load'; w.wait = 0; }
   } else if (w.st === 'load') {
-    walkTo(w, pr.zx + w.ox * 0.4, pr.zy + w.oy * 0.4, wSpeed(), dt);
+    walkTo(w, pr.zx + w.ox * 0.4, pr.zy + w.oy * 0.4, cSpeed(), dt);
     if (dist(w.x, w.y, pr.zx, pr.zy) < pr.zr * 0.85) {
       const got = transfer(w, dt, () => doCollect(w, pr), 0.07);
       if (w.carry.length >= cap) w.st = 'deliver';

@@ -608,6 +608,27 @@ function drawProcBadge(c, p) {
   drawItem(c, p.outType, ax + 19, y, 0.85); txt(c, b, ax + 30 + wb / 2, y + 0.5, 12, '#fff', null);
   if (p.working) { rr(c, x0 + 6, y + 13, w - 12, 4, 2); c.fillStyle = 'rgba(0,0,0,.35)'; c.fill(); rr(c, x0 + 6, y + 13, (w - 12) * clamp(st.prog, 0, 1), 4, 2); c.fillStyle = '#ffd23f'; c.fill(); }
 }
+function drawTractor(c, a) {   /* small red tractor under the hero; a puff of smoke while driving */
+  const f = a.face || 1, mv = Math.hypot(a.vx || 0, a.vy || 0) > 10, jig = mv ? Math.sin(T.t * 30) * 0.7 : 0;
+  c.save(); c.translate(a.x, a.y + jig); c.scale(f, 1);
+  shadow(c, 0, 2, 22, 6);
+  c.fillStyle = '#e0442f'; rr(c, -15, -22, 28, 13, 4); c.fill();
+  c.fillStyle = '#c9351f'; rr(c, 3, -20, 13, 10, 3); c.fill();
+  c.fillStyle = '#ffe9a8'; rr(c, 13, -18, 3, 4, 1); c.fill();
+  c.fillStyle = '#7a8088'; c.fillRect(8, -31, 3, 11);
+  circ(c, -9, -8, 9, '#2b2b2b'); circ(c, -9, -8, 4, '#ffd23f');
+  circ(c, 11, -5, 5.5, '#2b2b2b'); circ(c, 11, -5, 2.2, '#ffd23f');
+  c.restore();
+  if (mv && Math.random() < 0.25) part(a.x + f * 10, a.y - 34, { vx: -f * rnd(4, 12), vy: -rnd(18, 30), life: 0.9, size: rnd(2.5, 4.5), color: 'rgba(120,120,120,.5)', grow: 1.8 });
+}
+function drawCart(c, w) {   /* wooden hand cart pushed in front of the helper */
+  const f = w.face || 1, x = w.x + f * 17, y = w.y;
+  c.strokeStyle = '#6b4a2b'; c.lineWidth = 2; c.beginPath(); c.moveTo(w.x + f * 6, y - 14); c.lineTo(x - f * 8, y - 11); c.stroke();
+  shadow(c, x, y + 1, 11, 3.5);
+  c.fillStyle = '#b07a43'; rr(c, x - 10, y - 16, 20, 10, 2.5); c.fill();
+  c.fillStyle = '#8a5a2e'; c.fillRect(x - 10, y - 12, 20, 1.6);
+  circ(c, x, y - 4, 4.5, '#3b2a1a'); circ(c, x, y - 4, 1.6, '#c9a26b');
+}
 function drawMgrTag(c, w) {   /* gold tie badge, plus the product he is working on */
   const y = w.y - 58;
   c.fillStyle = '#ffd23f'; c.beginPath(); c.moveTo(w.x - 3, w.y - 30); c.lineTo(w.x + 3, w.y - 30); c.lineTo(w.x + 2, w.y - 20); c.lineTo(w.x, w.y - 17); c.lineTo(w.x - 2, w.y - 20); c.closePath(); c.fill();
@@ -738,8 +759,8 @@ function render() {
       case 1: drawProc(e.o, false); break;
       case 2: drawProc(e.o, true); break;
       case 3: drawMarket(c, e.o); break;
-      case 4: drawPerson(c, P, { body: '#2f8f5b', trim: '#1f6e44', hat: 'straw', pants: '#3b5ba5', pill: true }); drawSlash(c, P); break;
-      case 5: { const ch = CHAINS[e.o.ch]; if (e.o.role === 'm') { drawPerson(c, e.o, { s: 0.95, body: '#34445c', hatc: '#ffd23f', hatd: '#00000033', pants: '#252c38', skin: SKINS[e.o.id % 4] }); drawMgrTag(c, e.o); break; } drawPerson(c, e.o, { s: 0.88, body: ch.vest, hatc: e.o.role === 'h' ? '#f2c230' : e.o.role === 'c1' ? '#47a7ff' : '#a56cf0', hatd: '#00000033', pants: '#4a4f66', skin: SKINS[e.o.id % 4] }); break; }
+      case 4: if (hasTractor()) { drawTractor(c, P); const y0 = P.y; P.y -= 12; drawPerson(c, P, { body: '#2f8f5b', trim: '#1f6e44', hat: 'straw', pants: '#3b5ba5', pill: true }); P.y = y0; } else drawPerson(c, P, { body: '#2f8f5b', trim: '#1f6e44', hat: 'straw', pants: '#3b5ba5', pill: true }); drawSlash(c, P); break;
+      case 5: { const ch = CHAINS[e.o.ch]; if ((e.o.role === 'c1' || e.o.role === 'c2') && hasCarts()) drawCart(c, e.o); if (e.o.role === 'm') { drawPerson(c, e.o, { s: 0.95, body: '#34445c', hatc: '#ffd23f', hatd: '#00000033', pants: '#252c38', skin: SKINS[e.o.id % 4] }); drawMgrTag(c, e.o); break; } drawPerson(c, e.o, { s: 0.88, body: ch.vest, hatc: e.o.role === 'h' ? '#f2c230' : e.o.role === 'c1' ? '#47a7ff' : '#a56cf0', hatd: '#00000033', pants: '#4a4f66', skin: SKINS[e.o.id % 4] }); break; }
       case 6: drawCoverSign(c, e.o); break;
       case 7: drawPerson(c, e.o, { s: 0.9, body: e.o.col, pants: '#4a4f66', skin: SKINS[e.o.skin], hatc: e.o.col, hatd: '#00000033' }); break;
       case 8: drawCrate(c, e.o); break;

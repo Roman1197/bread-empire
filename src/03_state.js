@@ -51,10 +51,12 @@ const hireId = (role, i) => (role === 'h' ? 'hh' : role === 'c1' ? 'hc1_' : 'hc2
 /* hero */
 U({ id: 'spd',   tab: 'hero', ic: '👟', name: L('Скорость бега'), desc: L('Быстрее бегаешь по ферме'), max: 12, base: 30, g: 1.55, val: l => 130 * (1 + 0.07 * l), f: v => String(Math.round(v)) });
 U({ id: 'cap',   tab: 'hero', ic: '🎒', name: L('Рюкзак'), desc: L('Больше товара за одну ходку'), max: 16, base: 25, g: 1.5, val: l => 10 + 4 * l, f: v => v + L(' шт') });
+U({ id: 'tractor', tab: 'hero', ic: '🚜', name: L('Трактор'), desc: L('Ездишь на 35% быстрее и возишь в 1,5 раза больше'), need: () => S.ch[1].unlocked || S.prestiges > 0, max: 1, base: 60000, g: 1, val: l => l, f: v => (v ? L('есть') : L('нет')) });
 U({ id: 'hrate', tab: 'hero', ic: '✂️', name: L('Скорость косы'), desc: L('Срезаешь урожай чаще'), max: 12, base: 45, g: 1.55, val: l => 0.30 * Math.pow(0.88, l), f: v => (1 / v).toFixed(1) + L('/с') });
 U({ id: 'hrad',  tab: 'hero', ic: '🎯', name: L('Размах косы'), desc: L('Достаёшь до дальних колосьев'), max: 8, base: 70, g: 1.7, val: l => 48 + 7 * l, f: v => String(Math.round(v)) });
 /* team (global) */
 U({ id: 'wspd', tab: 'team', ic: '🏃', name: L('Скорость команды'), desc: L('Все помощники бегают быстрее'), max: 12, base: 90, g: 1.6, val: l => 95 * (1 + 0.08 * l), f: v => String(Math.round(v)) });
+U({ id: 'carts', tab: 'team', ic: '🛒', name: L('Тележки'), desc: L('Курьеры и грузчики с тележками: на 50% быстрее, везут в 1,5 раза больше'), need: () => S.ch[2].unlocked || S.prestiges > 0, max: 1, base: 400000, g: 1, val: l => l, f: v => (v ? L('есть') : L('нет')) });
 U({ id: 'wcap', tab: 'team', ic: '📦', name: L('Грузоподъёмность'), desc: L('Помощники носят больше за раз'), max: 14, base: 110, g: 1.55, val: l => 5 + 2 * l, f: v => v + L(' шт') });
 /* business */
 U({ id: 'price', tab: 'biz', ic: '📣', name: L('Реклама'), desc: L('Больше денег за каждую продажу'), max: 40, base: 120, g: 1.55, val: l => 1 + 0.12 * l, f: v => '×' + v.toFixed(2) });
@@ -110,12 +112,16 @@ const lvl = id => (S.upg[id] | 0);
 const uval = id => UPGM[id].val(S.upg[id] | 0);
 const upgCost = id => UPGM[id].costF(lvl(id));
 const upgMaxed = id => lvl(id) >= UPGM[id].max;
-const pSpeed = () => uval('spd') * (BO.speed > 0 ? 1.45 : 1);
-const pCap = () => Math.round(uval('cap')) + pval('pbag');
+const hasTractor = () => (S.upg.tractor | 0) >= 1;
+const hasCarts = () => (S.upg.carts | 0) >= 1;
+const pSpeed = () => uval('spd') * (BO.speed > 0 ? 1.45 : 1) * (hasTractor() ? 1.35 : 1);
+const pCap = () => Math.round((Math.round(uval('cap')) + pval('pbag')) * (hasTractor() ? 1.5 : 1));
 const pHInt = () => uval('hrate');
 const pHRad = () => uval('hrad');
 const wSpeed = () => uval('wspd') * pval('pteam') * (BO.work > 0 ? 1.5 : 1);
 const wCap = () => Math.round(uval('wcap'));
+const cSpeed = () => wSpeed() * (hasCarts() ? 1.5 : 1);   /* couriers and porters push carts */
+const cCap = () => Math.round(wCap() * (hasCarts() ? 1.5 : 1));
 const priceMult = () => uval('price') * (1 + PRESTIGE_BONUS * S.gold) * (BO.income > 0 ? 2 : 1) * (BO.ad > 0 ? 2 : 1) * (premX2() ? 2 : 1);
 const growTime = i => uval('grow' + i) / (BO.grow > 0 ? 3 : 1);
 const nPlots = i => Math.round(uval('plots' + i));
