@@ -711,6 +711,7 @@ function doPrestige() {
   S.gold = old.gold + gain; S.prestiges = old.prestiges + 1; S.sound = old.sound; S.intro = true;
   if (old.mix) S.mix = old.mix.map(m => m.slice());   /* the player's production mix survives a new farm */
   S.perk = Object.assign({}, old.perk || {}); S.gspent = old.gspent | 0;
+  S.prem = Object.assign({}, old.prem || {}); S.gbuy = old.gbuy | 0;   /* purchases are never lost */
   S.money = pval('pstart');
   S.totalEarned = old.totalEarned; S.time = old.time;
   S.goal = 4;

@@ -10,7 +10,7 @@ const UI = {
   },
   goalPulse() { const g = $('goal'); if (!g) return; g.classList.remove('done'); void g.offsetWidth; g.classList.add('done'); },
 };
-const TABS = [['hero', 'Герой'], ['farm', 'Ферма'], ['team', 'Команда'], ['biz', 'Бизнес'], ['gold', 'Золото']];
+const TABS = [['hero', 'Герой'], ['farm', 'Ферма'], ['team', 'Команда'], ['biz', 'Бизнес'], ['gold', 'Золото'], ['prem', '💎 Магазин']];
 
 function setText(id, v) {
   if (UI.last[id] === v) return;
@@ -138,7 +138,8 @@ function openPrestige() {
 function showOffline(sec, gain) {
   showModal('С возвращением!',
     '<p class="how">Тебя не было <b>' + fmtDur(sec) + '</b>. Команда продолжала работать и заработала:</p><p class="big">$' + fmt(gain) + '</p>',
-    [{ label: 'Отлично!', cls: 'gold' }]);
+    adsOn() ? [{ label: '📺 Удвоить: +$' + fmt(gain), cls: 'gold', fn: () => showAd(() => { giftMoney(gain); toast('Ещё +$' + fmt(gain) + '!', 'good'); coinsToHud(8, P.x, P.y - 40); }) }, { label: 'Забрать', cls: 'main' }]
+      : [{ label: 'Отлично!', cls: 'gold' }]);
 }
 
 /* ---------- shop ---------- */
@@ -243,16 +244,19 @@ function renderShop() {
   const tabs = $('tabs');
   const showGold = S.ch[1].unlocked || S.gold > 0 || S.prestiges > 0;
   if (UI.tab === 'gold' && !showGold) UI.tab = 'hero';
+  if (UI.tab === 'prem' && !monetOn()) UI.tab = 'hero';
   tabs.innerHTML = '';
   TABS.forEach(([id, name]) => {
     if (id === 'gold' && !showGold) return;
+    if (id === 'prem' && !monetOn()) return;
     const b = document.createElement('button');
     b.className = 'tab' + (UI.tab === id ? ' on' : ''); b.textContent = name; b.dataset.tab = id;
     tabs.appendChild(b);
   });
-  $('modes').style.display = UI.tab === 'gold' ? 'none' : '';
+  $('modes').style.display = UI.tab === 'gold' || UI.tab === 'prem' ? 'none' : '';
   const list = $('list');
   list.scrollTop = 0;
+  if (UI.tab === 'prem') { list.innerHTML = premHtml(); UI.sig = 'prem'; refreshPrem(); return; }
   if (UI.tab === 'gold') {
     const g = prestigeGain();
     list.innerHTML = '<div class="gold"><div class="gbig">🌟 ' + S.gold + '</div><div class="gcap">золотых колосьев · +' + Math.round(PRESTIGE_BONUS * S.gold * 100) + '% к доходу</div>' +
@@ -281,6 +285,7 @@ function renderShop() {
 }
 function refreshShop() {
   if (!UI.shopOpen) return;
+  if (UI.tab === 'prem') { refreshPrem(); return; }
   if (UI.tab === 'gold') {
     const b = $('bPrestige'); if (b) b.classList.toggle('no', prestigeGain() < 1);
     setText('gFree', String(goldFree()));
@@ -350,6 +355,7 @@ function uiSlow() {
   $('bShop').classList.toggle('pulse', gi.ui === 'shop' && !UI.shopOpen);
   $('shopDot').style.display = hasAffordable() ? 'block' : 'none';
   updateChips();
+  $('bAdHud').classList.toggle('on', !!adOffer());
   const coin = $('moneyBox').querySelector('.coin');
   if (coin) { const r = coin.getBoundingClientRect(); UI.coinX = r.left + r.width / 2; UI.coinY = r.top + r.height / 2; }
   if (UI.shopOpen) refreshShop();
@@ -365,6 +371,7 @@ function uiFrame(dt) {
 
 function uiInit() {
   $('bShop').addEventListener('click', () => { Sfx.init(); setShop(true); });
+  $('bAdHud').addEventListener('click', () => { Sfx.init(); adIncomeBoost(); });
   $('bClose').addEventListener('click', () => setShop(false));
   $('bSound').addEventListener('click', () => { Sfx.init(); toggleSound(); });
   $('bMenu').addEventListener('click', () => { Sfx.init(); openMenu(); });
@@ -381,6 +388,10 @@ function uiInit() {
   });
   $('list').addEventListener('click', e => {
     if (e.target.closest('#bPrestige')) { openPrestige(); return; }
+    if (e.target.closest('#bAd')) { if (BO.ad <= 0) adIncomeBoost(); return; }
+    if (e.target.closest('#bRestore')) { monetRestore(); return; }
+    const pb = e.target.closest('.pbuy');
+    if (pb) { monetBuy(pb.closest('.prm').dataset.prod); return; }
     const btn = e.target.closest('.buy'); if (!btn) return;
     const pc = btn.closest('.perk');
     if (pc) {

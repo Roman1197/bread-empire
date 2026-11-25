@@ -66,6 +66,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 /* ---- bottom controls ---- */
 #hint{position:fixed;left:50%;bottom:calc(var(--sab) + 88px);transform:translateX(-50%);z-index:4;width:max-content;max-width:90%;text-align:center;pointer-events:none;background:rgba(29,53,39,.8);color:#fff;font-weight:800;font-size:13px;padding:8px 15px;border-radius:999px;transition:opacity .5s}
 #hint.off{opacity:0}
+#bAdHud{position:fixed;left:14px;bottom:calc(var(--sab) + 22px);z-index:6;display:none;align-items:center;gap:3px;background:#fff;color:var(--ink);font-size:20px;padding:9px 13px 9px 11px;border-radius:999px;box-shadow:0 4px 0 #d9e3d0,0 8px 18px rgba(20,50,30,.25);animation:adpulse 2.4s ease-in-out infinite}
+#bAdHud b{font:900 15px var(--f-d);color:#e0568f}
+#bAdHud.on{display:flex}
+body.shop #bAdHud,body.intro #bAdHud{display:none}
+@keyframes adpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.lnk{display:block;margin:6px auto 10px;padding:8px 14px;font-weight:800;font-size:13px;color:var(--ink2);text-decoration:underline}
+.gnote.demo{background:#fff4c8;border-radius:10px;padding:8px 10px;margin:8px 0 4px;color:#6b5300}
 #bShop{position:fixed;left:50%;bottom:calc(var(--sab) + 18px);transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:9px;background:linear-gradient(#ffd84a,#ffc72c);color:var(--ink);font-weight:900;font-size:16px;padding:13px 26px;border-radius:999px;box-shadow:0 5px 0 var(--sun-d),0 10px 22px rgba(20,50,30,.3);transition:transform .2s,opacity .2s}
 #bShop:active{transform:translateX(-50%) translateY(3px);box-shadow:0 2px 0 var(--sun-d),0 6px 14px rgba(20,50,30,.3)}
 #bShop.hide{opacity:0;pointer-events:none;transform:translateX(-50%) translateY(34px)}
@@ -202,6 +209,7 @@ body.intro #hud,body.intro #bShop,body.intro #hint{visibility:hidden}
 <div id="banner"></div>
 <div id="hint">Води пальцем по экрану, чтобы бегать</div>
 <button id="bShop"><span>Улучшения</span><i id="shopDot"></i></button>
+<button id="bAdHud" aria-label="Доход ×2 за рекламу">📺<b>×2</b></button>
 
 <div id="sheet" aria-label="Улучшения">
   <div class="shd">
@@ -450,6 +458,7 @@ const BOOSTS = {
   grow:   { name: 'Супер-рост',     ic: '🌱', dur: 25 },
   work:   { name: 'Бодрая команда', ic: '⚡', dur: 25 },
   cash:   { name: 'Мешок монет',    ic: '👛', dur: 0 },
+  ad:     { name: 'Доход ×2',       ic: '📺', dur: 300 },
 };
 
 const SAVE_KEY = 'bread-empire-v1';
@@ -459,7 +468,7 @@ const PRESTIGE_BONUS = 0.2;    /* +20% income per golden ear */
 /* >>> 03_state.js */
 /* ===== 03 state: save data, upgrades, derived stats ===== */
 let S = null;                                   /* persistent state (plain JSON) */
-const BO = { speed: 0, income: 0, grow: 0, work: 0 };   /* runtime boosts, seconds left */
+const BO = { speed: 0, income: 0, grow: 0, work: 0, ad: 0 };   /* runtime boosts, seconds left */
 
 const ITEM_CHAIN = {};
 CHAINS.forEach((c, i) => { ITEM_CHAIN[c.crop] = { ch: i, st: 0 }; ITEM_CHAIN[c.it1] = { ch: i, st: 1 }; ITEM_CHAIN[c.it2] = { ch: i, st: 2 }; });
@@ -474,7 +483,8 @@ function newState() {
     })),
     stats: { harvested: 0, sold: 0, soldBy: {}, made: {}, crates: 0 },
     mix: CHAINS.map(() => [0, 0, 100]),
-    perk: {}, gspent: 0,                  /* golden-ear shop: levels and ears spent (the income bonus counts all ears) */   /* % of each district's harvest sold as crop / product 1 / product 2 */
+    perk: {}, gspent: 0,
+    prem: {}, gbuy: 0,                    /* paid: permanent x2 income flag, ears bought for the Golden shop */                  /* golden-ear shop: levels and ears spent (the income bonus counts all ears) */   /* % of each district's harvest sold as crop / product 1 / product 2 */
     autoRate: 0, sound: true, intro: false,
   };
 }
@@ -544,7 +554,8 @@ const PERK_COST = [2, 4, 7, 11, 16];
 const plvl = id => ((S.perk && S.perk[id]) | 0);
 const pval = id => PERKM[id].val(plvl(id));
 const perkCost = id => PERK_COST[plvl(id)];
-const goldFree = () => Math.max(0, (S.gold | 0) - (S.gspent | 0));
+const goldFree = () => Math.max(0, (S.gold | 0) + (S.gbuy | 0) - (S.gspent | 0));
+const premX2 = () => !!(S.prem && S.prem.x2);
 function buyPerk(id) {
   const p = PERKM[id], l = plvl(id);
   if (!p || l >= p.max || goldFree() < PERK_COST[l]) return false;
@@ -564,7 +575,7 @@ const pHInt = () => uval('hrate');
 const pHRad = () => uval('hrad');
 const wSpeed = () => uval('wspd') * pval('pteam') * (BO.work > 0 ? 1.5 : 1);
 const wCap = () => Math.round(uval('wcap'));
-const priceMult = () => uval('price') * (1 + PRESTIGE_BONUS * S.gold) * (BO.income > 0 ? 2 : 1);
+const priceMult = () => uval('price') * (1 + PRESTIGE_BONUS * S.gold) * (BO.income > 0 ? 2 : 1) * (BO.ad > 0 ? 2 : 1) * (premX2() ? 2 : 1);
 const growTime = i => uval('grow' + i) / (BO.grow > 0 ? 3 : 1);
 const nPlots = i => Math.round(uval('plots' + i));
 const procRate = (i, k) => uval((k === 0 ? 'rate1_' : 'rate2_') + i) * pval('pproc');
@@ -1530,6 +1541,7 @@ function doPrestige() {
   S.gold = old.gold + gain; S.prestiges = old.prestiges + 1; S.sound = old.sound; S.intro = true;
   if (old.mix) S.mix = old.mix.map(m => m.slice());   /* the player's production mix survives a new farm */
   S.perk = Object.assign({}, old.perk || {}); S.gspent = old.gspent | 0;
+  S.prem = Object.assign({}, old.prem || {}); S.gbuy = old.gbuy | 0;   /* purchases are never lost */
   S.money = pval('pstart');
   S.totalEarned = old.totalEarned; S.time = old.time;
   S.goal = 4;
@@ -2371,7 +2383,7 @@ const UI = {
   },
   goalPulse() { const g = $('goal'); if (!g) return; g.classList.remove('done'); void g.offsetWidth; g.classList.add('done'); },
 };
-const TABS = [['hero', 'Герой'], ['farm', 'Ферма'], ['team', 'Команда'], ['biz', 'Бизнес'], ['gold', 'Золото']];
+const TABS = [['hero', 'Герой'], ['farm', 'Ферма'], ['team', 'Команда'], ['biz', 'Бизнес'], ['gold', 'Золото'], ['prem', '💎 Магазин']];
 
 function setText(id, v) {
   if (UI.last[id] === v) return;
@@ -2499,7 +2511,8 @@ function openPrestige() {
 function showOffline(sec, gain) {
   showModal('С возвращением!',
     '<p class="how">Тебя не было <b>' + fmtDur(sec) + '</b>. Команда продолжала работать и заработала:</p><p class="big">$' + fmt(gain) + '</p>',
-    [{ label: 'Отлично!', cls: 'gold' }]);
+    adsOn() ? [{ label: '📺 Удвоить: +$' + fmt(gain), cls: 'gold', fn: () => showAd(() => { giftMoney(gain); toast('Ещё +$' + fmt(gain) + '!', 'good'); coinsToHud(8, P.x, P.y - 40); }) }, { label: 'Забрать', cls: 'main' }]
+      : [{ label: 'Отлично!', cls: 'gold' }]);
 }
 
 /* ---------- shop ---------- */
@@ -2604,16 +2617,19 @@ function renderShop() {
   const tabs = $('tabs');
   const showGold = S.ch[1].unlocked || S.gold > 0 || S.prestiges > 0;
   if (UI.tab === 'gold' && !showGold) UI.tab = 'hero';
+  if (UI.tab === 'prem' && !monetOn()) UI.tab = 'hero';
   tabs.innerHTML = '';
   TABS.forEach(([id, name]) => {
     if (id === 'gold' && !showGold) return;
+    if (id === 'prem' && !monetOn()) return;
     const b = document.createElement('button');
     b.className = 'tab' + (UI.tab === id ? ' on' : ''); b.textContent = name; b.dataset.tab = id;
     tabs.appendChild(b);
   });
-  $('modes').style.display = UI.tab === 'gold' ? 'none' : '';
+  $('modes').style.display = UI.tab === 'gold' || UI.tab === 'prem' ? 'none' : '';
   const list = $('list');
   list.scrollTop = 0;
+  if (UI.tab === 'prem') { list.innerHTML = premHtml(); UI.sig = 'prem'; refreshPrem(); return; }
   if (UI.tab === 'gold') {
     const g = prestigeGain();
     list.innerHTML = '<div class="gold"><div class="gbig">🌟 ' + S.gold + '</div><div class="gcap">золотых колосьев · +' + Math.round(PRESTIGE_BONUS * S.gold * 100) + '% к доходу</div>' +
@@ -2642,6 +2658,7 @@ function renderShop() {
 }
 function refreshShop() {
   if (!UI.shopOpen) return;
+  if (UI.tab === 'prem') { refreshPrem(); return; }
   if (UI.tab === 'gold') {
     const b = $('bPrestige'); if (b) b.classList.toggle('no', prestigeGain() < 1);
     setText('gFree', String(goldFree()));
@@ -2711,6 +2728,7 @@ function uiSlow() {
   $('bShop').classList.toggle('pulse', gi.ui === 'shop' && !UI.shopOpen);
   $('shopDot').style.display = hasAffordable() ? 'block' : 'none';
   updateChips();
+  $('bAdHud').classList.toggle('on', !!adOffer());
   const coin = $('moneyBox').querySelector('.coin');
   if (coin) { const r = coin.getBoundingClientRect(); UI.coinX = r.left + r.width / 2; UI.coinY = r.top + r.height / 2; }
   if (UI.shopOpen) refreshShop();
@@ -2726,6 +2744,7 @@ function uiFrame(dt) {
 
 function uiInit() {
   $('bShop').addEventListener('click', () => { Sfx.init(); setShop(true); });
+  $('bAdHud').addEventListener('click', () => { Sfx.init(); adIncomeBoost(); });
   $('bClose').addEventListener('click', () => setShop(false));
   $('bSound').addEventListener('click', () => { Sfx.init(); toggleSound(); });
   $('bMenu').addEventListener('click', () => { Sfx.init(); openMenu(); });
@@ -2742,6 +2761,10 @@ function uiInit() {
   });
   $('list').addEventListener('click', e => {
     if (e.target.closest('#bPrestige')) { openPrestige(); return; }
+    if (e.target.closest('#bAd')) { if (BO.ad <= 0) adIncomeBoost(); return; }
+    if (e.target.closest('#bRestore')) { monetRestore(); return; }
+    const pb = e.target.closest('.pbuy');
+    if (pb) { monetBuy(pb.closest('.prm').dataset.prod); return; }
     const btn = e.target.closest('.buy'); if (!btn) return;
     const pc = btn.closest('.perk');
     if (pc) {
@@ -2776,7 +2799,189 @@ function uiInit() {
   syncSoundBtn();
 }
 
-/* >>> 09_main.js */
+/* >>> 40_monet.js */
+/* ===== 40 monetization: rewarded ads + premium shop =====
+   Real only inside the mobile app: Capacitor with the AdMob and RevenueCat (Purchases) plugins,
+   ids injected by the app build as window.BREAD_APP (see app/monet.config.json).
+   On the Claude page the owner gets a labelled demo mode (free pretend purchases) to try the screens;
+   other players in a browser see none of it. Bought ears only feed the Golden shop: they never raise
+   the leaderboard or the +20% income bonus, so the leaderboard stays fair. */
+const PROD = [
+  { id: 'income_x2', kind: 'perm', ic: '🏆', name: 'Золотой амбар', desc: 'Весь доход ×2 навсегда, на всех фермах', demo: '$2.99' },
+  { id: 'ears_10', kind: 'ears', n: 10, ic: '🌟', name: 'Горсть колосьев', desc: '+10 колосьев для Золотой лавки', demo: '$0.99' },
+  { id: 'ears_60', kind: 'ears', n: 60, ic: '🌾', name: 'Сноп колосьев', desc: '+60 колосьев для Золотой лавки', demo: '$4.99' },
+];
+const PRODM = {}; PROD.forEach(p => { PRODM[p.id] = p; });
+const AD_BOOST = 300;   /* seconds of x2 income for one rewarded ad */
+const Monet = { mode: 'off', ads: false, iap: false, busy: false, price: {}, store: [], admob: null, rc: null, cfg: null, adReady: false, plat: 'web', onReward: null };
+
+const monetOn = () => Monet.mode !== 'off';
+const adsOn = () => Monet.mode === 'demo' || (Monet.ads && Monet.adReady);
+const adOffer = () => adsOn() && BO.ad <= 0 && running && (S.ch[0].procs[1].built || S.prestiges > 0);
+
+async function monetInit() {
+  const C = window.Capacitor, cfg = window.BREAD_APP;
+  try {
+    if (C && C.isNativePlatform && C.isNativePlatform() && cfg) {
+      Monet.mode = 'app'; Monet.cfg = cfg; Monet.plat = C.getPlatform();
+      const plug = n => (C.Plugins && C.Plugins[n]) || (C.registerPlugin ? C.registerPlugin(n) : null);
+      await Promise.all([adsInit(plug('AdMob')), iapInit(plug('Purchases'))]);
+    } else if (/[?&]shopdemo\b/.test(location.search)) Monet.mode = 'demo';
+    else if (window.claude && typeof window.claude.use === 'function') {
+      const user = await window.claude.use('user');
+      if (user && typeof user.isOwner === 'function' && await user.isOwner()) Monet.mode = 'demo';
+    }
+  } catch (e) { /* stays off */ }
+  monetChanged();
+}
+async function adsInit(AdMob) {
+  if (!AdMob || !Monet.cfg.admob) return;
+  const a = Monet.cfg.admob;
+  try {
+    await AdMob.initialize({ initializeForTesting: !!a.test });
+    try {   /* GDPR / privacy consent form where the law asks for one */
+      const ci = await AdMob.requestConsentInfo();
+      if (ci && ci.isConsentFormAvailable && ci.status === 'REQUIRED') await AdMob.showConsentForm();
+    } catch (e) { /* no form needed */ }
+    AdMob.addListener('onRewardedVideoAdReward', () => adRewarded());
+    AdMob.addListener('onRewardedVideoAdDismissed', () => { Monet.busy = false; adPrepare(); });
+    Monet.admob = AdMob; Monet.ads = true;
+    adPrepare();
+  } catch (e) { Monet.ads = false; }
+}
+async function adPrepare() {
+  if (!Monet.admob) return;
+  const a = Monet.cfg.admob;
+  Monet.adReady = false;
+  try {
+    await Monet.admob.prepareRewardVideoAd({ adId: Monet.plat === 'ios' ? a.rewardedIos : a.rewardedAndroid, isTesting: !!a.test });
+    Monet.adReady = true;
+  } catch (e) { setTimeout(adPrepare, 60000); }
+  monetChanged();
+}
+function adRewarded() {
+  const f = Monet.onReward; Monet.onReward = null;
+  if (f) f();
+}
+/* show a rewarded ad, then call onReward once if the player watched it */
+function showAd(onReward) {
+  if (Monet.busy) return;
+  if (Monet.mode === 'demo') {
+    showModal('Демо-реклама', '<p class="how">В приложении здесь покажется короткий ролик (15–30 с), и за него игрок получит награду. Сейчас это демо: награда сразу.</p>',
+      [{ label: 'Получить награду', cls: 'gold', fn: onReward }, { label: 'Отмена', cls: 'main' }]);
+    return;
+  }
+  if (!Monet.adReady) { toast('Реклама загружается, попробуй через минуту', 'warn'); return; }
+  Monet.busy = true; Monet.onReward = onReward;
+  paused = true;   /* the game waits while the ad plays */
+  Monet.admob.showRewardVideoAd().then(r => { if (r && (r.amount !== undefined || r.type)) adRewarded(); })
+    .catch(() => toast('Реклама сейчас недоступна', 'warn'))
+    .finally(() => { Monet.busy = false; paused = false; Monet.adReady = false; adPrepare(); });
+}
+function adIncomeBoost() {
+  showAd(() => {
+    BO.ad = AD_BOOST;
+    banner('Доход ×2!', 'на ' + Math.round(AD_BOOST / 60) + ' минут');
+    Sfx.play('boost'); fxConfetti(P.x, P.y - 30, 30);
+    refreshShop();
+  });
+}
+
+async function iapInit(Purchases) {
+  const r = Monet.cfg.revenuecat || {};
+  const key = Monet.plat === 'ios' ? r.iosKey : r.androidKey;
+  if (!Purchases || !key) return;
+  try {
+    await Purchases.configure({ apiKey: key });
+    Monet.rc = Purchases; Monet.iap = true;
+    const res = await Purchases.getProducts({ productIdentifiers: PROD.map(p => p.id), type: 'NON_SUBSCRIPTION' });
+    Monet.store = (res && res.products) || [];
+    Monet.store.forEach(p => { Monet.price[p.identifier] = p.priceString; });
+    const ci = await Purchases.getCustomerInfo();
+    applyEnt(ci && ci.customerInfo);
+  } catch (e) { Monet.iap = !!Monet.rc; }
+}
+/* permanent purchases come back from the store (new phone, full reset) */
+function applyEnt(ci) {
+  if (!ci) return;
+  const act = (ci.entitlements && ci.entitlements.active) || {};
+  const owned = !!act.income_x2 || (ci.nonSubscriptionTransactions || []).some(t => t.productIdentifier === 'income_x2');
+  if (owned && !premX2()) { S.prem.x2 = true; saveGame(); }
+}
+function grant(p) {
+  if (p.kind === 'perm') { S.prem.x2 = true; banner(p.name + '!', p.desc); }
+  else { S.gbuy = (S.gbuy | 0) + p.n; banner('+' + p.n + ' 🌟', 'Потрать их в «Золотой лавке»'); }
+  Sfx.play('unlock'); fxConfetti(P.x, P.y - 40, 50);
+  saveGame(); cloudPush(true);
+  refreshShop();
+}
+async function monetBuy(id) {
+  const p = PRODM[id];
+  if (!p || Monet.busy || (p.kind === 'perm' && premX2())) return;
+  if (Monet.mode === 'demo') {
+    showModal('Демо-покупка', '<p class="how">В приложении здесь откроется оплата Google Play или App Store (' + p.demo + '). Сейчас это демо для проверки: покупка бесплатная и действует только в твоей игре.</p>',
+      [{ label: 'Купить (демо)', cls: 'gold', fn: () => grant(p) }, { label: 'Отмена', cls: 'main' }]);
+    return;
+  }
+  const sp = Monet.store.find(x => x.identifier === id);
+  if (!Monet.rc || !sp) { toast('Магазин пока недоступен', 'warn'); return; }
+  Monet.busy = true;
+  try {
+    const r = await Monet.rc.purchaseStoreProduct({ product: sp });
+    grant(p);
+    if (r && r.customerInfo) applyEnt(r.customerInfo);
+  } catch (e) {
+    if (!(e && (e.userCancelled || e.code === '1' || e.code === 1))) toast('Покупка не прошла. Деньги не списаны.', 'warn');
+  }
+  Monet.busy = false;
+  refreshShop();
+}
+async function monetRestore() {
+  if (Monet.mode === 'demo') { toast('Демо: в приложении здесь вернутся прошлые покупки', 'good'); return; }
+  if (!Monet.rc) return;
+  try { const r = await Monet.rc.restorePurchases(); applyEnt(r && r.customerInfo); toast(premX2() ? 'Покупки восстановлены' : 'Покупок для восстановления нет', 'good'); }
+  catch (e) { toast('Не удалось связаться с магазином', 'warn'); }
+  refreshShop();
+}
+const priceOf = p => (Monet.mode === 'demo' ? p.demo : Monet.price[p.id] || '…');
+
+/* ---- UI: premium tab body, HUD button, refresh ---- */
+function premHtml() {
+  let h = '';
+  if (Monet.mode === 'demo') h += '<div class="gnote demo">Демо-режим: его видишь только ты. В приложении здесь будут настоящая реклама и оплата.</div>';
+  if (Monet.mode === 'demo' || Monet.ads) {
+    h += '<div class="sec">Бесплатно за рекламу</div>' +
+      '<div class="card prm" id="adCard"><div class="ic">📺</div><div class="mid"><div class="nm">Доход ×2</div><div class="ef"></div></div><button class="buy gb" id="bAd"><b></b></button></div>';
+  }
+  if (Monet.mode === 'demo' || Monet.iap) {
+    h += '<div class="sec">Покупки</div>' + PROD.map(p => '<div class="card prm" data-prod="' + p.id + '"><div class="ic">' + p.ic + '</div><div class="mid"><div class="nm">' + p.name + '</div><div class="ef">' + p.desc + '</div></div><button class="buy gb pbuy"><b></b></button></div>').join('') +
+      '<button class="lnk" id="bRestore">Восстановить покупки</button>' +
+      '<div class="gnote">Купленные колосья идут только в «Золотую лавку» и не меняют таблицу лидеров.</div>';
+  }
+  return h || '<div class="empty">Магазин пока недоступен</div>';
+}
+function refreshPrem() {
+  const ab = $('bAd');
+  if (ab) {
+    const on = BO.ad > 0;
+    ab.className = 'buy gb' + (on || !adsOn() ? ' done' : '');
+    ab.querySelector('b').textContent = on ? fmtDur(BO.ad) : adsOn() ? 'Смотреть' : 'Загрузка…';
+    $('adCard').querySelector('.ef').textContent = on ? 'Действует ещё ' + fmtDur(BO.ad) : 'Короткий ролик, и ' + Math.round(AD_BOOST / 60) + ' минут весь доход ×2';
+  }
+  $('list').querySelectorAll('.prm[data-prod]').forEach(card => {
+    const p = PRODM[card.dataset.prod], btn = card.querySelector('.buy');
+    const owned = p.kind === 'perm' && premX2();
+    btn.className = 'buy gb pbuy' + (owned ? ' done' : '');
+    btn.querySelector('b').textContent = owned ? 'Куплено' : priceOf(p);
+  });
+}
+function monetChanged() {
+  const b = $('bAdHud');
+  if (b) b.classList.toggle('on', !!adOffer());
+  if (UI.shopOpen) renderShop();
+}
+
+/* >>> 50_main.js */
 /* ===== 09 main: input, save/load, loop, boot ===== */
 const joy = { id: null, on: false, ox: 0, oy: 0, x: 0, y: 0 };
 const keys = {};
@@ -2951,7 +3156,9 @@ function applyOffline(sec) {
 }
 function resetAll() {
   try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
+  const keep = { prem: Object.assign({}, S.prem || {}), gbuy: S.gbuy | 0 };
   S = newState(); S.intro = true;
+  S.prem = keep.prem; S.gbuy = keep.gbuy;
   Sfx.set(S.sound); syncSoundBtn();
   resetRuntime(); buildWorld();
   UI.dm = 0; UI.hintOn = true; $('hint').classList.remove('off');
@@ -2997,6 +3204,7 @@ function boot(data) {
   camSnap();
   cam.ox = cam.oy = 0;
   uiInit();
+  monetInit();
   UI.dm = S.money;
   $('hint').textContent = window.matchMedia && matchMedia('(pointer:coarse)').matches ? 'Води пальцем по экрану, чтобы бегать' : 'Бегай: WASD или стрелки, либо тяни мышью';
   titleInfo();
@@ -3020,7 +3228,7 @@ window.addEventListener('pagehide', () => { saveGame(); cloudPush(true); boardPu
 
 if (/[?&]debug/.test(location.search)) {
   window.__g = {
-    get S() { return S; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval,
+    get S() { return S; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval, drawItem, drawPerson,
     update, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
     saveGame, setShop, sinkFor, pCap, wCap, priceMult, applyBoost, spawnCrate, openMenu, openPrestige, applyOffline,
     setPaused: v => { paused = v; }, setRunning: v => { running = v; },

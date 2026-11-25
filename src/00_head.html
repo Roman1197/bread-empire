@@ -66,6 +66,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 /* ---- bottom controls ---- */
 #hint{position:fixed;left:50%;bottom:calc(var(--sab) + 88px);transform:translateX(-50%);z-index:4;width:max-content;max-width:90%;text-align:center;pointer-events:none;background:rgba(29,53,39,.8);color:#fff;font-weight:800;font-size:13px;padding:8px 15px;border-radius:999px;transition:opacity .5s}
 #hint.off{opacity:0}
+#bAdHud{position:fixed;left:14px;bottom:calc(var(--sab) + 22px);z-index:6;display:none;align-items:center;gap:3px;background:#fff;color:var(--ink);font-size:20px;padding:9px 13px 9px 11px;border-radius:999px;box-shadow:0 4px 0 #d9e3d0,0 8px 18px rgba(20,50,30,.25);animation:adpulse 2.4s ease-in-out infinite}
+#bAdHud b{font:900 15px var(--f-d);color:#e0568f}
+#bAdHud.on{display:flex}
+body.shop #bAdHud,body.intro #bAdHud{display:none}
+@keyframes adpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.lnk{display:block;margin:6px auto 10px;padding:8px 14px;font-weight:800;font-size:13px;color:var(--ink2);text-decoration:underline}
+.gnote.demo{background:#fff4c8;border-radius:10px;padding:8px 10px;margin:8px 0 4px;color:#6b5300}
 #bShop{position:fixed;left:50%;bottom:calc(var(--sab) + 18px);transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:9px;background:linear-gradient(#ffd84a,#ffc72c);color:var(--ink);font-weight:900;font-size:16px;padding:13px 26px;border-radius:999px;box-shadow:0 5px 0 var(--sun-d),0 10px 22px rgba(20,50,30,.3);transition:transform .2s,opacity .2s}
 #bShop:active{transform:translateX(-50%) translateY(3px);box-shadow:0 2px 0 var(--sun-d),0 6px 14px rgba(20,50,30,.3)}
 #bShop.hide{opacity:0;pointer-events:none;transform:translateX(-50%) translateY(34px)}
@@ -202,6 +209,7 @@ body.intro #hud,body.intro #bShop,body.intro #hint{visibility:hidden}
 <div id="banner"></div>
 <div id="hint">Води пальцем по экрану, чтобы бегать</div>
 <button id="bShop"><span>Улучшения</span><i id="shopDot"></i></button>
+<button id="bAdHud" aria-label="Доход ×2 за рекламу">📺<b>×2</b></button>
 
 <div id="sheet" aria-label="Улучшения">
   <div class="shd">

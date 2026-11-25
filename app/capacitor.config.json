@@ -1,0 +1,8 @@
+{
+  "appId": "com.roman1197.breadempire",
+  "appName": "Хлебная империя",
+  "webDir": "www",
+  "backgroundColor": "#7cc04a",
+  "android": { "backgroundColor": "#7cc04a" },
+  "ios": { "backgroundColor": "#7cc04a", "contentInset": "never" }
+}

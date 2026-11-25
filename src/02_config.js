@@ -122,6 +122,7 @@ const BOOSTS = {
   grow:   { name: 'Супер-рост',     ic: '🌱', dur: 25 },
   work:   { name: 'Бодрая команда', ic: '⚡', dur: 25 },
   cash:   { name: 'Мешок монет',    ic: '👛', dur: 0 },
+  ad:     { name: 'Доход ×2',       ic: '📺', dur: 300 },
 };
 
 const SAVE_KEY = 'bread-empire-v1';

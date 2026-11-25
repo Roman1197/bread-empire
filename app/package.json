@@ -1,0 +1,25 @@
+{
+  "name": "bread-empire-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Хлебная империя: Android / iOS app shell (Capacitor) around ../index.html",
+  "scripts": {
+    "www": "node ../build.js && node scripts/www.js",
+    "android:init": "npm run www && npx cap add android && npx capacitor-assets generate --android && node scripts/patch-android.js && npx cap sync android",
+    "android:sync": "npm run www && node scripts/patch-android.js && npx cap sync android",
+    "android:open": "npx cap open android",
+    "ios:init": "npm run www && npx cap add ios && npx capacitor-assets generate --ios && npx cap sync ios",
+    "ios:open": "npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "^8.0.0",
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/ios": "^8.0.0",
+    "@revenuecat/purchases-capacitor": "^13.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^8.0.0"
+  }
+}

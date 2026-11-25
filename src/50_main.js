@@ -172,7 +172,9 @@ function applyOffline(sec) {
 }
 function resetAll() {
   try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
+  const keep = { prem: Object.assign({}, S.prem || {}), gbuy: S.gbuy | 0 };
   S = newState(); S.intro = true;
+  S.prem = keep.prem; S.gbuy = keep.gbuy;
   Sfx.set(S.sound); syncSoundBtn();
   resetRuntime(); buildWorld();
   UI.dm = 0; UI.hintOn = true; $('hint').classList.remove('off');
@@ -218,6 +220,7 @@ function boot(data) {
   camSnap();
   cam.ox = cam.oy = 0;
   uiInit();
+  monetInit();
   UI.dm = S.money;
   $('hint').textContent = window.matchMedia && matchMedia('(pointer:coarse)').matches ? 'Води пальцем по экрану, чтобы бегать' : 'Бегай: WASD или стрелки, либо тяни мышью';
   titleInfo();
@@ -241,7 +244,7 @@ window.addEventListener('pagehide', () => { saveGame(); cloudPush(true); boardPu
 
 if (/[?&]debug/.test(location.search)) {
   window.__g = {
-    get S() { return S; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval,
+    get S() { return S; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval, drawItem, drawPerson,
     update, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
     saveGame, setShop, sinkFor, pCap, wCap, priceMult, applyBoost, spawnCrate, openMenu, openPrestige, applyOffline,
     setPaused: v => { paused = v; }, setRunning: v => { running = v; },

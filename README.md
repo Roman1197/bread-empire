@@ -26,11 +26,19 @@ src/05_logic.js    simulation: harvesting, workshops, helpers, market, prestige
 src/06_goals.js    guided task list
 src/07_draw.js     canvas rendering
 src/08_ui.js       HUD, shop, leaderboard, modals
-src/09_main.js     loop, saving, cloud save, leaderboard sync, boot
+src/40_monet.js    rewarded ads + premium shop (active in the mobile app; demo for the owner on Claude)
+src/50_main.js     loop, saving, cloud save, leaderboard sync, boot
 src/99_tail.html   closing tags
 build.js           concatenates src/ into index.html (single self-contained file)
 test/              Playwright tests and the economy-simulation bot
+app/               mobile app (Capacitor): config, build scripts, icons, guide
+docs/privacy.html  privacy policy template for the stores
+.github/workflows/android.yml  builds the Android app on every push
 ```
+
+## Mobile app and monetization
+
+See **[app/README.md](app/README.md)**: test APK from GitHub Actions, AdMob rewarded ads, in-app purchases via Google Play + RevenueCat, signing and the store checklist.
 
 ## Build
 
@@ -65,5 +73,6 @@ node mix.js        # production mix routing and UI
 node cake.js       # cake = jam + flour (second ingredient)
 node orders.js     # customers with orders
 node next.js       # golden-ear shop, fairs, truffles = chocolate + honey
+node monet.js      # ads and purchases: hidden on web, demo mode, app mode with mocked plugins
 node bot.js 9000 0.12 q 1 600 '' '' all   # economy bot: time to build every district
 ```
