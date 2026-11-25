@@ -106,3 +106,53 @@ function nameInit(box) {
     setTimeout(() => boardLoad(box), 800);
   });
 }
+
+/* ---- backup code: works offline, survives uninstalling or a new phone (paste it back in Menu) ---- */
+const BK_PRE = 'BREAD1.';
+function b64enc(u8) { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+function b64dec(s) { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+async function zipBytes(u8, dir) {
+  const st = new Blob([u8]).stream().pipeThrough(dir ? new CompressionStream('gzip') : new DecompressionStream('gzip'));
+  return new Uint8Array(await new Response(st).arrayBuffer());
+}
+async function bkCode() {
+  S.saved = Date.now(); saveGame();
+  const raw = new TextEncoder().encode(JSON.stringify(S));
+  try { return BK_PRE + 'z' + b64enc(await zipBytes(raw, true)); } catch (e) { return BK_PRE + 'p' + b64enc(raw); }
+}
+async function bkParse(code) {
+  code = String(code || '').replace(/\s+/g, '');
+  if (!code.startsWith(BK_PRE)) return null;
+  try {
+    const kind = code[BK_PRE.length], body = b64dec(code.slice(BK_PRE.length + 1));
+    const sv = JSON.parse(new TextDecoder().decode(kind === 'z' ? await zipBytes(body, false) : body));
+    return sv && sv.v === 1 && sv.ch ? sv : null;
+  } catch (e) { return null; }
+}
+function bkCopy() {
+  const t = $('bkOut'); if (!t) return;
+  const done = () => toast(L('Код скопирован'), 'good');
+  const old = () => { t.focus(); t.select(); try { document.execCommand('copy'); done(); } catch (e) { toast(L('Выдели код и скопируй вручную'), 'warn'); } };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.value).then(done, old); else old();
+}
+async function bkMake() {
+  const code = await bkCode();
+  showModal(L('Резервная копия'),
+    '<p class="how">' + L('Скопируй код и сохрани в заметках или отправь себе. Вставь его после переустановки или на другом телефоне: Меню → «Восстановить из копии».') + '</p><textarea id="bkOut" class="xin bk" readonly></textarea>',
+    [{ label: L('Скопировать'), cls: 'gold', keep: true, fn: bkCopy }, { label: L('Готово'), cls: 'main' }]);
+  $('bkOut').value = code;
+}
+function bkAsk() {
+  showModal(L('Восстановить из копии'),
+    '<p class="how">' + L('Вставь код резервной копии. Игра на этом телефоне будет заменена.') + '</p><textarea id="bkIn" class="xin bk" autocomplete="off" spellcheck="false"></textarea>',
+    [{ label: L('Восстановить'), cls: 'gold', keep: true, fn: bkUse }, { label: L('Отмена'), cls: 'main' }]);
+  setTimeout(() => { const i = $('bkIn'); if (i) i.focus(); }, 250);
+}
+async function bkUse() {
+  const sv = await bkParse($('bkIn') ? $('bkIn').value : '');
+  if (!sv) { toast(L('Код не подходит. Скопируй его целиком.'), 'warn'); return; }
+  sv.saved = Date.now();
+  loadSave(sv); saveGame(); cloudPush(true); boardPush(true);
+  hideModal();
+  banner(L('Игра восстановлена!'), L('Накоплено $') + fmt(S.money));
+}

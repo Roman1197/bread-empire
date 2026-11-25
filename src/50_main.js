@@ -47,6 +47,13 @@ window.addEventListener('keyup', e => { keys[e.code] = false; });
 window.addEventListener('blur', releaseInput);
 
 /* ---------- save / load ---------- */
+/* the app was updated over an older build: say the progress is still there */
+function appUpdated() {
+  const ab = window.BREAD_APP && +window.BREAD_APP.build;
+  if (!ab) return;
+  if (S.appBuild && ab > S.appBuild && S.totalEarned > 0) setTimeout(() => toast(L('Игра обновлена. Весь прогресс на месте!'), 'good'), 1200);
+  if (S.appBuild !== ab) { S.appBuild = ab; saveGame(); }
+}
 function saveGame() {
   if (!S) return;
   try { S.saved = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* storage may be unavailable */ }
@@ -237,6 +244,7 @@ function boot(data) {
       document.fonts.load('900 16px Unbounded').catch(() => {});
     }
   } catch (e) { /* ignore */ }
+  appUpdated();
   if (restored) startGame();
   requestAnimationFrame(frame);
   cloudInit(0);
@@ -256,6 +264,7 @@ if (/[?&]debug/.test(location.search)) {
     update, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
     saveGame, setShop, sinkFor, pCap, wCap, priceMult, applyBoost, spawnCrate, openMenu, openPrestige, applyOffline,
     setPaused: v => { paused = v; }, setRunning: v => { running = v; },
+    bkCode, bkParse, bkMake, bkAsk, bkUse, appUpdated,
     INTRO, INTROS, introTick, introOpen, introClose, introUpg, introExplain, introSeed, upgCard, distCard, buildCard, hireCard, upgKey,
   };
 }

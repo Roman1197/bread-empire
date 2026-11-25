@@ -47,9 +47,13 @@ jobs:
           node scripts/patch-android.js
           npx cap sync android
 
+      # every test build is signed with the same key (app/debug.keystore), so a new APK
+      # installs over the old one as an update and the saved game stays on the phone
       - name: Build test APK
         working-directory: app/android
-        run: ./gradlew assembleDebug --no-daemon
+        run: |
+          mkdir -p ~/.android && cp ../debug.keystore ~/.android/debug.keystore
+          ./gradlew assembleDebug --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:

@@ -636,7 +636,18 @@ const I18N = {
 " · максимум: ": " · max: ",
 "Улучшение": "Upgrade",
 "Дальше": "Next",
-"Понятно!": "Got it!"
+"Понятно!": "Got it!",
+"Игра обновлена. Весь прогресс на месте!": "Game updated. All your progress is here!",
+"Резервная копия": "Backup code",
+"Восстановить из копии": "Restore from backup",
+"Код скопирован": "Code copied",
+"Выдели код и скопируй вручную": "Select the code and copy it by hand",
+"Скопируй код и сохрани в заметках или отправь себе. Вставь его после переустановки или на другом телефоне: Меню → «Восстановить из копии».": "Copy the code and keep it in your notes or send it to yourself. Paste it after reinstalling or on another phone: Menu → «Restore from backup».",
+"Скопировать": "Copy",
+"Вставь код резервной копии. Игра на этом телефоне будет заменена.": "Paste your backup code. The game on this phone will be replaced.",
+"Восстановить": "Restore",
+"Код не подходит. Скопируй его целиком.": "That code doesn't work. Copy all of it.",
+"Игра восстановлена!": "Game restored!"
 },
   he: {
 " ч ": " ש׳ ",
@@ -1064,7 +1075,18 @@ const I18N = {
 " · максимум: ": " · מקסימום: ",
 "Улучшение": "שדרוג",
 "Дальше": "הבא",
-"Понятно!": "הבנתי!"
+"Понятно!": "הבנתי!",
+"Игра обновлена. Весь прогресс на месте!": "המשחק עודכן. כל ההתקדמות נשמרה!",
+"Резервная копия": "קוד גיבוי",
+"Восстановить из копии": "שחזור מגיבוי",
+"Код скопирован": "הקוד הועתק",
+"Выдели код и скопируй вручную": "סמנו את הקוד והעתיקו ידנית",
+"Скопируй код и сохрани в заметках или отправь себе. Вставь его после переустановки или на другом телефоне: Меню → «Восстановить из копии».": "העתיקו את הקוד ושמרו בפתקים או שלחו לעצמכם. הדביקו אותו אחרי התקנה מחדש או בטלפון אחר: תפריט ← «שחזור מגיבוי».",
+"Скопировать": "העתקה",
+"Вставь код резервной копии. Игра на этом телефоне будет заменена.": "הדביקו את קוד הגיבוי. המשחק בטלפון הזה יוחלף.",
+"Восстановить": "שחזור",
+"Код не подходит. Скопируй его целиком.": "הקוד לא תקין. העתיקו אותו במלואו.",
+"Игра восстановлена!": "המשחק שוחזר!"
 },
 };
 
@@ -1245,7 +1267,8 @@ function newState() {
     ev: null,                             /* seasonal event progress: { id, sold, got[], stand } */
     daily: { last: '', streak: 0, qday: '', q: [], bonus: false },   /* login streak + today's quests (kept on a new farm) */                    /* paid: permanent x2 income flag, ears bought for the Golden shop */                  /* golden-ear shop: levels and ears spent (the income bonus counts all ears) */   /* % of each district's harvest sold as crop / product 1 / product 2 */
     autoRate: 0, sound: true, intro: false,
-    seen: {},                             /* intro cards already shown (kept on a new farm) */
+    seen: {},
+    appBuild: 0,                          /* app build that last ran this save */                             /* intro cards already shown (kept on a new farm) */
   };
 }
 function mergeInto(base, src) {
@@ -2416,6 +2439,7 @@ function doPrestige() {
   if (old.daily) S.daily = old.daily;
   S.name = old.name || '';
   S.seen = old.seen || {};
+  S.appBuild = old.appBuild || 0;
   S.ev = old.ev || null;
   S.life = old.life || {}; S.ach = old.ach || {}; S.vib = old.vib !== false; S.music = old.music !== false; S.notif = old.notif !== false; S.notifAsked = !!old.notifAsked;
   S.money = pval('pstart');
@@ -3605,6 +3629,8 @@ function openMenu() {
       { label: '🏆 ' + L('Достижения') + ' ' + achCount().join('/'), fn: () => setTimeout(openAch, 0) },
       { label: L('Таблица лидеров'), fn: () => setTimeout(openBoard, 0) },
       ...(xferOn() ? [{ label: L('Перенести на другой телефон'), fn: () => setTimeout(xferMake, 0) }, { label: L('У меня есть код'), fn: () => setTimeout(xferAsk, 0) }] : []),
+      { label: '💾 ' + L('Резервная копия'), fn: () => setTimeout(bkMake, 0) },
+      { label: '📥 ' + L('Восстановить из копии'), fn: () => setTimeout(bkAsk, 0) },
       { label: on ? L('Звук: включён') : L('Звук: выключен'), keep: true, fn: () => { toggleSound(); openMenu(); } },
       { label: S.music !== false ? L('Музыка: включена') : L('Музыка: выключена'), keep: true, fn: () => { Sfx.init(); S.music = S.music === false; Sfx.music(S.music); saveGame(); openMenu(); } },
       ...(notifPlug() ? [{ label: S.notif !== false ? L('Уведомления: включены') : L('Уведомления: выключены'), keep: true, fn: () => { S.notif = S.notif === false; if (!S.notif) notifClear(); else { S.notifAsked = false; notifAsk(); } saveGame(); openMenu(); } }] : []),
@@ -5131,6 +5157,56 @@ function nameInit(box) {
   });
 }
 
+/* ---- backup code: works offline, survives uninstalling or a new phone (paste it back in Menu) ---- */
+const BK_PRE = 'BREAD1.';
+function b64enc(u8) { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+function b64dec(s) { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+async function zipBytes(u8, dir) {
+  const st = new Blob([u8]).stream().pipeThrough(dir ? new CompressionStream('gzip') : new DecompressionStream('gzip'));
+  return new Uint8Array(await new Response(st).arrayBuffer());
+}
+async function bkCode() {
+  S.saved = Date.now(); saveGame();
+  const raw = new TextEncoder().encode(JSON.stringify(S));
+  try { return BK_PRE + 'z' + b64enc(await zipBytes(raw, true)); } catch (e) { return BK_PRE + 'p' + b64enc(raw); }
+}
+async function bkParse(code) {
+  code = String(code || '').replace(/\s+/g, '');
+  if (!code.startsWith(BK_PRE)) return null;
+  try {
+    const kind = code[BK_PRE.length], body = b64dec(code.slice(BK_PRE.length + 1));
+    const sv = JSON.parse(new TextDecoder().decode(kind === 'z' ? await zipBytes(body, false) : body));
+    return sv && sv.v === 1 && sv.ch ? sv : null;
+  } catch (e) { return null; }
+}
+function bkCopy() {
+  const t = $('bkOut'); if (!t) return;
+  const done = () => toast(L('Код скопирован'), 'good');
+  const old = () => { t.focus(); t.select(); try { document.execCommand('copy'); done(); } catch (e) { toast(L('Выдели код и скопируй вручную'), 'warn'); } };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.value).then(done, old); else old();
+}
+async function bkMake() {
+  const code = await bkCode();
+  showModal(L('Резервная копия'),
+    '<p class="how">' + L('Скопируй код и сохрани в заметках или отправь себе. Вставь его после переустановки или на другом телефоне: Меню → «Восстановить из копии».') + '</p><textarea id="bkOut" class="xin bk" readonly></textarea>',
+    [{ label: L('Скопировать'), cls: 'gold', keep: true, fn: bkCopy }, { label: L('Готово'), cls: 'main' }]);
+  $('bkOut').value = code;
+}
+function bkAsk() {
+  showModal(L('Восстановить из копии'),
+    '<p class="how">' + L('Вставь код резервной копии. Игра на этом телефоне будет заменена.') + '</p><textarea id="bkIn" class="xin bk" autocomplete="off" spellcheck="false"></textarea>',
+    [{ label: L('Восстановить'), cls: 'gold', keep: true, fn: bkUse }, { label: L('Отмена'), cls: 'main' }]);
+  setTimeout(() => { const i = $('bkIn'); if (i) i.focus(); }, 250);
+}
+async function bkUse() {
+  const sv = await bkParse($('bkIn') ? $('bkIn').value : '');
+  if (!sv) { toast(L('Код не подходит. Скопируй его целиком.'), 'warn'); return; }
+  sv.saved = Date.now();
+  loadSave(sv); saveGame(); cloudPush(true); boardPush(true);
+  hideModal();
+  banner(L('Игра восстановлена!'), L('Накоплено $') + fmt(S.money));
+}
+
 /* >>> 50_main.js */
 /* ===== 09 main: input, save/load, loop, boot ===== */
 const joy = { id: null, on: false, ox: 0, oy: 0, x: 0, y: 0 };
@@ -5181,6 +5257,13 @@ window.addEventListener('keyup', e => { keys[e.code] = false; });
 window.addEventListener('blur', releaseInput);
 
 /* ---------- save / load ---------- */
+/* the app was updated over an older build: say the progress is still there */
+function appUpdated() {
+  const ab = window.BREAD_APP && +window.BREAD_APP.build;
+  if (!ab) return;
+  if (S.appBuild && ab > S.appBuild && S.totalEarned > 0) setTimeout(() => toast(L('Игра обновлена. Весь прогресс на месте!'), 'good'), 1200);
+  if (S.appBuild !== ab) { S.appBuild = ab; saveGame(); }
+}
 function saveGame() {
   if (!S) return;
   try { S.saved = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* storage may be unavailable */ }
@@ -5371,6 +5454,7 @@ function boot(data) {
       document.fonts.load('900 16px Unbounded').catch(() => {});
     }
   } catch (e) { /* ignore */ }
+  appUpdated();
   if (restored) startGame();
   requestAnimationFrame(frame);
   cloudInit(0);
@@ -5390,6 +5474,7 @@ if (/[?&]debug/.test(location.search)) {
     update, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
     saveGame, setShop, sinkFor, pCap, wCap, priceMult, applyBoost, spawnCrate, openMenu, openPrestige, applyOffline,
     setPaused: v => { paused = v; }, setRunning: v => { running = v; },
+    bkCode, bkParse, bkMake, bkAsk, bkUse, appUpdated,
     INTRO, INTROS, introTick, introOpen, introClose, introUpg, introExplain, introSeed, upgCard, distCard, buildCard, hireCard, upgKey,
   };
 }

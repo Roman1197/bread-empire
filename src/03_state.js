@@ -23,7 +23,8 @@ function newState() {
     ev: null,                             /* seasonal event progress: { id, sold, got[], stand } */
     daily: { last: '', streak: 0, qday: '', q: [], bonus: false },   /* login streak + today's quests (kept on a new farm) */                    /* paid: permanent x2 income flag, ears bought for the Golden shop */                  /* golden-ear shop: levels and ears spent (the income bonus counts all ears) */   /* % of each district's harvest sold as crop / product 1 / product 2 */
     autoRate: 0, sound: true, intro: false,
-    seen: {},                             /* intro cards already shown (kept on a new farm) */
+    seen: {},
+    appBuild: 0,                          /* app build that last ran this save */                             /* intro cards already shown (kept on a new farm) */
   };
 }
 function mergeInto(base, src) {

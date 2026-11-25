@@ -806,6 +806,7 @@ function doPrestige() {
   if (old.daily) S.daily = old.daily;
   S.name = old.name || '';
   S.seen = old.seen || {};
+  S.appBuild = old.appBuild || 0;
   S.ev = old.ev || null;
   S.life = old.life || {}; S.ach = old.ach || {}; S.vib = old.vib !== false; S.music = old.music !== false; S.notif = old.notif !== false; S.notifAsked = !!old.notifAsked;
   S.money = pval('pstart');

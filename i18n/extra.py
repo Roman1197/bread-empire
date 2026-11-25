@@ -148,3 +148,16 @@ EXTRA.update({   # intro cards (09_intro.js)
  'Дальше': ('Next', 'הבא'),
  'Понятно!': ('Got it!', 'הבנתי!'),
 })
+EXTRA.update({   # updates + backup code
+ 'Игра обновлена. Весь прогресс на месте!': ('Game updated. All your progress is here!', 'המשחק עודכן. כל ההתקדמות נשמרה!'),
+ 'Резервная копия': ('Backup code', 'קוד גיבוי'),
+ 'Восстановить из копии': ('Restore from backup', 'שחזור מגיבוי'),
+ 'Код скопирован': ('Code copied', 'הקוד הועתק'),
+ 'Выдели код и скопируй вручную': ('Select the code and copy it by hand', 'סמנו את הקוד והעתיקו ידנית'),
+ 'Скопируй код и сохрани в заметках или отправь себе. Вставь его после переустановки или на другом телефоне: Меню → «Восстановить из копии».': ('Copy the code and keep it in your notes or send it to yourself. Paste it after reinstalling or on another phone: Menu → «Restore from backup».', 'העתיקו את הקוד ושמרו בפתקים או שלחו לעצמכם. הדביקו אותו אחרי התקנה מחדש או בטלפון אחר: תפריט ← «שחזור מגיבוי».'),
+ 'Скопировать': ('Copy', 'העתקה'),
+ 'Вставь код резервной копии. Игра на этом телефоне будет заменена.': ('Paste your backup code. The game on this phone will be replaced.', 'הדביקו את קוד הגיבוי. המשחק בטלפון הזה יוחלף.'),
+ 'Восстановить': ('Restore', 'שחזור'),
+ 'Код не подходит. Скопируй его целиком.': ("That code doesn't work. Copy all of it.", 'הקוד לא תקין. העתיקו אותו במלואו.'),
+ 'Игра восстановлена!': ('Game restored!', 'המשחק שוחזר!'),
+})
