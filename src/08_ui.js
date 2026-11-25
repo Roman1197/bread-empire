@@ -50,13 +50,18 @@ function showModal(title, body, buttons) {
 }
 function hideModal() { $('modal').classList.remove('on'); }
 
+/* installed app version, so it is clear which build is on the phone */
+function appVer() {
+  const a = window.BREAD_APP;
+  return a && a.build ? L('<br>Версия: <b>') + 'v' + (a.version || '1.0.0') + ' · build ' + a.build + '</b>' : '';
+}
 function openMenu() {
   const on = S.sound;
   showModal(L('Меню'),
     langButtons() +
     L('<p class="how"><b>Как играть.</b> Беги по полю: коса срезает спелый урожай. Неси его на рынок. Копи монеты и вставай на светящиеся плиты, чтобы строить, нанимать помощников и открывать районы. В «Улучшениях» всё качается за монеты.</p>') +
     L('<p class="how">Стой на плите, пока она наполнится. Бонус-ящики дают ускорения. Прогресс сохраняется сам.</p>') +
-    L('<p class="stat">Всего заработано: <b>$') + fmt(S.totalEarned) + L('</b><br>Время в игре: <b>') + fmtDur(S.time) + L('</b><br>Золотых колосьев: <b>') + S.gold + L('</b><br>Сохранение: <b>') + cloudLine() + '</b></p>',
+    L('<p class="stat">Всего заработано: <b>$') + fmt(S.totalEarned) + L('</b><br>Время в игре: <b>') + fmtDur(S.time) + L('</b><br>Золотых колосьев: <b>') + S.gold + L('</b><br>Сохранение: <b>') + cloudLine() + '</b>' + appVer() + '</p>',
     [
       ...(Monet.mode === 'demo' ? [{ label: EV.preview ? L('Выключить предпросмотр Хануки') : '🕎 ' + L('Предпросмотр Хануки (видишь только ты)'), fn: () => { EV.preview = !EV.preview; EV.shown = false; evTick(); } }] : []),
       { label: '🏆 ' + L('Достижения') + ' ' + achCount().join('/'), fn: () => setTimeout(openAch, 0) },

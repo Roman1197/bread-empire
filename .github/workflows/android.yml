@@ -1,5 +1,5 @@
 # Builds the Android app on every push to main (or by hand: Actions > Android app > Run workflow).
-# Result: Actions > the run > Artifacts > "bread-empire-apk" (install on a phone for testing).
+# Result: Actions > the run > Artifacts > "bread-empire-v<version>-build<number>" (install on a phone for testing).
 # When the four signing secrets are set (see app/README.md), it also builds a signed .aab for Google Play.
 name: Android app
 
@@ -58,17 +58,32 @@ jobs:
       - name: Build test APK
         working-directory: app/android
         run: |
-          if [ ! -f ~/.android/debug.keystore ]; then
+          KS="$HOME/.android/debug.keystore"
+          if [ ! -f "$KS" ]; then
             mkdir -p ~/.android
-            keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey \
+            keytool -genkeypair -keystore "$KS" -storepass android -alias androiddebugkey \
               -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           fi
-          ./gradlew assembleDebug --no-daemon
+          # sign explicitly with the cached key, so no other debug key can sneak in
+          ./gradlew assembleDebug --no-daemon \
+            -Pandroid.injected.signing.store.file="$KS" \
+            -Pandroid.injected.signing.store.password=android \
+            -Pandroid.injected.signing.key.alias=androiddebugkey \
+            -Pandroid.injected.signing.key.password=android
+          # name the file after the version and build number, e.g. bread-empire-v1.0.0-build15.apk
+          VER=$(node -p "require('../package.json').version")
+          NAME="bread-empire-v${VER}-build${VERSION_CODE}"
+          mkdir -p ../out && cp app/build/outputs/apk/debug/*.apk "../out/${NAME}.apk"
+          echo "APK_NAME=${NAME}" >> "$GITHUB_ENV"
+          # public fingerprint of the signing key: the same value on every run means updates install in place
+          SIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          "$SIGNER" verify --print-certs "../out/${NAME}.apk" | grep -i "SHA-256" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "APK: ${NAME}.apk (versionCode ${VERSION_CODE})" >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: bread-empire-apk
-          path: app/android/app/build/outputs/apk/debug/*.apk
+          name: ${{ env.APK_NAME }}
+          path: app/out/${{ env.APK_NAME }}.apk
 
       - name: Build signed bundle for Google Play
         if: env.KEYSTORE_B64 != ''

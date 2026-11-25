@@ -161,3 +161,4 @@ EXTRA.update({   # updates + backup code
  'Код не подходит. Скопируй его целиком.': ("That code doesn't work. Copy all of it.", 'הקוד לא תקין. העתיקו אותו במלואו.'),
  'Игра восстановлена!': ('Game restored!', 'המשחק שוחזר!'),
 })
+EXTRA.update({ '<br>Версия: <b>': ('<br>Version: <b>', '<br>גרסה: <b>') })
