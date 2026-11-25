@@ -79,7 +79,7 @@ const padById = id => W.pads.find(p => p.id === id);
 function makeTrees() {
   const r = mkRng(4242);
   W.trees = [];
-  const add = (x, y, ch) => W.trees.push({ x, y, s: 0.85 + r() * 0.5, ch: ch === undefined ? -1 : ch, fall: 0, delay: r() * 0.6, k: r() < 0.3 ? 1 : 0 });
+  const add = (x, y, ch) => { if (inPond(x, y, 26)) return; W.trees.push({ x, y, s: 0.85 + r() * 0.5, ch: ch === undefined ? -1 : ch, fall: 0, delay: r() * 0.6, k: r() < 0.3 ? 1 : 0 }); };
   for (let layer = 0; layer < 3; layer++) {
     const off = layer * 34;
     for (let x = WORLD.x0 - 50; x <= WORLD.x1 + 50; x += 46) {
@@ -125,10 +125,11 @@ function nearStation(x, y) {
 }
 function makeDecor() {
   const r = mkRng(777);
+  groundReset();
   W.decor = [];
   for (let n = 0; n < 560; n++) {
     const x = WORLD.x0 + 10 + r() * (WORLD.x1 - WORLD.x0 - 20), y = WORLD.y0 + 10 + r() * (WORLD.y1 - WORLD.y0 - 20);
-    if (nearStation(x, y)) continue;
+    if (nearStation(x, y) || inPond(x, y, 14)) continue;
     const q = r();
     W.decor.push({ x, y, k: q < 0.42 ? 0 : q < 0.7 ? 1 : q < 0.84 ? 2 : q < 0.92 ? 3 : 4, s: 0.7 + r() * 0.7, c: (r() * 4) | 0 });
   }

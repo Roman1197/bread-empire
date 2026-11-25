@@ -26,6 +26,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 #cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 
 /* ---- HUD ---- */
+#shade{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;
+  background:radial-gradient(ellipse 90% 70% at 12% -6%,rgba(255,236,170,.22),rgba(255,236,170,0) 70%),radial-gradient(ellipse 85% 75% at 50% 46%,rgba(10,40,20,0) 58%,rgba(10,40,20,.24) 100%)}
+#shade.off{background:none}
+#clouds i{position:absolute;left:0;top:0;width:100px;height:62px;transform-origin:0 0;opacity:.14;will-change:transform;
+  background:radial-gradient(closest-side at 35% 55%,rgba(20,50,30,.9),rgba(20,50,30,0)),radial-gradient(closest-side at 62% 42%,rgba(20,50,30,.85),rgba(20,50,30,0)),radial-gradient(closest-side at 50% 70%,rgba(20,50,30,.7),rgba(20,50,30,0))}
 #hud{position:fixed;left:0;right:0;top:0;z-index:5;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:calc(var(--sat) + 10px) calc(var(--sar) + 12px) 0 calc(var(--sal) + 12px)}
 #hud .row{width:100%;max-width:460px;display:flex;align-items:center;gap:8px}
 #hud .sp{flex:1}
@@ -40,10 +45,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 #rate{display:block;font-size:11.5px;font-weight:800;color:var(--leaf-d);margin-top:4px;line-height:1}
 .rbtn{pointer-events:auto;flex:none;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.95);box-shadow:var(--sh);font-size:19px;display:grid;place-items:center;line-height:1}
 .rbtn:active{transform:scale(.93)}
-#goal{width:100%;max-width:460px;background:rgba(255,255,255,.95);border-radius:16px;padding:9px 14px 11px;box-shadow:var(--sh)}
+#goal{width:100%;max-width:460px;background:rgba(255,255,255,.9);border-radius:14px;padding:7px 12px 8px;box-shadow:var(--sh);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 #goal .gl{font:900 9.5px var(--f-d);letter-spacing:.1em;color:var(--leaf-d)}
-#goalText{font-weight:900;font-size:14.5px;line-height:1.25;margin:4px 0 8px}
-.gbar{height:7px;border-radius:4px;background:#e1ecd6;overflow:hidden}
+#goalText{font-weight:900;font-size:13.5px;line-height:1.22;margin:2px 0 6px}
+.gbar{height:5px;border-radius:4px;background:#e1ecd6;overflow:hidden}
 .gbar i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#38c26b,#9be04e);transition:width .3s}
 #goal.done{animation:goalPop .7s}
 @keyframes goalPop{0%{transform:scale(1)}25%{transform:scale(1.05);background:#fff4b8}100%{transform:scale(1)}}
@@ -229,6 +234,7 @@ body.intro #hud,body.intro #bShop,body.intro #hint{visibility:hidden}
 </head>
 <body class="intro">
 <canvas id="cv"></canvas>
+<div id="shade"><div id="clouds"></div></div>
 
 <div id="hud">
   <div class="row">
@@ -1604,7 +1610,7 @@ const padById = id => W.pads.find(p => p.id === id);
 function makeTrees() {
   const r = mkRng(4242);
   W.trees = [];
-  const add = (x, y, ch) => W.trees.push({ x, y, s: 0.85 + r() * 0.5, ch: ch === undefined ? -1 : ch, fall: 0, delay: r() * 0.6, k: r() < 0.3 ? 1 : 0 });
+  const add = (x, y, ch) => { if (inPond(x, y, 26)) return; W.trees.push({ x, y, s: 0.85 + r() * 0.5, ch: ch === undefined ? -1 : ch, fall: 0, delay: r() * 0.6, k: r() < 0.3 ? 1 : 0 }); };
   for (let layer = 0; layer < 3; layer++) {
     const off = layer * 34;
     for (let x = WORLD.x0 - 50; x <= WORLD.x1 + 50; x += 46) {
@@ -1650,10 +1656,11 @@ function nearStation(x, y) {
 }
 function makeDecor() {
   const r = mkRng(777);
+  groundReset();
   W.decor = [];
   for (let n = 0; n < 560; n++) {
     const x = WORLD.x0 + 10 + r() * (WORLD.x1 - WORLD.x0 - 20), y = WORLD.y0 + 10 + r() * (WORLD.y1 - WORLD.y0 - 20);
-    if (nearStation(x, y)) continue;
+    if (nearStation(x, y) || inPond(x, y, 14)) continue;
     const q = r();
     W.decor.push({ x, y, k: q < 0.42 ? 0 : q < 0.7 ? 1 : q < 0.84 ? 2 : q < 0.92 ? 3 : 4, s: 0.7 + r() * 0.7, c: (r() * 4) | 0 });
   }
@@ -2905,20 +2912,68 @@ function drawCrop(c, kind, x, y, g, t, ph, pop, shake) {
   c.restore();
 }
 
+function drawFence(c, f, pad) {   /* posts and two rails around the field, open toward its path */
+  const x0 = f.x0 - pad, y0 = f.y0 - pad, x1 = f.x1 + pad, y1 = f.y1 + pad, gap = 46;
+  const gx = (f.x0 + f.x1) / 2, gy = (f.y0 + f.y1) / 2;
+  const sides = [['n', x0, y0, x1, y0], ['s', x0, y1, x1, y1], ['w', x0, y0, x0, y1], ['e', x1, y0, x1, y1]];
+  for (const [side, ax, ay, bx, by] of sides) {
+    const horiz = ay === by, open = side === f.ent;
+    const segs = !open ? [[ax, ay, bx, by]] : horiz ? [[ax, ay, gx - gap, by], [gx + gap, ay, bx, by]] : [[ax, ay, bx, gy - gap], [ax, gy + gap, bx, by]];
+    for (const [sx, sy, ex, ey] of segs) {
+      for (const [dy, col] of [[-11, '#b98549'], [-5, '#a8743f']]) { c.strokeStyle = col; c.lineWidth = 3.2; c.beginPath(); c.moveTo(sx, sy + dy); c.lineTo(ex, ey + dy); c.stroke(); }
+      const L2 = Math.hypot(ex - sx, ey - sy), n = Math.max(1, Math.round(L2 / 44));
+      for (let i = 0; i <= n; i++) {
+        const px = sx + (ex - sx) * i / n, py = sy + (ey - sy) * i / n;
+        c.fillStyle = 'rgba(40,60,20,.25)'; c.beginPath(); c.ellipse(px + 1, py + 1, 4.5, 2, 0, 0, TAU); c.fill();
+        c.fillStyle = '#8a5a2e'; rr(c, px - 2.8, py - 16, 5.6, 17, 1.5); c.fill();
+        c.fillStyle = '#c9965a'; rr(c, px - 2.8, py - 16, 5.6, 3.5, 1.5); c.fill();
+      }
+    }
+  }
+}
+const FSC = 1.5;   /* field picture scale */
 function drawField(f) {
-  const c = ctx, t = T.t, w = f.x1 - f.x0, h = f.y1 - f.y0;
-  c.fillStyle = '#5a381c'; rr(c, f.x0 - 9, f.y0 - 4, w + 18, h + 18, 14); c.fill();
-  c.fillStyle = '#bd8650'; rr(c, f.x0 - 9, f.y0 - 9, w + 18, h + 18, 14); c.fill();
-  c.fillStyle = '#7a4e2e'; rr(c, f.x0 - 3, f.y0 - 3, w + 6, h + 6, 11); c.fill();
+  const c = ctx, t = T.t, pad = 12, mx = 26, my = 34;
+  const key = f.tiles.filter(tl => tl.active).length + ':' + GFX.fence;
+  if (!f.bake || f.bakeKey !== key) {
+    const w = f.x1 - f.x0 + 2 * (pad + mx), h = f.y1 - f.y0 + 2 * (pad + my);
+    const cv2 = f.bake || document.createElement('canvas');
+    cv2.width = Math.ceil(w * FSC); cv2.height = Math.ceil(h * FSC);
+    const c2 = cv2.getContext('2d');
+    c2.setTransform(FSC, 0, 0, FSC, -(f.x0 - pad - mx) * FSC, -(f.y0 - pad - my) * FSC);
+    paintFieldBed(c2, f, pad);
+    f.bake = cv2; f.bakeKey = key;
+  }
+  c.drawImage(f.bake, f.x0 - pad - mx, f.y0 - pad - my, f.bake.width / FSC, f.bake.height / FSC);
+  const kind = f.c.crop;
+  for (const tl of f.tiles) {
+    if (!tl.active) continue;
+    if (tl.g >= 1) { c.fillStyle = 'rgba(255,214,150,.13)'; c.fillRect(tl.x - TILE / 2 + 4, tl.y - TILE / 2 + 3, TILE - 8, TILE - 10); }   /* ripe beds look a little lighter */
+    drawCrop(c, kind, tl.x, tl.y, tl.g, t, tl.ph, tl.pop, tl.shake);
+  }
+}
+function paintFieldBed(c, f, pad) {
+  const w = f.x1 - f.x0, h = f.y1 - f.y0;
+  c.fillStyle = 'rgba(40,70,20,.28)'; rr(c, f.x0 - pad + 4, f.y0 - pad + 7, w + pad * 2, h + pad * 2, 12); c.fill();
+  c.fillStyle = '#6e4628'; rr(c, f.x0 - pad, f.y0 - pad, w + pad * 2, h + pad * 2, 12); c.fill();
+  c.fillStyle = '#835631'; rr(c, f.x0 - pad + 3, f.y0 - pad + 2, w + pad * 2 - 6, h + pad * 2 - 7, 10); c.fill();
   const kind = f.c.crop;
   for (const tl of f.tiles) {
     const bx = tl.x - TILE / 2 + 2, by = tl.y - TILE / 2 + 2, s = TILE - 4;
-    if (!tl.active) { c.fillStyle = 'rgba(60,35,18,.35)'; rr(c, bx, by, s, s, 6); c.fill(); continue; }
-    c.fillStyle = '#6b4325'; rr(c, bx, by + 3, s, s - 2, 6); c.fill();
-    c.fillStyle = tl.g >= 1 ? '#9a6a3f' : '#8b5b36'; rr(c, bx, by, s, s - 4, 6); c.fill();
-    c.fillStyle = 'rgba(0,0,0,.08)'; c.fillRect(bx + 5, by + 12, s - 10, 2); c.fillRect(bx + 5, by + 24, s - 10, 2);
-    drawCrop(c, kind, tl.x, tl.y, tl.g, t, tl.ph, tl.pop, tl.shake);
+    if (!tl.active) {   /* not planted yet: rough, grassy soil */
+      c.fillStyle = 'rgba(70,95,40,.45)'; rr(c, bx, by, s, s - 2, 6); c.fill();
+      c.fillStyle = 'rgba(140,190,90,.35)'; c.fillRect(bx + 8, by + 10, 3, 3); c.fillRect(bx + 24, by + 22, 3, 3); c.fillRect(bx + 14, by + 30, 3, 3);
+      continue;
+    }
+    c.fillStyle = '#5a361d'; rr(c, bx, by + 3, s, s - 2, 6); c.fill();
+    c.fillStyle = '#8b5b36'; rr(c, bx, by, s, s - 4, 6); c.fill();
+    for (let k = 0; k < 3; k++) {   /* furrows: dark groove, light ridge */
+      const fy = by + 8 + k * 10;
+      c.fillStyle = 'rgba(60,32,14,.28)'; rr(c, bx + 4, fy, s - 8, 2.4, 1.2); c.fill();
+      c.fillStyle = 'rgba(255,225,175,.12)'; rr(c, bx + 4, fy - 2, s - 8, 1.6, 0.8); c.fill();
+    }
   }
+  if (GFX.fence) drawFence(c, f, pad + 5);
 }
 
 /* ---------- buildings ---------- */
@@ -3410,14 +3465,8 @@ function render() {
   view.x0 = cam.x - cam.sx / cam.zoom; view.x1 = cam.x + (vw - cam.sx) / cam.zoom;
   view.y0 = cam.y - cam.sy / cam.zoom; view.y1 = cam.y + (vh - cam.sy) / cam.zoom;
 
-  c.fillStyle = grassPat; c.fillRect(view.x0, view.y0, view.x1 - view.x0, view.y1 - view.y0);
-  /* paths */
-  c.lineCap = 'round'; c.lineJoin = 'round';
-  for (const pass of [[46, '#d6b476'], [38, '#ecd29b']]) {
-    c.strokeStyle = pass[1]; c.lineWidth = pass[0];
-    for (const p of PATHS) { c.beginPath(); c.moveTo(p[0][0], p[0][1]); for (let j = 1; j < p.length; j++) c.lineTo(p[j][0], p[j][1]); c.stroke(); }
-  }
-  for (const d of W.decor) if (inView(d.x, d.y, 30)) drawDecor(c, d, t);
+  if (GFX.ground) drawGround(c); else { c.fillStyle = grassPat; c.fillRect(view.x0, view.y0, view.x1 - view.x0, view.y1 - view.y0); }   /* grass, paths, pebbles, flowers, ponds: baked chunks (07_ground.js) */
+  if (GFX.ducks) drawDucks(c, t);
 
   /* ground-level plates */
   drawZonePlate(c, W.market, P.zone === W.market, null, null);
@@ -3436,7 +3485,7 @@ function render() {
     }
     if (CHAINS[i].cover && !S.ch[i].unlocked) drawList.push({ y: CHAINS[i].cover.y1 + 40, k: 6, o: i });
   }
-  if (W.ev) { drawList.push({ y: W.ev.y + W.ev.h / 2, k: 1, o: W.ev }); drawList.push({ y: HANUK.y, k: 8, o: null }); }
+  if (W.ev) { drawList.push({ y: W.ev.y + W.ev.h / 2, k: 1, o: W.ev }); drawList.push({ y: HANUK.y, k: 9, o: null }); }
   for (const pd of W.pads) if (pd.kind === 'build' && pd.shown > 0.05) { const pr = W.procs[pd.ch][pd.k]; drawList.push({ y: pr.y + pr.h / 2, k: 2, o: pr }); }
   drawList.push({ y: W.market.y + W.market.h / 2, k: 3, o: W.market });
   drawList.push({ y: P.y, k: 4, o: P });
@@ -3454,11 +3503,13 @@ function render() {
       case 4: if (hasTractor()) { drawTractor(c, P); const y0 = P.y; P.y -= 12; drawPerson(c, P, { body: '#2f8f5b', trim: '#1f6e44', hat: 'straw', pants: '#3b5ba5', pill: true }); P.y = y0; } else drawPerson(c, P, { body: '#2f8f5b', trim: '#1f6e44', hat: 'straw', pants: '#3b5ba5', pill: true }); drawSlash(c, P); break;
       case 5: { const ch = CHAINS[e.o.ch]; if ((e.o.role === 'c1' || e.o.role === 'c2') && hasCarts()) drawCart(c, e.o); if (e.o.role === 'm') { drawPerson(c, e.o, { s: 0.95, body: '#34445c', hatc: '#ffd23f', hatd: '#00000033', pants: '#252c38', skin: SKINS[e.o.id % 4] }); drawMgrTag(c, e.o); break; } drawPerson(c, e.o, { s: 0.88, body: ch.vest, hatc: e.o.role === 'h' ? '#f2c230' : e.o.role === 'c1' ? '#47a7ff' : '#a56cf0', hatd: '#00000033', pants: '#4a4f66', skin: SKINS[e.o.id % 4] }); break; }
       case 6: drawCoverSign(c, e.o); break;
-      case 8: drawHanukkiah(c); break;
+      case 9: drawHanukkiah(c); break;
       case 7: drawPerson(c, e.o, { s: 0.9, body: e.o.col, pants: '#4a4f66', skin: SKINS[e.o.skin], hatc: e.o.col, hatd: '#00000033' }); break;
       case 8: drawCrate(c, e.o); break;
     }
   }
+  /* light: cloud shadows over the land, then warm sun and soft corners in screen space; labels stay crisp above */
+  drawCloudShadows(c, t); drawLight();   /* page layers, see 07_ground.js */
   /* overlay in world space */
   for (const pd of W.pads) drawPadLabel(c, pd);
   for (const pr of allProcs()) if (pr.st.built && pr.spawn >= 1) drawProcBadge(c, pr);
@@ -3475,12 +3526,6 @@ function render() {
   if (UI.tg) drawArrow(c, UI.tg.x, UI.tg.y, 58, '#ffd23f');
   else if (P.zone !== W.market && W.orders.some(o => o.st === 'wait' && P.carry.some(it => it.t === o.t))) drawArrow(c, W.market.zx, W.market.zy, 64, '#7ad7ff');
   if (W.crates.length) drawArrow(c, W.crates[0].x, W.crates[0].y, 76, '#ff7ab8');
-  /* drifting cloud shadows */
-  c.fillStyle = 'rgba(10,50,20,.06)';
-  for (let i = 0; i < 5; i++) {
-    const cx = ((t * (9 + i * 2) + i * 520) % 1900) - 700, cy = -300 + i * 270 + Math.sin(t * 0.1 + i) * 40;
-    if (inView(cx, cy, 260)) { c.beginPath(); c.ellipse(cx, cy, 230, 90, 0.3, 0, TAU); c.fill(); }
-  }
   drawFx(c);
 
   /* screen space */
@@ -3498,6 +3543,145 @@ function render() {
     c.globalAlpha = 1;
   }
 }
+
+/* >>> 07_ground.js */
+/* ===== 07 ground, baked: grass, paths, pebbles, flowers, stones and ponds are painted once into 256-unit chunks
+   and reused every frame (more detail, less work per frame). Chunks are made a few per frame as the camera moves,
+   and the oldest are dropped past CHUNK_MAX to keep memory low on phones. ===== */
+const GB = { cs: 256, sc: 1.4, map: new Map(), budget: 0 };
+const GFX = { ground: true, light: true, clouds: true, fence: true, ducks: true };   /* switches (also for a simple-graphics mode) */
+const CHUNK_MAX = 40;
+const PONDS = [{ x: -560, y: -560, rx: 82, ry: 50 }, { x: 600, y: -650, rx: 66, ry: 40 }];
+const inPond = (x, y, pad) => PONDS.some(p => ((x - p.x) / (p.rx + pad)) ** 2 + ((y - p.y) / (p.ry + pad)) ** 2 < 1);
+function groundReset() { GB.map.clear(); }
+function hash2(x, y, s) {
+  let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(s | 0, 1442695041);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+function paintPond(c, p) {
+  c.save();
+  c.fillStyle = 'rgba(40,90,30,.25)'; c.beginPath(); c.ellipse(p.x + 3, p.y + 6, p.rx + 10, p.ry + 9, 0, 0, TAU); c.fill();
+  c.fillStyle = '#c9ad7c'; c.beginPath(); c.ellipse(p.x, p.y, p.rx + 8, p.ry + 7, 0, 0, TAU); c.fill();
+  const g = c.createRadialGradient(p.x - p.rx * 0.3, p.y - p.ry * 0.4, 4, p.x, p.y, p.rx);
+  g.addColorStop(0, '#8fdcf2'); g.addColorStop(0.6, '#55b9e0'); g.addColorStop(1, '#3d97c9');
+  c.fillStyle = g; c.beginPath(); c.ellipse(p.x, p.y, p.rx, p.ry, 0, 0, TAU); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 2; c.lineCap = 'round';
+  for (const [dx, dy, w] of [[-0.35, -0.3, 0.25], [0.1, 0.15, 0.18], [0.35, -0.1, 0.12]]) { c.beginPath(); c.moveTo(p.x + dx * p.rx, p.y + dy * p.ry); c.lineTo(p.x + (dx + w) * p.rx, p.y + dy * p.ry); c.stroke(); }
+  for (const [dx, dy] of [[0.45, 0.35], [-0.5, 0.3], [0.2, -0.55]]) {   /* lily pads */
+    const x = p.x + dx * p.rx, y = p.y + dy * p.ry;
+    c.fillStyle = '#4fae4a'; c.beginPath(); c.moveTo(x, y); c.arc(x, y, 7, 0.3, TAU - 0.3); c.closePath(); c.fill();
+    if (dx > 0.3) { circ(c, x + 2, y - 2, 2.4, '#ff9fc4'); circ(c, x + 2, y - 2, 1, '#ffe27a'); }
+  }
+  c.strokeStyle = '#3f8f3a'; c.lineWidth = 2;   /* reeds */
+  for (let i = 0; i < 7; i++) {
+    const a = Math.PI * (0.92 + i * 0.05), x = p.x + Math.cos(a) * (p.rx + 2), y = p.y + Math.sin(a) * (p.ry + 2);
+    c.beginPath(); c.moveTo(x, y + 4); c.lineTo(x - 2 + (i % 3), y - 12 - (i % 4) * 2); c.stroke();
+    if (i % 2) { c.fillStyle = '#7a4e2e'; rr(c, x - 3 + (i % 3), y - 18 - (i % 4) * 2, 3, 7, 1.5); c.fill(); }
+  }
+  c.restore();
+}
+function paintGround(c, x0, y0, x1, y1) {
+  c.fillStyle = '#7ccf56'; c.fillRect(x0, y0, x1 - x0, y1 - y0);
+  /* soft light and dark patches */
+  const PC = 90, PM = 80;
+  for (let gy = Math.floor((y0 - PM) / PC); gy <= Math.floor((y1 + PM) / PC); gy++) for (let gx = Math.floor((x0 - PM) / PC); gx <= Math.floor((x1 + PM) / PC); gx++) {
+    const a = hash2(gx, gy, 1), b = hash2(gx, gy, 2), r = hash2(gx, gy, 3);
+    c.fillStyle = r < 0.5 ? 'rgba(84,178,56,.24)' : 'rgba(176,236,112,.24)';
+    c.beginPath(); c.ellipse((gx + a) * PC, (gy + b) * PC, 28 + r * 52, (28 + r * 52) * 0.62, 0, 0, TAU); c.fill();
+  }
+  /* grass blades in two tones */
+  const BC = 20;
+  c.lineCap = 'round';
+  for (const [tone, seed, keep] of [['rgba(52,134,44,.42)', 4, 0.5], ['rgba(206,246,150,.5)', 5, 0.2]]) {
+    c.strokeStyle = tone; c.lineWidth = 1.4; c.beginPath();
+    for (let gy = Math.floor((y0 - 10) / BC); gy <= Math.floor((y1 + 10) / BC); gy++) for (let gx = Math.floor((x0 - 10) / BC); gx <= Math.floor((x1 + 10) / BC); gx++) {
+      if (hash2(gx, gy, seed) > keep) continue;
+      const x = (gx + hash2(gx, gy, seed + 10)) * BC, y = (gy + hash2(gx, gy, seed + 20)) * BC, h = 4 + hash2(gx, gy, seed + 30) * 3;
+      c.moveTo(x, y); c.lineTo(x - 1.6, y - h); c.moveTo(x + 2.2, y); c.lineTo(x + 3.2, y - h + 1);
+    }
+    c.stroke();
+  }
+  for (const p of PONDS) if (p.x + p.rx + 40 > x0 && p.x - p.rx - 40 < x1 && p.y + p.ry + 40 > y0 && p.y - p.ry - 40 < y1) paintPond(c, p);
+  /* paths: soft shadow rim, edge, sand, light centre */
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  const stroke = (w, col) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); for (const p of PATHS) { c.moveTo(p[0][0], p[0][1]); for (let j = 1; j < p.length; j++) c.lineTo(p[j][0], p[j][1]); } c.stroke(); };
+  stroke(54, 'rgba(70,120,40,.22)'); stroke(47, '#cfa96b'); stroke(40, '#e9cf98'); stroke(18, 'rgba(255,244,214,.38)');
+  /* pebbles and wheel ruts along the paths */
+  for (const p of PATHS) for (let j = 1; j < p.length; j++) {
+    const ax = p[j - 1][0], ay = p[j - 1][1], bx = p[j][0], by = p[j][1], L2 = Math.hypot(bx - ax, by - ay), nx = -(by - ay) / (L2 || 1), ny = (bx - ax) / (L2 || 1);
+    for (let s = 8; s < L2; s += 14) {
+      const k = Math.round(ax * 7 + ay * 3 + s), r = hash2(k, j, 7);
+      if (r > 0.42) continue;
+      const off = (hash2(k, j, 8) - 0.5) * 32, x = ax + (bx - ax) * s / L2 + nx * off, y = ay + (by - ay) * s / L2 + ny * off;
+      if (x < x0 - 10 || x > x1 + 10 || y < y0 - 10 || y > y1 + 10) continue;
+      const rad = 1.4 + hash2(k, j, 9) * 2.2;
+      c.fillStyle = 'rgba(150,115,60,.35)'; c.beginPath(); c.ellipse(x + 0.6, y + 0.8, rad * 1.2, rad * 0.8, 0, 0, TAU); c.fill();
+      c.fillStyle = r < 0.2 ? '#d8bf8e' : '#c4a473'; c.beginPath(); c.ellipse(x, y, rad * 1.2, rad * 0.8, 0, 0, TAU); c.fill();
+    }
+  }
+  /* flowers, stones, mushrooms, bushes */
+  for (const d of W.decor) if (d.x > x0 - 30 && d.x < x1 + 30 && d.y > y0 - 30 && d.y < y1 + 30) drawDecor(c, d, 0);
+}
+function groundChunk(ix, iy) {
+  const key = ix + ',' + iy;
+  let ch = GB.map.get(key);
+  if (ch) { GB.map.delete(key); GB.map.set(key, ch); return ch; }   /* most recently used last */
+  if (GB.budget <= 0) return null;
+  GB.budget--;
+  const cs = GB.cs, sc = GB.sc, cv2 = document.createElement('canvas');
+  cv2.width = cv2.height = Math.ceil((cs + 2) * sc);
+  const c = cv2.getContext('2d');
+  c.setTransform(sc, 0, 0, sc, -(ix * cs - 1) * sc, -(iy * cs - 1) * sc);   /* 1 unit of overlap hides seams */
+  paintGround(c, ix * cs - 1, iy * cs - 1, (ix + 1) * cs + 1, (iy + 1) * cs + 1);
+  GB.map.set(key, cv2);
+  if (GB.map.size > CHUNK_MAX) GB.map.delete(GB.map.keys().next().value);
+  return cv2;
+}
+function drawGround(c) {
+  GB.budget = GB.map.size < 4 ? 40 : 3;   /* the first screen at once, then a few new chunks per frame */
+  const cs = GB.cs;
+  for (let iy = Math.floor(view.y0 / cs); iy <= Math.floor(view.y1 / cs); iy++) for (let ix = Math.floor(view.x0 / cs); ix <= Math.floor(view.x1 / cs); ix++) {
+    const ch = groundChunk(ix, iy);
+    if (ch) c.drawImage(ch, ix * cs - 1, iy * cs - 1, cs + 2, cs + 2);
+    else { c.fillStyle = grassPat; c.fillRect(ix * cs, iy * cs, cs, cs); }
+  }
+}
+/* ducks paddle around the ponds (drawn live) */
+function drawDucks(c, t) {
+  for (const [i, p] of PONDS.entries()) {
+    if (!inView(p.x, p.y, p.rx + 20)) continue;
+    for (let k = 0; k < 2; k++) {
+      const a = t * (0.18 + k * 0.07) * (k ? -1 : 1) + i * 2 + k * 3, x = p.x + Math.cos(a) * p.rx * 0.55, y = p.y + Math.sin(a) * p.ry * 0.5;
+      const f = (k ? -1 : 1) * (Math.sin(a) > 0 ? -1 : 1), bob = Math.sin(t * 3 + k) * 0.6;
+      c.save(); c.translate(x, y + bob); c.scale(f, 1);
+      c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.ellipse(0, 3, 9, 2.5, 0, 0, TAU); c.fill();
+      ell(c, 0, 0, 7, 4.5, k ? '#f5f1e6' : '#8a6a46'); ell(c, -1.5, -1, 4, 2.4, k ? '#e5dfcf' : '#6f5435');
+      circ(c, 5, -4.5, 3.2, k ? '#f5f1e6' : '#2f7a4a'); circ(c, 6, -5.2, 0.8, '#222');
+      c.fillStyle = '#f2a33a'; c.beginPath(); c.moveTo(7.6, -4.6); c.lineTo(11, -3.6); c.lineTo(7.6, -2.8); c.closePath(); c.fill();
+      c.restore();
+    }
+  }
+}
+/* light: drifting cloud shadows and the warm sun / soft corners are page layers (#shade) above the canvas:
+   the browser blends them on the graphics chip, so they cost the game almost nothing */
+const CLOUDN = 6;
+let cloudEls = null;
+function drawCloudShadows(c, t) {
+  if (!cloudEls) { const box = $('clouds'); cloudEls = []; for (let i = 0; i < CLOUDN; i++) { const e = document.createElement('i'); box.appendChild(e); cloudEls.push(e); } }
+  const W2 = WORLD.x1 - WORLD.x0 + 900, H2 = WORLD.y1 - WORLD.y0 + 600, z = cam.zoom;
+  for (let i = 0; i < CLOUDN; i++) {
+    const e = cloudEls[i];
+    if (!GFX.clouds) { e.style.display = 'none'; continue; }
+    const sx = 520 + hash2(i, 1, 11) * 360, sy = sx * 0.62;
+    const x = WORLD.x0 - 450 + ((hash2(i, 2, 12) * W2 + t * (9 + i * 1.7)) % W2);
+    const y = WORLD.y0 - 300 + hash2(i, 3, 13) * H2 + Math.sin(t * 0.05 + i) * 40;
+    if (x + sx < view.x0 || x > view.x1 || y + sy < view.y0 || y > view.y1) { e.style.display = 'none'; continue; }
+    e.style.display = '';
+    e.style.transform = 'translate(' + ((x - cam.x) * z + cam.sx).toFixed(1) + 'px,' + ((y - cam.y) * z + cam.sy).toFixed(1) + 'px) scale(' + (sx * z / 100).toFixed(3) + ',' + (sy * z / 62).toFixed(3) + ')';
+  }
+}
+function drawLight() { $('shade').classList.toggle('off', !GFX.light); }
 
 /* >>> 08_ui.js */
 /* ===== 08 ui: HUD, shop sheet, modals ===== */
@@ -4835,7 +5019,7 @@ window.addEventListener('pagehide', () => { saveGame(); cloudPush(true); boardPu
 
 if (/[?&]debug/.test(location.search)) {
   window.__g = {
-    get S() { return S; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval, drawItem, drawPerson, syncWorkers, EV, evTick, openEvent, allProcs, notifPlan, notifSchedule, notifClear, giftTime, notifAsk, Sfx, pSpeed, pCap, cSpeed, cCap, wSpeed, wCap, openAch, achCheck, achCount, achAllDone, buzz, Cloud, Board, cloudInit, openBoard, xferMake, xferAsk, cleanName, openDaily, dailyState, dq, claimDaily, claimQuest, dayKey,
+    get S() { return S; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval, drawItem, drawPerson, syncWorkers, GFX, GB, EV, evTick, openEvent, allProcs, notifPlan, notifSchedule, notifClear, giftTime, notifAsk, Sfx, pSpeed, pCap, cSpeed, cCap, wSpeed, wCap, openAch, achCheck, achCount, achAllDone, buzz, Cloud, Board, cloudInit, openBoard, xferMake, xferAsk, cleanName, openDaily, dailyState, dq, claimDaily, claimQuest, dayKey,
     update, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
     saveGame, setShop, sinkFor, pCap, wCap, priceMult, applyBoost, spawnCrate, openMenu, openPrestige, applyOffline,
     setPaused: v => { paused = v; }, setRunning: v => { running = v; },

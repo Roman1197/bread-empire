@@ -261,20 +261,68 @@ function drawCrop(c, kind, x, y, g, t, ph, pop, shake) {
   c.restore();
 }
 
+function drawFence(c, f, pad) {   /* posts and two rails around the field, open toward its path */
+  const x0 = f.x0 - pad, y0 = f.y0 - pad, x1 = f.x1 + pad, y1 = f.y1 + pad, gap = 46;
+  const gx = (f.x0 + f.x1) / 2, gy = (f.y0 + f.y1) / 2;
+  const sides = [['n', x0, y0, x1, y0], ['s', x0, y1, x1, y1], ['w', x0, y0, x0, y1], ['e', x1, y0, x1, y1]];
+  for (const [side, ax, ay, bx, by] of sides) {
+    const horiz = ay === by, open = side === f.ent;
+    const segs = !open ? [[ax, ay, bx, by]] : horiz ? [[ax, ay, gx - gap, by], [gx + gap, ay, bx, by]] : [[ax, ay, bx, gy - gap], [ax, gy + gap, bx, by]];
+    for (const [sx, sy, ex, ey] of segs) {
+      for (const [dy, col] of [[-11, '#b98549'], [-5, '#a8743f']]) { c.strokeStyle = col; c.lineWidth = 3.2; c.beginPath(); c.moveTo(sx, sy + dy); c.lineTo(ex, ey + dy); c.stroke(); }
+      const L2 = Math.hypot(ex - sx, ey - sy), n = Math.max(1, Math.round(L2 / 44));
+      for (let i = 0; i <= n; i++) {
+        const px = sx + (ex - sx) * i / n, py = sy + (ey - sy) * i / n;
+        c.fillStyle = 'rgba(40,60,20,.25)'; c.beginPath(); c.ellipse(px + 1, py + 1, 4.5, 2, 0, 0, TAU); c.fill();
+        c.fillStyle = '#8a5a2e'; rr(c, px - 2.8, py - 16, 5.6, 17, 1.5); c.fill();
+        c.fillStyle = '#c9965a'; rr(c, px - 2.8, py - 16, 5.6, 3.5, 1.5); c.fill();
+      }
+    }
+  }
+}
+const FSC = 1.5;   /* field picture scale */
 function drawField(f) {
-  const c = ctx, t = T.t, w = f.x1 - f.x0, h = f.y1 - f.y0;
-  c.fillStyle = '#5a381c'; rr(c, f.x0 - 9, f.y0 - 4, w + 18, h + 18, 14); c.fill();
-  c.fillStyle = '#bd8650'; rr(c, f.x0 - 9, f.y0 - 9, w + 18, h + 18, 14); c.fill();
-  c.fillStyle = '#7a4e2e'; rr(c, f.x0 - 3, f.y0 - 3, w + 6, h + 6, 11); c.fill();
+  const c = ctx, t = T.t, pad = 12, mx = 26, my = 34;
+  const key = f.tiles.filter(tl => tl.active).length + ':' + GFX.fence;
+  if (!f.bake || f.bakeKey !== key) {
+    const w = f.x1 - f.x0 + 2 * (pad + mx), h = f.y1 - f.y0 + 2 * (pad + my);
+    const cv2 = f.bake || document.createElement('canvas');
+    cv2.width = Math.ceil(w * FSC); cv2.height = Math.ceil(h * FSC);
+    const c2 = cv2.getContext('2d');
+    c2.setTransform(FSC, 0, 0, FSC, -(f.x0 - pad - mx) * FSC, -(f.y0 - pad - my) * FSC);
+    paintFieldBed(c2, f, pad);
+    f.bake = cv2; f.bakeKey = key;
+  }
+  c.drawImage(f.bake, f.x0 - pad - mx, f.y0 - pad - my, f.bake.width / FSC, f.bake.height / FSC);
+  const kind = f.c.crop;
+  for (const tl of f.tiles) {
+    if (!tl.active) continue;
+    if (tl.g >= 1) { c.fillStyle = 'rgba(255,214,150,.13)'; c.fillRect(tl.x - TILE / 2 + 4, tl.y - TILE / 2 + 3, TILE - 8, TILE - 10); }   /* ripe beds look a little lighter */
+    drawCrop(c, kind, tl.x, tl.y, tl.g, t, tl.ph, tl.pop, tl.shake);
+  }
+}
+function paintFieldBed(c, f, pad) {
+  const w = f.x1 - f.x0, h = f.y1 - f.y0;
+  c.fillStyle = 'rgba(40,70,20,.28)'; rr(c, f.x0 - pad + 4, f.y0 - pad + 7, w + pad * 2, h + pad * 2, 12); c.fill();
+  c.fillStyle = '#6e4628'; rr(c, f.x0 - pad, f.y0 - pad, w + pad * 2, h + pad * 2, 12); c.fill();
+  c.fillStyle = '#835631'; rr(c, f.x0 - pad + 3, f.y0 - pad + 2, w + pad * 2 - 6, h + pad * 2 - 7, 10); c.fill();
   const kind = f.c.crop;
   for (const tl of f.tiles) {
     const bx = tl.x - TILE / 2 + 2, by = tl.y - TILE / 2 + 2, s = TILE - 4;
-    if (!tl.active) { c.fillStyle = 'rgba(60,35,18,.35)'; rr(c, bx, by, s, s, 6); c.fill(); continue; }
-    c.fillStyle = '#6b4325'; rr(c, bx, by + 3, s, s - 2, 6); c.fill();
-    c.fillStyle = tl.g >= 1 ? '#9a6a3f' : '#8b5b36'; rr(c, bx, by, s, s - 4, 6); c.fill();
-    c.fillStyle = 'rgba(0,0,0,.08)'; c.fillRect(bx + 5, by + 12, s - 10, 2); c.fillRect(bx + 5, by + 24, s - 10, 2);
-    drawCrop(c, kind, tl.x, tl.y, tl.g, t, tl.ph, tl.pop, tl.shake);
+    if (!tl.active) {   /* not planted yet: rough, grassy soil */
+      c.fillStyle = 'rgba(70,95,40,.45)'; rr(c, bx, by, s, s - 2, 6); c.fill();
+      c.fillStyle = 'rgba(140,190,90,.35)'; c.fillRect(bx + 8, by + 10, 3, 3); c.fillRect(bx + 24, by + 22, 3, 3); c.fillRect(bx + 14, by + 30, 3, 3);
+      continue;
+    }
+    c.fillStyle = '#5a361d'; rr(c, bx, by + 3, s, s - 2, 6); c.fill();
+    c.fillStyle = '#8b5b36'; rr(c, bx, by, s, s - 4, 6); c.fill();
+    for (let k = 0; k < 3; k++) {   /* furrows: dark groove, light ridge */
+      const fy = by + 8 + k * 10;
+      c.fillStyle = 'rgba(60,32,14,.28)'; rr(c, bx + 4, fy, s - 8, 2.4, 1.2); c.fill();
+      c.fillStyle = 'rgba(255,225,175,.12)'; rr(c, bx + 4, fy - 2, s - 8, 1.6, 0.8); c.fill();
+    }
   }
+  if (GFX.fence) drawFence(c, f, pad + 5);
 }
 
 /* ---------- buildings ---------- */
@@ -766,14 +814,8 @@ function render() {
   view.x0 = cam.x - cam.sx / cam.zoom; view.x1 = cam.x + (vw - cam.sx) / cam.zoom;
   view.y0 = cam.y - cam.sy / cam.zoom; view.y1 = cam.y + (vh - cam.sy) / cam.zoom;
 
-  c.fillStyle = grassPat; c.fillRect(view.x0, view.y0, view.x1 - view.x0, view.y1 - view.y0);
-  /* paths */
-  c.lineCap = 'round'; c.lineJoin = 'round';
-  for (const pass of [[46, '#d6b476'], [38, '#ecd29b']]) {
-    c.strokeStyle = pass[1]; c.lineWidth = pass[0];
-    for (const p of PATHS) { c.beginPath(); c.moveTo(p[0][0], p[0][1]); for (let j = 1; j < p.length; j++) c.lineTo(p[j][0], p[j][1]); c.stroke(); }
-  }
-  for (const d of W.decor) if (inView(d.x, d.y, 30)) drawDecor(c, d, t);
+  if (GFX.ground) drawGround(c); else { c.fillStyle = grassPat; c.fillRect(view.x0, view.y0, view.x1 - view.x0, view.y1 - view.y0); }   /* grass, paths, pebbles, flowers, ponds: baked chunks (07_ground.js) */
+  if (GFX.ducks) drawDucks(c, t);
 
   /* ground-level plates */
   drawZonePlate(c, W.market, P.zone === W.market, null, null);
@@ -792,7 +834,7 @@ function render() {
     }
     if (CHAINS[i].cover && !S.ch[i].unlocked) drawList.push({ y: CHAINS[i].cover.y1 + 40, k: 6, o: i });
   }
-  if (W.ev) { drawList.push({ y: W.ev.y + W.ev.h / 2, k: 1, o: W.ev }); drawList.push({ y: HANUK.y, k: 8, o: null }); }
+  if (W.ev) { drawList.push({ y: W.ev.y + W.ev.h / 2, k: 1, o: W.ev }); drawList.push({ y: HANUK.y, k: 9, o: null }); }
   for (const pd of W.pads) if (pd.kind === 'build' && pd.shown > 0.05) { const pr = W.procs[pd.ch][pd.k]; drawList.push({ y: pr.y + pr.h / 2, k: 2, o: pr }); }
   drawList.push({ y: W.market.y + W.market.h / 2, k: 3, o: W.market });
   drawList.push({ y: P.y, k: 4, o: P });
@@ -810,11 +852,13 @@ function render() {
       case 4: if (hasTractor()) { drawTractor(c, P); const y0 = P.y; P.y -= 12; drawPerson(c, P, { body: '#2f8f5b', trim: '#1f6e44', hat: 'straw', pants: '#3b5ba5', pill: true }); P.y = y0; } else drawPerson(c, P, { body: '#2f8f5b', trim: '#1f6e44', hat: 'straw', pants: '#3b5ba5', pill: true }); drawSlash(c, P); break;
       case 5: { const ch = CHAINS[e.o.ch]; if ((e.o.role === 'c1' || e.o.role === 'c2') && hasCarts()) drawCart(c, e.o); if (e.o.role === 'm') { drawPerson(c, e.o, { s: 0.95, body: '#34445c', hatc: '#ffd23f', hatd: '#00000033', pants: '#252c38', skin: SKINS[e.o.id % 4] }); drawMgrTag(c, e.o); break; } drawPerson(c, e.o, { s: 0.88, body: ch.vest, hatc: e.o.role === 'h' ? '#f2c230' : e.o.role === 'c1' ? '#47a7ff' : '#a56cf0', hatd: '#00000033', pants: '#4a4f66', skin: SKINS[e.o.id % 4] }); break; }
       case 6: drawCoverSign(c, e.o); break;
-      case 8: drawHanukkiah(c); break;
+      case 9: drawHanukkiah(c); break;
       case 7: drawPerson(c, e.o, { s: 0.9, body: e.o.col, pants: '#4a4f66', skin: SKINS[e.o.skin], hatc: e.o.col, hatd: '#00000033' }); break;
       case 8: drawCrate(c, e.o); break;
     }
   }
+  /* light: cloud shadows over the land, then warm sun and soft corners in screen space; labels stay crisp above */
+  drawCloudShadows(c, t); drawLight();   /* page layers, see 07_ground.js */
   /* overlay in world space */
   for (const pd of W.pads) drawPadLabel(c, pd);
   for (const pr of allProcs()) if (pr.st.built && pr.spawn >= 1) drawProcBadge(c, pr);
@@ -831,12 +875,6 @@ function render() {
   if (UI.tg) drawArrow(c, UI.tg.x, UI.tg.y, 58, '#ffd23f');
   else if (P.zone !== W.market && W.orders.some(o => o.st === 'wait' && P.carry.some(it => it.t === o.t))) drawArrow(c, W.market.zx, W.market.zy, 64, '#7ad7ff');
   if (W.crates.length) drawArrow(c, W.crates[0].x, W.crates[0].y, 76, '#ff7ab8');
-  /* drifting cloud shadows */
-  c.fillStyle = 'rgba(10,50,20,.06)';
-  for (let i = 0; i < 5; i++) {
-    const cx = ((t * (9 + i * 2) + i * 520) % 1900) - 700, cy = -300 + i * 270 + Math.sin(t * 0.1 + i) * 40;
-    if (inView(cx, cy, 260)) { c.beginPath(); c.ellipse(cx, cy, 230, 90, 0.3, 0, TAU); c.fill(); }
-  }
   drawFx(c);
 
   /* screen space */
