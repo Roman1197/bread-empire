@@ -30,6 +30,7 @@ src/06_goals.js    guided task list
 src/07_draw.js     canvas rendering
 src/08_ui.js       HUD, shop, leaderboard, modals
 src/48_fire.js     Firebase backend for the app (cloud save, leaderboard names, transfer code)
+src/44_event.js    seasonal event: Hanukkah (dates 2026-2028), doughnut stand, hanukkiah, holiday tasks
 src/47_notif.js    app notifications (local reminders)
 src/46_ach.js      achievements (lifetime counters, tiers, ear rewards)
 src/45_daily.js    daily gift (7-day streak) and 3 daily quests
@@ -81,6 +82,7 @@ node mix.js        # production mix routing and UI
 node cake.js       # cake = jam + flour (second ingredient)
 node orders.js     # customers with orders
 node next.js       # golden-ear shop, fairs, truffles = chocolate + honey
+node event.js      # Hanukkah event: dates, stand, tasks, preview
 node notif.js      # app notifications (mocked plugin)
 node music.js      # background music and vibration switches
 node veh.js        # tractor and carts
@@ -96,3 +98,7 @@ node bot.js 9000 0.12 q 1 600 '' '' all   # economy bot: time to build every dis
 ## Translations
 
 All Russian text in `src/` is wrapped in `L('...')`. To add a new text: write it in Russian with `L()`, add its English and Hebrew to `i18n/extra.py` (`EXTRA = {'Русский': ('English', 'עברית')}`), run `python3 i18n/gen.py`, then `node build.js`. `test/lang.js` fails if any Russian text shows up in English or Hebrew.
+
+## Seasonal event
+
+Hanukkah runs on the real dates (table `HANUKKAH` in `src/44_event.js`, from hebcal.com; add later years there). Preview any day with `?event=hanukkah`, or from the menu in the owner's demo mode.

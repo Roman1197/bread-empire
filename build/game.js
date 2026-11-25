@@ -552,7 +552,23 @@ const I18N = {
 "Ежедневный подарок ждёт": "Your daily gift is waiting",
 "сегодня золотые колосья!": "golden ears today!",
 "Уведомления: включены": "Notifications: on",
-"Уведомления: выключены": "Notifications: off"
+"Уведомления: выключены": "Notifications: off",
+"Пончики": "Sufganiyot",
+"Пончиковая": "Doughnut Stand",
+"Ханука!": "Hanukkah!",
+"Ханука": "Hanukkah",
+"Пончиковая открылась у рынка": "A doughnut stand opened by the market",
+"Задание Хануки!": "Hanukkah task done!",
+"Ночь ": "Night ",
+" из 8": " of 8",
+"Праздник огней! Каждый вечер на ханукии у рынка загорается новая свеча.": "Festival of Lights! Every evening one more candle is lit on the hanukkiah by the market.",
+"Пончиковая у рынка печёт суфганийот из муки": "The doughnut stand by the market makes sufganiyot from flour",
+" и джема": " and jam",
+". Помощники сами приносят продукты, а ты продаёшь пончики на рынке: сейчас один стоит $": ". Helpers bring the ingredients; you sell the doughnuts at the market. One is worth $",
+"Задания Хануки": "Hanukkah tasks",
+"Продай пончики": "Sell sufganiyot",
+"Выключить предпросмотр Хануки": "Turn off Hanukkah preview",
+"Предпросмотр Хануки (видишь только ты)": "Hanukkah preview (only you see it)"
 },
   he: {
 " ч ": " ש׳ ",
@@ -896,7 +912,23 @@ const I18N = {
 "Ежедневный подарок ждёт": "המתנה היומית מחכה",
 "сегодня золотые колосья!": "היום שיבולי זהב!",
 "Уведомления: включены": "התראות: פועלות",
-"Уведомления: выключены": "התראות: כבויות"
+"Уведомления: выключены": "התראות: כבויות",
+"Пончики": "סופגניות",
+"Пончиковая": "דוכן הסופגניות",
+"Ханука!": "חנוכה!",
+"Ханука": "חנוכה",
+"Пончиковая открылась у рынка": "דוכן סופגניות נפתח ליד השוק",
+"Задание Хануки!": "משימת חנוכה!",
+"Ночь ": "לילה ",
+" из 8": " מתוך 8",
+"Праздник огней! Каждый вечер на ханукии у рынка загорается новая свеча.": "חג האורים! בכל ערב נדלק נר נוסף בחנוכייה שליד השוק.",
+"Пончиковая у рынка печёт суфганийот из муки": "דוכן הסופגניות שליד השוק מכין סופגניות מקמח",
+" и джема": " וריבה",
+". Помощники сами приносят продукты, а ты продаёшь пончики на рынке: сейчас один стоит $": ". העוזרים מביאים את המצרכים, ואתם מוכרים את הסופגניות בשוק. כרגע אחת שווה $",
+"Задания Хануки": "משימות חנוכה",
+"Продай пончики": "מכרו סופגניות",
+"Выключить предпросмотр Хануки": "כיבוי תצוגה מקדימה של חנוכה",
+"Предпросмотр Хануки (видишь только ты)": "תצוגה מקדימה של חנוכה (רק אתם רואים)"
 },
 };
 
@@ -926,6 +958,7 @@ const ITEMS = {
   sunflower: { n: L('Подсолнух'), v: 3600000 },
   seeds:     { n: L('Семечки'),   v: 12600000 },
   oil:       { n: L('Масло'),     v: 44000000 },
+  sufgan:    { n: L('Пончики'),   v: 60 },   /* Hanukkah event only; price follows progress (44_event.js) */
 };
 
 /* Each chain: field (crop) -> building 1 (crop -> it1) -> building 2 (it1 [+ ex2] -> it2) -> market */
@@ -1057,6 +1090,7 @@ const BO = { speed: 0, income: 0, grow: 0, work: 0, ad: 0 };   /* runtime boosts
 
 const ITEM_CHAIN = {};
 CHAINS.forEach((c, i) => { ITEM_CHAIN[c.crop] = { ch: i, st: 0 }; ITEM_CHAIN[c.it1] = { ch: i, st: 1 }; ITEM_CHAIN[c.it2] = { ch: i, st: 2 }; });
+ITEM_CHAIN.sufgan = { ch: -1, st: 2 };   /* event product: sold at the market, no district */
 
 function newState() {
   return {
@@ -1072,6 +1106,7 @@ function newState() {
     prem: {}, gbuy: 0, name: '',
     life: {}, ach: {},                    /* lifetime counters and unlocked achievements (kept on a new farm) */
     vib: true, music: true, notif: true, notifAsked: false,
+    ev: null,                             /* seasonal event progress: { id, sold, got[], stand } */
     daily: { last: '', streak: 0, qday: '', q: [], bonus: false },   /* login streak + today's quests (kept on a new farm) */                    /* paid: permanent x2 income flag, ears bought for the Golden shop */                  /* golden-ear shop: levels and ears spent (the income bonus counts all ears) */   /* % of each district's harvest sold as crop / product 1 / product 2 */
     autoRate: 0, sound: true, intro: false,
   };
@@ -1218,6 +1253,7 @@ const W = { fields: [], procs: [], pads: [], trees: [], decor: [], market: null,
 let nextId = 1;
 
 function buildWorld() {
+  W.ev = null;   /* the event stand is re-made by evTick for the current save */
   const m = { x: 0, y: 0, w: 120, h: 44, zx: 0, zy: 80, zr: 62, bounce: 0, pend: 0, pendN: 0, pendT: 0, combo: 0, comboT: 0 };
   m.fp = { x0: -60, y0: -22, x1: 60, y1: 22 };
   W.market = m;
@@ -1490,7 +1526,8 @@ function giftMoney(v) { S.money += v; S.totalEarned += v; S.runEarned += v; }
 /* the market refuses goods that a workshop is meant to process, unless that workshop's input is full (overflow valve) */
 /* workshops that use t as their second ingredient and want more of it now */
 function exNeed(t) {
-  for (const row of W.procs) for (const pr of row) {
+  for (const pr of allProcs()) {
+    if (pr.ev && t === pr.inType && pr.st.in < 24) return pr;   /* holiday stand: keep some flour there */
     if (pr.exType !== t || !pr.st.built) continue;
     if (pr.st.in2 < 24) return pr;   /* keep a small buffer; the rest of it goes down its own chain */
   }
@@ -1551,7 +1588,7 @@ function doSell(a, force) {
   const m = W.market, v = ITEMS[it.t].v * priceMult() * fairMult(it.t);
   addMoney(v, a);
   if (a.isP) orderProgress(it.t);
-  S.stats.sold++; dq('sell', 1, it.t); S.stats.soldBy[it.t] = (S.stats.soldBy[it.t] | 0) + 1;
+  S.stats.sold++; dq('sell', 1, it.t); evSold(it.t); S.stats.soldBy[it.t] = (S.stats.soldBy[it.t] | 0) + 1;
   m.bounce = 1; m.pend += v; m.pendN++;
   const top = stackTop(a);
   fly(it.t, top.x, top.y, { x: m.x, y: m.y - 30 }, 0);
@@ -1614,7 +1651,22 @@ function updateFields(dt) {
 }
 
 /* ---------- workshops ---------- */
+function updateStand(dt) {   /* holiday doughnut stand: flour (+ jam) -> doughnuts */
+  const pr = W.ev; if (!pr) return;
+  const st = pr.st;
+  if (pr.spawn < 1) pr.spawn = Math.min(1, pr.spawn + dt * 2.2);
+  pr.pulse = Math.max(0, pr.pulse - dt * 4);
+  const ok = () => st.in >= 1 && (!pr.exType || st.in2 >= 1) && st.out < pr.outCap;
+  pr.working = ok();
+  if (pr.working) {
+    st.prog += dt * 1.2 * pval('pproc');
+    while (st.prog >= 1 && ok()) { st.prog -= 1; st.in -= 1; if (pr.exType) st.in2 -= 1; st.out += 1; dq('make', 1, 'sufgan'); pr.pulse = 1; }
+    if (!ok()) st.prog = Math.min(st.prog, 0.99);
+  }
+  pr.full = st.out >= pr.outCap ? 1 : 0;
+}
 function updateProcs(dt) {
+  updateStand(dt);
   for (let i = 0; i < CHAINS.length; i++) for (let k = 0; k < 2; k++) {
     const pr = W.procs[i][k], st = pr.st;
     if (pr.spawn < 1) pr.spawn = Math.min(1, pr.spawn + dt * 2.2);
@@ -1763,7 +1815,7 @@ function updateZones(dt) {
     }
     return;
   }
-  for (const row of W.procs) for (const pr of row) {
+  for (const pr of allProcs()) {
     if (!pr.st.built || dist(P.x, P.y, pr.zx, pr.zy) >= pr.zr) continue;
     P.zone = pr;
     const moved = transfer(P, dt, () => doDeposit(P, pr) || doCollect(P, pr), 0.05);
@@ -1934,6 +1986,7 @@ function orderTypes() {
     if (S.ch[i].procs[0].built) out.push([c.it1, 2 * w]);
     if (S.ch[i].procs[1].built) out.push([c.it2, 3 * w]);
   });
+  if (W.ev) out.push(['sufgan', 10]);   /* everyone wants doughnuts at Hanukkah */
   return out.filter(([t]) => !W.orders.some(o => o.t === t && o.st !== 'out'));
 }
 function newOrder() {
@@ -1993,7 +2046,7 @@ function doSellOrder(a, o) {
   if (!it) return false;
   const v = ITEMS[it.t].v * priceMult() * fairMult(it.t);
   addMoney(v, a);
-  S.stats.sold++; dq('sell', 1, it.t); S.stats.soldBy[it.t] = (S.stats.soldBy[it.t] | 0) + 1;
+  S.stats.sold++; dq('sell', 1, it.t); evSold(it.t); S.stats.soldBy[it.t] = (S.stats.soldBy[it.t] | 0) + 1;
   const top = stackTop(a);
   fly(it.t, top.x, top.y, { x: o.x, y: o.y - 34 }, 0);
   Sfx.play('coin', 1.15);
@@ -2224,6 +2277,7 @@ function doPrestige() {
   S.prem = Object.assign({}, old.prem || {}); S.gbuy = old.gbuy | 0;   /* purchases are never lost */
   if (old.daily) S.daily = old.daily;
   S.name = old.name || '';
+  S.ev = old.ev || null;
   S.life = old.life || {}; S.ach = old.ach || {}; S.vib = old.vib !== false; S.music = old.music !== false; S.notif = old.notif !== false; S.notifAsked = !!old.notifAsked;
   S.money = pval('pstart');
   S.totalEarned = old.totalEarned; S.time = old.time;
@@ -2407,6 +2461,11 @@ function drawItem(c, t, x, y, s) {
       c.fillStyle = '#c0183f'; rr(c, -5, -4, 10, 10.5, 2.5); c.fill();
       c.fillStyle = '#fff1dc'; rr(c, -3.5, -1, 7, 4.6, 1); c.fill();
       c.fillStyle = '#d9a441'; rr(c, -5.6, -6.6, 11.2, 3.4, 1.7); c.fill();
+      break;
+    case 'sufgan':   /* doughnut with powdered sugar and a dot of jam */
+      ell(c, 0, 1.5, 7.2, 5.6, '#c97b3a'); ell(c, 0, 0.5, 6.6, 4.8, '#e09a52');
+      c.fillStyle = 'rgba(255,255,255,.9)'; for (const [sx, sy] of [[-3.5, -0.5], [-1, -2.6], [2.4, -1.8], [4, 0.6], [-2.2, 2], [1.5, 1.6]]) { c.beginPath(); c.arc(sx, sy, 0.9, 0, TAU); c.fill(); }
+      circ(c, 0, -0.4, 1.9, '#d3263f'); circ(c, -0.5, -0.9, 0.6, '#ff8fa0');
       break;
     case 'cake':
       c.fillStyle = '#ff8fb8'; rr(c, -7, 0, 14, 6.5, 2); c.fill();
@@ -2723,6 +2782,7 @@ function drawProc(p, ghost) {
   else if (p.style === 'press') drawPress(c, p);
   else if (p.style === 'hives') drawHives(c, p);
   else if (p.style === 'vat') drawVat(c, p);
+  else if (p.style === 'stand') drawStand(c, p);
   else drawHouse(c, p);
   c.restore();
 }
@@ -2908,7 +2968,7 @@ function drawPadLabel(c, pd) {
   c.restore();
 }
 function drawProcBadge(c, p) {
-  const st = p.st, y = p.y + p.h / 2 - (p.style === 'windmill' ? 122 : p.style === 'house' ? 116 : p.style === 'vat' ? 138 : p.style === 'hives' ? 96 : 108);
+  const st = p.st, y = p.y + p.h / 2 - (p.style === 'windmill' ? 122 : p.style === 'house' ? 116 : p.style === 'vat' ? 138 : p.style === 'hives' ? 96 : p.style === 'stand' ? 92 : 108);
   const a = String(st.in), b = String(st.out), e = p.exType ? String(st.in2 | 0) : '';
   c.font = '900 12px ' + FONT;
   const wa = c.measureText(a).width, wb = c.measureText(b).width, we = p.exType ? c.measureText(e).width + 30 : 0;
@@ -2943,6 +3003,47 @@ function drawCart(c, w) {   /* wooden hand cart pushed in front of the helper */
   c.fillStyle = '#b07a43'; rr(c, x - 10, y - 16, 20, 10, 2.5); c.fill();
   c.fillStyle = '#8a5a2e'; c.fillRect(x - 10, y - 12, 20, 1.6);
   circ(c, x, y - 4, 4.5, '#3b2a1a'); circ(c, x, y - 4, 1.6, '#c9a26b');
+}
+const HANUK = { x: -138, y: -28 };
+function drawStand(c, p) {   /* little holiday stall, blue and white */
+  const x = p.x, by = p.y + p.h / 2;
+  shadow(c, x, by - 1, 52, 12);
+  c.fillStyle = '#c8954f'; rr(c, x - 40, by - 40, 80, 38, 4); c.fill();
+  c.fillStyle = '#a7773b'; c.fillRect(x - 40, by - 24, 80, 3);
+  for (let i = 0; i < 4; i++) drawItem(c, 'sufgan', x - 27 + i * 18, by - 30, 1.15);
+  c.fillStyle = '#7a5530'; c.fillRect(x - 38, by - 82, 4, 44); c.fillRect(x + 34, by - 82, 4, 44);
+  for (let i = 0; i < 6; i++) { c.fillStyle = i % 2 ? '#fff' : '#3d6fd6'; c.beginPath(); c.moveTo(x - 46 + i * 15.4, by - 70); c.lineTo(x - 46 + (i + 1) * 15.4, by - 70); c.lineTo(x - 46 + (i + 0.5) * 15.4, by - 60); c.closePath(); c.fill(); }
+  c.fillStyle = '#3d6fd6'; rr(c, x - 46, by - 86, 92, 17, 5); c.fill();
+  txt(c, '✡', x, by - 77, 12, '#fff', null);
+  if (p.working && Math.random() < 0.08) part(x + rnd(-20, 20), by - 46, { vy: -rnd(14, 26), life: 0.8, size: 3.5, color: 'rgba(255,255,255,.75)', kind: 'smoke', grow: 6 });
+}
+function drawHanukkiah(c) {   /* one more candle each night, shamash in the middle, flames flicker */
+  const x = HANUK.x, y = HANUK.y, n = EV.night;
+  shadow(c, x, y + 1, 26, 6);
+  c.fillStyle = '#d9a632'; rr(c, x - 4, y - 30, 8, 30, 2); c.fill(); rr(c, x - 14, y - 4, 28, 5, 2); c.fill();
+  c.strokeStyle = '#d9a632'; c.lineWidth = 3;
+  for (let k = 1; k <= 4; k++) { c.beginPath(); c.arc(x, y - 30, k * 6.5, 0, Math.PI); c.stroke(); }
+  for (let i = 0; i < 9; i++) {
+    const cx = x - 26 + i * 6.5, top = i === 4 ? y - 50 : y - 42;
+    c.fillStyle = i === 4 ? '#fff6d0' : '#f2f2ff'; c.fillRect(cx - 1.6, top, 3.2, 9);
+    const idx = i < 4 ? 8 - i : 8 - i + 1;   /* candles 1..8 from right to left, the shamash (index 4) always lit */
+    if (i === 4 || idx <= n) {
+      const fl = Math.sin(T.t * 14 + i * 1.7) * 0.6;
+      c.fillStyle = 'rgba(255,200,60,.35)'; c.beginPath(); c.arc(cx, top - 4, 5.5, 0, TAU); c.fill();
+      c.fillStyle = '#ffb11a'; c.beginPath(); c.ellipse(cx + fl * 0.4, top - 4, 1.8, 3.6 + fl, 0, 0, TAU); c.fill();
+      c.fillStyle = '#fff2a8'; c.beginPath(); c.ellipse(cx + fl * 0.3, top - 3.2, 0.8, 1.8, 0, 0, TAU); c.fill();
+    }
+  }
+}
+function drawBunting(c) {   /* blue and white flags over the market while the event runs */
+  const m = W.market, y0 = m.y - 98;
+  c.strokeStyle = 'rgba(80,70,60,.6)'; c.lineWidth = 1.2;
+  c.beginPath(); c.moveTo(m.x - 70, y0); c.quadraticCurveTo(m.x, y0 + 16, m.x + 70, y0); c.stroke();
+  for (let i = 0; i < 9; i++) {
+    const t = (i + 0.5) / 9, fx = m.x - 70 + t * 140, fy = y0 + 16 * 2 * t * (1 - t) * 2;
+    c.fillStyle = i % 2 ? '#fff' : '#3d6fd6';
+    c.beginPath(); c.moveTo(fx - 5, fy); c.lineTo(fx + 5, fy); c.lineTo(fx, fy + 9); c.closePath(); c.fill();
+  }
 }
 function drawMgrTag(c, w) {   /* gold tie badge, plus the product he is working on */
   const y = w.y - 58;
@@ -3046,7 +3147,7 @@ function render() {
   /* ground-level plates */
   drawZonePlate(c, W.market, P.zone === W.market, null, null);
   drawItem(c, 'coin', W.market.zx, W.market.zy - 3, 1.5);
-  for (const row of W.procs) for (const pr of row) if (pr.st.built) drawZonePlate(c, pr, P.zone === pr, pr.inType, pr.outType, pr.exType);
+  for (const pr of allProcs()) if (pr.st.built) drawZonePlate(c, pr, P.zone === pr, pr.inType, pr.outType, pr.exType);
   for (const f of W.fields) if (S.ch[f.ch].unlocked && inView((f.x0 + f.x1) / 2, (f.y0 + f.y1) / 2, 260)) drawField(f);
   for (const pd of W.pads) drawPadPlate(c, pd);
 
@@ -3060,6 +3161,7 @@ function render() {
     }
     if (CHAINS[i].cover && !S.ch[i].unlocked) drawList.push({ y: CHAINS[i].cover.y1 + 40, k: 6, o: i });
   }
+  if (W.ev) { drawList.push({ y: W.ev.y + W.ev.h / 2, k: 1, o: W.ev }); drawList.push({ y: HANUK.y, k: 8, o: null }); }
   for (const pd of W.pads) if (pd.kind === 'build' && pd.shown > 0.05) { const pr = W.procs[pd.ch][pd.k]; drawList.push({ y: pr.y + pr.h / 2, k: 2, o: pr }); }
   drawList.push({ y: W.market.y + W.market.h / 2, k: 3, o: W.market });
   drawList.push({ y: P.y, k: 4, o: P });
@@ -3077,13 +3179,15 @@ function render() {
       case 4: if (hasTractor()) { drawTractor(c, P); const y0 = P.y; P.y -= 12; drawPerson(c, P, { body: '#2f8f5b', trim: '#1f6e44', hat: 'straw', pants: '#3b5ba5', pill: true }); P.y = y0; } else drawPerson(c, P, { body: '#2f8f5b', trim: '#1f6e44', hat: 'straw', pants: '#3b5ba5', pill: true }); drawSlash(c, P); break;
       case 5: { const ch = CHAINS[e.o.ch]; if ((e.o.role === 'c1' || e.o.role === 'c2') && hasCarts()) drawCart(c, e.o); if (e.o.role === 'm') { drawPerson(c, e.o, { s: 0.95, body: '#34445c', hatc: '#ffd23f', hatd: '#00000033', pants: '#252c38', skin: SKINS[e.o.id % 4] }); drawMgrTag(c, e.o); break; } drawPerson(c, e.o, { s: 0.88, body: ch.vest, hatc: e.o.role === 'h' ? '#f2c230' : e.o.role === 'c1' ? '#47a7ff' : '#a56cf0', hatd: '#00000033', pants: '#4a4f66', skin: SKINS[e.o.id % 4] }); break; }
       case 6: drawCoverSign(c, e.o); break;
+      case 8: drawHanukkiah(c); break;
       case 7: drawPerson(c, e.o, { s: 0.9, body: e.o.col, pants: '#4a4f66', skin: SKINS[e.o.skin], hatc: e.o.col, hatd: '#00000033' }); break;
       case 8: drawCrate(c, e.o); break;
     }
   }
   /* overlay in world space */
   for (const pd of W.pads) drawPadLabel(c, pd);
-  for (const row of W.procs) for (const pr of row) if (pr.st.built && pr.spawn >= 1) drawProcBadge(c, pr);
+  for (const pr of allProcs()) if (pr.st.built && pr.spawn >= 1) drawProcBadge(c, pr);
+  if (W.ev) drawBunting(c);
   for (const o of W.orders) drawOrderBubble(c, o);
   if (FAIR.left > 0) {   /* fair flag over the market */
     const m = W.market, y = m.y - 112 + Math.sin(T.t * 3) * 3;
@@ -3181,6 +3285,7 @@ function openMenu() {
     L('<p class="how">Стой на плите, пока она наполнится. Бонус-ящики дают ускорения. Прогресс сохраняется сам.</p>') +
     L('<p class="stat">Всего заработано: <b>$') + fmt(S.totalEarned) + L('</b><br>Время в игре: <b>') + fmtDur(S.time) + L('</b><br>Золотых колосьев: <b>') + S.gold + L('</b><br>Сохранение: <b>') + cloudLine() + '</b></p>',
     [
+      ...(Monet.mode === 'demo' ? [{ label: EV.preview ? L('Выключить предпросмотр Хануки') : '🕎 ' + L('Предпросмотр Хануки (видишь только ты)'), fn: () => { EV.preview = !EV.preview; EV.shown = false; evTick(); } }] : []),
       { label: '🏆 ' + L('Достижения') + ' ' + achCount().join('/'), fn: () => setTimeout(openAch, 0) },
       { label: L('Таблица лидеров'), fn: () => setTimeout(openBoard, 0) },
       ...(xferOn() ? [{ label: L('Перенести на другой телефон'), fn: () => setTimeout(xferMake, 0) }, { label: L('У меня есть код'), fn: () => setTimeout(xferAsk, 0) }] : []),
@@ -3473,6 +3578,7 @@ function updateChips() {
 
 /* ---------- per-frame ---------- */
 function uiSlow() {
+  evTick();
   dailyTick();
   achCheck();
   setText('rate', '+' + fmt(inc.rate) + L('/с'));
@@ -3509,6 +3615,7 @@ function uiInit() {
   $('bClose').addEventListener('click', () => setShop(false));
   $('bSound').addEventListener('click', () => { Sfx.init(); toggleSound(); });
   $('bMenu').addEventListener('click', () => { Sfx.init(); openMenu(); });
+  $('bEvent').addEventListener('click', () => { Sfx.init(); openEvent(); });
   $('modal').addEventListener('click', e => { if (e.target === $('modal')) hideModal(); });
   $('tabs').addEventListener('click', e => {
     const b = e.target.closest('.tab'); if (!b) return;
@@ -3746,6 +3853,86 @@ function monetChanged() {
   const b = $('bAdHud');
   if (b) b.classList.toggle('on', !!adOffer());
   if (UI.shopOpen) renderShop();
+}
+
+/* >>> 44_event.js */
+/* ===== 44 seasonal event: Hanukkah (Ханука) =====
+   During the eight nights a doughnut stand opens beside the market and bakes sufganiyot from flour (+ jam once the berry
+   district is open). Helpers bring the ingredients; the player sells the doughnuts, which are worth a lot, and fills
+   holiday tasks. A hanukkiah by the market lights one more candle each night. Dates from hebcal.com. */
+const HANUKKAH = [['2026-12-04', '2026-12-12'], ['2027-12-24', '2028-01-01'], ['2028-12-12', '2028-12-20']];
+const EV = { on: false, night: 0, id: '', preview: false, shown: false };
+const EV_TASKS = [[20, 2], [100, 4], [300, 8]];   /* doughnuts sold, golden ears */
+const STAND = { x: 150, y: -46, w: 84, h: 40, zx: 152, zy: 20 };   /* right of the market, clear of pads and future buildings */
+const daysBetween = (a, b) => { const p = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); }; return Math.round((p(b) - p(a)) / 864e5); };
+
+function evWindow() {
+  const t = dayKey();
+  if (/[?&]event=hanukkah\b/.test(location.search) || EV.preview) return { id: 'preview', night: 3 };
+  for (const [a, b] of HANUKKAH) if (t >= a && t <= b) return { id: a.slice(0, 4), night: Math.min(8, daysBetween(a, t) + 1) };
+  return null;
+}
+/* doughnuts are worth more than the best product the player makes now */
+function evValue() {
+  for (let i = CHAINS.length - 1; i >= 0; i--) {
+    const c = CHAINS[i], s = S.ch[i];
+    if (s.procs[1].built) return Math.round(ITEMS[c.it2].v * 1.5);
+    if (s.procs[0].built) return Math.round(ITEMS[c.it1].v * 1.5);
+  }
+  return 60;
+}
+function makeStand() {
+  const st = S.ev.stand;
+  return {
+    ch: -1, k: 0, c: { press: '#5b8def' }, x: STAND.x, y: STAND.y, w: STAND.w, h: STAND.h, zx: STAND.zx, zy: STAND.zy, zr: 46,
+    st, inType: 'flour', outType: 'sufgan', inCap: 60, outCap: 100, exType: S.ch[1].unlocked ? 'jam' : null, exCap: 60,
+    style: 'stand', name: L('Пончиковая'), hs: null, ev: true,
+    ang: 0, working: false, spawn: 0, pulse: 0, smokeT: 0, full: 0,
+    fp: { x0: STAND.x - STAND.w / 2, y0: STAND.y - STAND.h / 2, x1: STAND.x + STAND.w / 2, y1: STAND.y + STAND.h / 2 },
+  };
+}
+/* all workshops the game loops over, the stand included while the event runs */
+const allProcs = () => { const a = W.procs.flat(); if (W.ev) a.push(W.ev); return a; };
+
+function evTick() {
+  const w = evWindow();
+  EV.on = !!w; EV.night = w ? w.night : 0;
+  ITEMS.sufgan.v = evValue();
+  if (!w) { if (W.ev) W.ev = null; const b0 = $('bEvent'); if (b0) b0.style.display = 'none'; return; }
+  if (!S.ev || S.ev.id !== w.id) S.ev = { id: w.id, sold: 0, got: [], stand: { built: true, in: 0, in2: 0, out: 0, prog: 0 } };
+  if (!W.ev) {
+    W.ev = makeStand();
+    W.trees = W.trees.filter(t => t.ch >= 0 || (dist(t.x, t.y, STAND.x, STAND.y) > 80 && dist(t.x, t.y, STAND.zx, STAND.zy) > 85));   /* room for the stand */
+  }
+  W.ev.exType = S.ch[1].unlocked ? 'jam' : null;
+  if (running && !EV.shown) {   /* once per session, as soon as the player is in the game */
+    EV.shown = true;
+    setTimeout(() => { banner(L('Ханука!'), L('Пончиковая открылась у рынка')); Sfx.play('unlock'); }, 900);
+  }
+  /* holiday tasks pay out by themselves */
+  EV_TASKS.forEach(([n, ears], i) => {
+    if (S.ev.got[i] || S.ev.sold < n) return;
+    S.ev.got[i] = 1; S.gbuy = (S.gbuy | 0) + ears;
+    const cash = Math.round(Math.max(500, incomeNow() * 120 * (i + 1)));
+    giftMoney(cash);
+    banner('🕎 ' + L('Задание Хануки!'), '+' + ears + ' 🌟 · +$' + fmt(cash)); fxConfetti(P.x, P.y - 40, 40); Sfx.play('unlock');
+    saveGame();
+  });
+  const b = $('bEvent'); if (b) b.style.display = '';
+}
+function evSold(t) { if (t === 'sufgan' && S.ev && EV.on) S.ev.sold++; }
+function openEvent() {
+  const n = EV.night;
+  let h = '<div class="evhero">🕎 <b>' + L('Ночь ') + n + L(' из 8') + '</b></div>' +
+    '<p class="how">' + L('Праздник огней! Каждый вечер на ханукии у рынка загорается новая свеча.') + '</p>' +
+    '<p class="how">' + L('Пончиковая у рынка печёт суфганийот из муки') + (S.ch[1].unlocked ? L(' и джема') : '') + L('. Помощники сами приносят продукты, а ты продаёшь пончики на рынке: сейчас один стоит $') + fmt(ITEMS.sufgan.v) + '.</p>' +
+    '<div class="dsec">' + L('Задания Хануки') + '</div>';
+  EV_TASKS.forEach(([target, ears], i) => {
+    const got = S.ev.got[i], f = clamp(S.ev.sold / target, 0, 1);
+    h += '<div class="dq' + (got ? ' cl' : '') + '"><div class="ic">🍩</div><div class="mid"><div class="nm">' + L('Продай пончики') + '</div><div class="bar"><i style="width:' + (f * 100) + '%"></i></div><div class="ef">' + Math.min(S.ev.sold, target) + ' / ' + target + '</div></div>' +
+      (got ? '<span class="dok">✓</span>' : '<span class="drew">+' + ears + ' 🌟</span>') + '</div>';
+  });
+  showModal('🕎 ' + L('Ханука'), h, [{ label: L('Закрыть'), cls: 'main' }]);
 }
 
 /* >>> 45_daily.js */
@@ -4373,7 +4560,7 @@ window.addEventListener('pagehide', () => { saveGame(); cloudPush(true); boardPu
 
 if (/[?&]debug/.test(location.search)) {
   window.__g = {
-    get S() { return S; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval, drawItem, drawPerson, syncWorkers, notifPlan, notifSchedule, notifClear, giftTime, notifAsk, Sfx, pSpeed, pCap, cSpeed, cCap, wSpeed, wCap, openAch, achCheck, achCount, achAllDone, buzz, Cloud, Board, cloudInit, openBoard, xferMake, xferAsk, cleanName, openDaily, dailyState, dq, claimDaily, claimQuest, dayKey,
+    get S() { return S; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval, drawItem, drawPerson, syncWorkers, EV, evTick, openEvent, allProcs, notifPlan, notifSchedule, notifClear, giftTime, notifAsk, Sfx, pSpeed, pCap, cSpeed, cCap, wSpeed, wCap, openAch, achCheck, achCount, achAllDone, buzz, Cloud, Board, cloudInit, openBoard, xferMake, xferAsk, cleanName, openDaily, dailyState, dq, claimDaily, claimQuest, dayKey,
     update, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
     saveGame, setShop, sinkFor, pCap, wCap, priceMult, applyBoost, spawnCrate, openMenu, openPrestige, applyOffline,
     setPaused: v => { paused = v; }, setRunning: v => { running = v; },

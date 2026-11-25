@@ -58,6 +58,7 @@ function openMenu() {
     L('<p class="how">Стой на плите, пока она наполнится. Бонус-ящики дают ускорения. Прогресс сохраняется сам.</p>') +
     L('<p class="stat">Всего заработано: <b>$') + fmt(S.totalEarned) + L('</b><br>Время в игре: <b>') + fmtDur(S.time) + L('</b><br>Золотых колосьев: <b>') + S.gold + L('</b><br>Сохранение: <b>') + cloudLine() + '</b></p>',
     [
+      ...(Monet.mode === 'demo' ? [{ label: EV.preview ? L('Выключить предпросмотр Хануки') : '🕎 ' + L('Предпросмотр Хануки (видишь только ты)'), fn: () => { EV.preview = !EV.preview; EV.shown = false; evTick(); } }] : []),
       { label: '🏆 ' + L('Достижения') + ' ' + achCount().join('/'), fn: () => setTimeout(openAch, 0) },
       { label: L('Таблица лидеров'), fn: () => setTimeout(openBoard, 0) },
       ...(xferOn() ? [{ label: L('Перенести на другой телефон'), fn: () => setTimeout(xferMake, 0) }, { label: L('У меня есть код'), fn: () => setTimeout(xferAsk, 0) }] : []),
@@ -350,6 +351,7 @@ function updateChips() {
 
 /* ---------- per-frame ---------- */
 function uiSlow() {
+  evTick();
   dailyTick();
   achCheck();
   setText('rate', '+' + fmt(inc.rate) + L('/с'));
@@ -386,6 +388,7 @@ function uiInit() {
   $('bClose').addEventListener('click', () => setShop(false));
   $('bSound').addEventListener('click', () => { Sfx.init(); toggleSound(); });
   $('bMenu').addEventListener('click', () => { Sfx.init(); openMenu(); });
+  $('bEvent').addEventListener('click', () => { Sfx.init(); openEvent(); });
   $('modal').addEventListener('click', e => { if (e.target === $('modal')) hideModal(); });
   $('tabs').addEventListener('click', e => {
     const b = e.target.closest('.tab'); if (!b) return;

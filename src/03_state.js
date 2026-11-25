@@ -4,6 +4,7 @@ const BO = { speed: 0, income: 0, grow: 0, work: 0, ad: 0 };   /* runtime boosts
 
 const ITEM_CHAIN = {};
 CHAINS.forEach((c, i) => { ITEM_CHAIN[c.crop] = { ch: i, st: 0 }; ITEM_CHAIN[c.it1] = { ch: i, st: 1 }; ITEM_CHAIN[c.it2] = { ch: i, st: 2 }; });
+ITEM_CHAIN.sufgan = { ch: -1, st: 2 };   /* event product: sold at the market, no district */
 
 function newState() {
   return {
@@ -19,6 +20,7 @@ function newState() {
     prem: {}, gbuy: 0, name: '',
     life: {}, ach: {},                    /* lifetime counters and unlocked achievements (kept on a new farm) */
     vib: true, music: true, notif: true, notifAsked: false,
+    ev: null,                             /* seasonal event progress: { id, sold, got[], stand } */
     daily: { last: '', streak: 0, qday: '', q: [], bonus: false },   /* login streak + today's quests (kept on a new farm) */                    /* paid: permanent x2 income flag, ears bought for the Golden shop */                  /* golden-ear shop: levels and ears spent (the income bonus counts all ears) */   /* % of each district's harvest sold as crop / product 1 / product 2 */
     autoRate: 0, sound: true, intro: false,
   };

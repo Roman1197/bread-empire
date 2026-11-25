@@ -54,7 +54,8 @@ function giftMoney(v) { S.money += v; S.totalEarned += v; S.runEarned += v; }
 /* the market refuses goods that a workshop is meant to process, unless that workshop's input is full (overflow valve) */
 /* workshops that use t as their second ingredient and want more of it now */
 function exNeed(t) {
-  for (const row of W.procs) for (const pr of row) {
+  for (const pr of allProcs()) {
+    if (pr.ev && t === pr.inType && pr.st.in < 24) return pr;   /* holiday stand: keep some flour there */
     if (pr.exType !== t || !pr.st.built) continue;
     if (pr.st.in2 < 24) return pr;   /* keep a small buffer; the rest of it goes down its own chain */
   }
@@ -115,7 +116,7 @@ function doSell(a, force) {
   const m = W.market, v = ITEMS[it.t].v * priceMult() * fairMult(it.t);
   addMoney(v, a);
   if (a.isP) orderProgress(it.t);
-  S.stats.sold++; dq('sell', 1, it.t); S.stats.soldBy[it.t] = (S.stats.soldBy[it.t] | 0) + 1;
+  S.stats.sold++; dq('sell', 1, it.t); evSold(it.t); S.stats.soldBy[it.t] = (S.stats.soldBy[it.t] | 0) + 1;
   m.bounce = 1; m.pend += v; m.pendN++;
   const top = stackTop(a);
   fly(it.t, top.x, top.y, { x: m.x, y: m.y - 30 }, 0);
@@ -178,7 +179,22 @@ function updateFields(dt) {
 }
 
 /* ---------- workshops ---------- */
+function updateStand(dt) {   /* holiday doughnut stand: flour (+ jam) -> doughnuts */
+  const pr = W.ev; if (!pr) return;
+  const st = pr.st;
+  if (pr.spawn < 1) pr.spawn = Math.min(1, pr.spawn + dt * 2.2);
+  pr.pulse = Math.max(0, pr.pulse - dt * 4);
+  const ok = () => st.in >= 1 && (!pr.exType || st.in2 >= 1) && st.out < pr.outCap;
+  pr.working = ok();
+  if (pr.working) {
+    st.prog += dt * 1.2 * pval('pproc');
+    while (st.prog >= 1 && ok()) { st.prog -= 1; st.in -= 1; if (pr.exType) st.in2 -= 1; st.out += 1; dq('make', 1, 'sufgan'); pr.pulse = 1; }
+    if (!ok()) st.prog = Math.min(st.prog, 0.99);
+  }
+  pr.full = st.out >= pr.outCap ? 1 : 0;
+}
 function updateProcs(dt) {
+  updateStand(dt);
   for (let i = 0; i < CHAINS.length; i++) for (let k = 0; k < 2; k++) {
     const pr = W.procs[i][k], st = pr.st;
     if (pr.spawn < 1) pr.spawn = Math.min(1, pr.spawn + dt * 2.2);
@@ -327,7 +343,7 @@ function updateZones(dt) {
     }
     return;
   }
-  for (const row of W.procs) for (const pr of row) {
+  for (const pr of allProcs()) {
     if (!pr.st.built || dist(P.x, P.y, pr.zx, pr.zy) >= pr.zr) continue;
     P.zone = pr;
     const moved = transfer(P, dt, () => doDeposit(P, pr) || doCollect(P, pr), 0.05);
@@ -498,6 +514,7 @@ function orderTypes() {
     if (S.ch[i].procs[0].built) out.push([c.it1, 2 * w]);
     if (S.ch[i].procs[1].built) out.push([c.it2, 3 * w]);
   });
+  if (W.ev) out.push(['sufgan', 10]);   /* everyone wants doughnuts at Hanukkah */
   return out.filter(([t]) => !W.orders.some(o => o.t === t && o.st !== 'out'));
 }
 function newOrder() {
@@ -557,7 +574,7 @@ function doSellOrder(a, o) {
   if (!it) return false;
   const v = ITEMS[it.t].v * priceMult() * fairMult(it.t);
   addMoney(v, a);
-  S.stats.sold++; dq('sell', 1, it.t); S.stats.soldBy[it.t] = (S.stats.soldBy[it.t] | 0) + 1;
+  S.stats.sold++; dq('sell', 1, it.t); evSold(it.t); S.stats.soldBy[it.t] = (S.stats.soldBy[it.t] | 0) + 1;
   const top = stackTop(a);
   fly(it.t, top.x, top.y, { x: o.x, y: o.y - 34 }, 0);
   Sfx.play('coin', 1.15);
@@ -788,6 +805,7 @@ function doPrestige() {
   S.prem = Object.assign({}, old.prem || {}); S.gbuy = old.gbuy | 0;   /* purchases are never lost */
   if (old.daily) S.daily = old.daily;
   S.name = old.name || '';
+  S.ev = old.ev || null;
   S.life = old.life || {}; S.ach = old.ach || {}; S.vib = old.vib !== false; S.music = old.music !== false; S.notif = old.notif !== false; S.notifAsked = !!old.notifAsked;
   S.money = pval('pstart');
   S.totalEarned = old.totalEarned; S.time = old.time;

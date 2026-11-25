@@ -198,6 +198,8 @@ body.shop #bAdHud,body.intro #bAdHud{display:none}
 .tiers{display:inline-flex;gap:3px;vertical-align:middle;margin-inline-start:4px}
 .tiers i{width:7px;height:7px;border-radius:50%;background:#d4dfca}
 .tiers i.on{background:var(--sun-d)}
+.evhero{text-align:center;font-size:34px;margin:0 0 6px}
+.evhero b{display:block;font:900 15px var(--f-d);color:var(--ink2)}
 .langs{display:flex;gap:6px;margin:4px 0 12px}
 .langs .lg{flex:1;padding:9px 4px;border-radius:12px;background:#e3edd9;font-weight:900;font-size:13.5px;color:var(--ink)}
 .langs .lg.on{background:var(--leaf);color:#fff}
@@ -232,6 +234,7 @@ body.intro #hud,body.intro #bShop,body.intro #hint{visibility:hidden}
   <div class="row">
     <div id="moneyBox"><i class="coin"></i><div><b id="money">0</b><span id="rate">+0/с</span></div></div>
     <div class="sp"></div>
+    <button id="bEvent" class="rbtn" aria-label="Ханука" style="display:none">🕎</button>
     <button id="bDaily" class="rbtn" aria-label="Ежедневно" style="display:none">🎁</button>
     <button id="bSound" class="rbtn" aria-label="Звук">🔊</button>
     <button id="bMenu" class="rbtn" aria-label="Меню">☰</button>

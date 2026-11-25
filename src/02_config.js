@@ -23,6 +23,7 @@ const ITEMS = {
   sunflower: { n: L('Подсолнух'), v: 3600000 },
   seeds:     { n: L('Семечки'),   v: 12600000 },
   oil:       { n: L('Масло'),     v: 44000000 },
+  sufgan:    { n: L('Пончики'),   v: 60 },   /* Hanukkah event only; price follows progress (44_event.js) */
 };
 
 /* Each chain: field (crop) -> building 1 (crop -> it1) -> building 2 (it1 [+ ex2] -> it2) -> market */

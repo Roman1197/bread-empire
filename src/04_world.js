@@ -3,6 +3,7 @@ const W = { fields: [], procs: [], pads: [], trees: [], decor: [], market: null,
 let nextId = 1;
 
 function buildWorld() {
+  W.ev = null;   /* the event stand is re-made by evTick for the current save */
   const m = { x: 0, y: 0, w: 120, h: 44, zx: 0, zy: 80, zr: 62, bounce: 0, pend: 0, pendN: 0, pendT: 0, combo: 0, comboT: 0 };
   m.fp = { x0: -60, y0: -22, x1: 60, y1: 22 };
   W.market = m;

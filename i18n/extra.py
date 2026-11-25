@@ -66,3 +66,15 @@ EXTRA.update({
  'сегодня золотые колосья!': ('golden ears today!', 'היום שיבולי זהב!'),
  'Уведомления: включены': ('Notifications: on', 'התראות: פועלות'), 'Уведомления: выключены': ('Notifications: off', 'התראות: כבויות'),
 })
+EXTRA.update({
+ 'Пончики': ('Sufganiyot', 'סופגניות'), 'Пончиковая': ('Doughnut Stand', 'דוכן הסופגניות'),
+ 'Ханука!': ('Hanukkah!', 'חנוכה!'), 'Ханука': ('Hanukkah', 'חנוכה'), 'Пончиковая открылась у рынка': ('A doughnut stand opened by the market', 'דוכן סופגניות נפתח ליד השוק'),
+ 'Задание Хануки!': ('Hanukkah task done!', 'משימת חנוכה!'), 'Ночь ': ('Night ', 'לילה '), ' из 8': (' of 8', ' מתוך 8'),
+ 'Праздник огней! Каждый вечер на ханукии у рынка загорается новая свеча.': ('Festival of Lights! Every evening one more candle is lit on the hanukkiah by the market.', 'חג האורים! בכל ערב נדלק נר נוסף בחנוכייה שליד השוק.'),
+ 'Пончиковая у рынка печёт суфганийот из муки': ('The doughnut stand by the market makes sufganiyot from flour', 'דוכן הסופגניות שליד השוק מכין סופגניות מקמח'),
+ ' и джема': (' and jam', ' וריבה'),
+ '. Помощники сами приносят продукты, а ты продаёшь пончики на рынке: сейчас один стоит $': ('. Helpers bring the ingredients; you sell the doughnuts at the market. One is worth $', '. העוזרים מביאים את המצרכים, ואתם מוכרים את הסופגניות בשוק. כרגע אחת שווה $'),
+ 'Задания Хануки': ('Hanukkah tasks', 'משימות חנוכה'), 'Продай пончики': ('Sell sufganiyot', 'מכרו סופגניות'),
+ 'Выключить предпросмотр Хануки': ('Turn off Hanukkah preview', 'כיבוי תצוגה מקדימה של חנוכה'),
+ 'Предпросмотр Хануки (видишь только ты)': ('Hanukkah preview (only you see it)', 'תצוגה מקדימה של חנוכה (רק אתם רואים)'),
+})

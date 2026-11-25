@@ -93,6 +93,11 @@ function drawItem(c, t, x, y, s) {
       c.fillStyle = '#fff1dc'; rr(c, -3.5, -1, 7, 4.6, 1); c.fill();
       c.fillStyle = '#d9a441'; rr(c, -5.6, -6.6, 11.2, 3.4, 1.7); c.fill();
       break;
+    case 'sufgan':   /* doughnut with powdered sugar and a dot of jam */
+      ell(c, 0, 1.5, 7.2, 5.6, '#c97b3a'); ell(c, 0, 0.5, 6.6, 4.8, '#e09a52');
+      c.fillStyle = 'rgba(255,255,255,.9)'; for (const [sx, sy] of [[-3.5, -0.5], [-1, -2.6], [2.4, -1.8], [4, 0.6], [-2.2, 2], [1.5, 1.6]]) { c.beginPath(); c.arc(sx, sy, 0.9, 0, TAU); c.fill(); }
+      circ(c, 0, -0.4, 1.9, '#d3263f'); circ(c, -0.5, -0.9, 0.6, '#ff8fa0');
+      break;
     case 'cake':
       c.fillStyle = '#ff8fb8'; rr(c, -7, 0, 14, 6.5, 2); c.fill();
       c.fillStyle = '#fff2f6'; rr(c, -5.2, -4.6, 10.4, 5.8, 2); c.fill();
@@ -408,6 +413,7 @@ function drawProc(p, ghost) {
   else if (p.style === 'press') drawPress(c, p);
   else if (p.style === 'hives') drawHives(c, p);
   else if (p.style === 'vat') drawVat(c, p);
+  else if (p.style === 'stand') drawStand(c, p);
   else drawHouse(c, p);
   c.restore();
 }
@@ -593,7 +599,7 @@ function drawPadLabel(c, pd) {
   c.restore();
 }
 function drawProcBadge(c, p) {
-  const st = p.st, y = p.y + p.h / 2 - (p.style === 'windmill' ? 122 : p.style === 'house' ? 116 : p.style === 'vat' ? 138 : p.style === 'hives' ? 96 : 108);
+  const st = p.st, y = p.y + p.h / 2 - (p.style === 'windmill' ? 122 : p.style === 'house' ? 116 : p.style === 'vat' ? 138 : p.style === 'hives' ? 96 : p.style === 'stand' ? 92 : 108);
   const a = String(st.in), b = String(st.out), e = p.exType ? String(st.in2 | 0) : '';
   c.font = '900 12px ' + FONT;
   const wa = c.measureText(a).width, wb = c.measureText(b).width, we = p.exType ? c.measureText(e).width + 30 : 0;
@@ -628,6 +634,47 @@ function drawCart(c, w) {   /* wooden hand cart pushed in front of the helper */
   c.fillStyle = '#b07a43'; rr(c, x - 10, y - 16, 20, 10, 2.5); c.fill();
   c.fillStyle = '#8a5a2e'; c.fillRect(x - 10, y - 12, 20, 1.6);
   circ(c, x, y - 4, 4.5, '#3b2a1a'); circ(c, x, y - 4, 1.6, '#c9a26b');
+}
+const HANUK = { x: -138, y: -28 };
+function drawStand(c, p) {   /* little holiday stall, blue and white */
+  const x = p.x, by = p.y + p.h / 2;
+  shadow(c, x, by - 1, 52, 12);
+  c.fillStyle = '#c8954f'; rr(c, x - 40, by - 40, 80, 38, 4); c.fill();
+  c.fillStyle = '#a7773b'; c.fillRect(x - 40, by - 24, 80, 3);
+  for (let i = 0; i < 4; i++) drawItem(c, 'sufgan', x - 27 + i * 18, by - 30, 1.15);
+  c.fillStyle = '#7a5530'; c.fillRect(x - 38, by - 82, 4, 44); c.fillRect(x + 34, by - 82, 4, 44);
+  for (let i = 0; i < 6; i++) { c.fillStyle = i % 2 ? '#fff' : '#3d6fd6'; c.beginPath(); c.moveTo(x - 46 + i * 15.4, by - 70); c.lineTo(x - 46 + (i + 1) * 15.4, by - 70); c.lineTo(x - 46 + (i + 0.5) * 15.4, by - 60); c.closePath(); c.fill(); }
+  c.fillStyle = '#3d6fd6'; rr(c, x - 46, by - 86, 92, 17, 5); c.fill();
+  txt(c, '✡', x, by - 77, 12, '#fff', null);
+  if (p.working && Math.random() < 0.08) part(x + rnd(-20, 20), by - 46, { vy: -rnd(14, 26), life: 0.8, size: 3.5, color: 'rgba(255,255,255,.75)', kind: 'smoke', grow: 6 });
+}
+function drawHanukkiah(c) {   /* one more candle each night, shamash in the middle, flames flicker */
+  const x = HANUK.x, y = HANUK.y, n = EV.night;
+  shadow(c, x, y + 1, 26, 6);
+  c.fillStyle = '#d9a632'; rr(c, x - 4, y - 30, 8, 30, 2); c.fill(); rr(c, x - 14, y - 4, 28, 5, 2); c.fill();
+  c.strokeStyle = '#d9a632'; c.lineWidth = 3;
+  for (let k = 1; k <= 4; k++) { c.beginPath(); c.arc(x, y - 30, k * 6.5, 0, Math.PI); c.stroke(); }
+  for (let i = 0; i < 9; i++) {
+    const cx = x - 26 + i * 6.5, top = i === 4 ? y - 50 : y - 42;
+    c.fillStyle = i === 4 ? '#fff6d0' : '#f2f2ff'; c.fillRect(cx - 1.6, top, 3.2, 9);
+    const idx = i < 4 ? 8 - i : 8 - i + 1;   /* candles 1..8 from right to left, the shamash (index 4) always lit */
+    if (i === 4 || idx <= n) {
+      const fl = Math.sin(T.t * 14 + i * 1.7) * 0.6;
+      c.fillStyle = 'rgba(255,200,60,.35)'; c.beginPath(); c.arc(cx, top - 4, 5.5, 0, TAU); c.fill();
+      c.fillStyle = '#ffb11a'; c.beginPath(); c.ellipse(cx + fl * 0.4, top - 4, 1.8, 3.6 + fl, 0, 0, TAU); c.fill();
+      c.fillStyle = '#fff2a8'; c.beginPath(); c.ellipse(cx + fl * 0.3, top - 3.2, 0.8, 1.8, 0, 0, TAU); c.fill();
+    }
+  }
+}
+function drawBunting(c) {   /* blue and white flags over the market while the event runs */
+  const m = W.market, y0 = m.y - 98;
+  c.strokeStyle = 'rgba(80,70,60,.6)'; c.lineWidth = 1.2;
+  c.beginPath(); c.moveTo(m.x - 70, y0); c.quadraticCurveTo(m.x, y0 + 16, m.x + 70, y0); c.stroke();
+  for (let i = 0; i < 9; i++) {
+    const t = (i + 0.5) / 9, fx = m.x - 70 + t * 140, fy = y0 + 16 * 2 * t * (1 - t) * 2;
+    c.fillStyle = i % 2 ? '#fff' : '#3d6fd6';
+    c.beginPath(); c.moveTo(fx - 5, fy); c.lineTo(fx + 5, fy); c.lineTo(fx, fy + 9); c.closePath(); c.fill();
+  }
 }
 function drawMgrTag(c, w) {   /* gold tie badge, plus the product he is working on */
   const y = w.y - 58;
@@ -731,7 +778,7 @@ function render() {
   /* ground-level plates */
   drawZonePlate(c, W.market, P.zone === W.market, null, null);
   drawItem(c, 'coin', W.market.zx, W.market.zy - 3, 1.5);
-  for (const row of W.procs) for (const pr of row) if (pr.st.built) drawZonePlate(c, pr, P.zone === pr, pr.inType, pr.outType, pr.exType);
+  for (const pr of allProcs()) if (pr.st.built) drawZonePlate(c, pr, P.zone === pr, pr.inType, pr.outType, pr.exType);
   for (const f of W.fields) if (S.ch[f.ch].unlocked && inView((f.x0 + f.x1) / 2, (f.y0 + f.y1) / 2, 260)) drawField(f);
   for (const pd of W.pads) drawPadPlate(c, pd);
 
@@ -745,6 +792,7 @@ function render() {
     }
     if (CHAINS[i].cover && !S.ch[i].unlocked) drawList.push({ y: CHAINS[i].cover.y1 + 40, k: 6, o: i });
   }
+  if (W.ev) { drawList.push({ y: W.ev.y + W.ev.h / 2, k: 1, o: W.ev }); drawList.push({ y: HANUK.y, k: 8, o: null }); }
   for (const pd of W.pads) if (pd.kind === 'build' && pd.shown > 0.05) { const pr = W.procs[pd.ch][pd.k]; drawList.push({ y: pr.y + pr.h / 2, k: 2, o: pr }); }
   drawList.push({ y: W.market.y + W.market.h / 2, k: 3, o: W.market });
   drawList.push({ y: P.y, k: 4, o: P });
@@ -762,13 +810,15 @@ function render() {
       case 4: if (hasTractor()) { drawTractor(c, P); const y0 = P.y; P.y -= 12; drawPerson(c, P, { body: '#2f8f5b', trim: '#1f6e44', hat: 'straw', pants: '#3b5ba5', pill: true }); P.y = y0; } else drawPerson(c, P, { body: '#2f8f5b', trim: '#1f6e44', hat: 'straw', pants: '#3b5ba5', pill: true }); drawSlash(c, P); break;
       case 5: { const ch = CHAINS[e.o.ch]; if ((e.o.role === 'c1' || e.o.role === 'c2') && hasCarts()) drawCart(c, e.o); if (e.o.role === 'm') { drawPerson(c, e.o, { s: 0.95, body: '#34445c', hatc: '#ffd23f', hatd: '#00000033', pants: '#252c38', skin: SKINS[e.o.id % 4] }); drawMgrTag(c, e.o); break; } drawPerson(c, e.o, { s: 0.88, body: ch.vest, hatc: e.o.role === 'h' ? '#f2c230' : e.o.role === 'c1' ? '#47a7ff' : '#a56cf0', hatd: '#00000033', pants: '#4a4f66', skin: SKINS[e.o.id % 4] }); break; }
       case 6: drawCoverSign(c, e.o); break;
+      case 8: drawHanukkiah(c); break;
       case 7: drawPerson(c, e.o, { s: 0.9, body: e.o.col, pants: '#4a4f66', skin: SKINS[e.o.skin], hatc: e.o.col, hatd: '#00000033' }); break;
       case 8: drawCrate(c, e.o); break;
     }
   }
   /* overlay in world space */
   for (const pd of W.pads) drawPadLabel(c, pd);
-  for (const row of W.procs) for (const pr of row) if (pr.st.built && pr.spawn >= 1) drawProcBadge(c, pr);
+  for (const pr of allProcs()) if (pr.st.built && pr.spawn >= 1) drawProcBadge(c, pr);
+  if (W.ev) drawBunting(c);
   for (const o of W.orders) drawOrderBubble(c, o);
   if (FAIR.left > 0) {   /* fair flag over the market */
     const m = W.market, y = m.y - 112 + Math.sin(T.t * 3) * 3;
