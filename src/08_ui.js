@@ -62,6 +62,8 @@ function openMenu() {
       { label: L('Таблица лидеров'), fn: () => setTimeout(openBoard, 0) },
       ...(xferOn() ? [{ label: L('Перенести на другой телефон'), fn: () => setTimeout(xferMake, 0) }, { label: L('У меня есть код'), fn: () => setTimeout(xferAsk, 0) }] : []),
       { label: on ? L('Звук: включён') : L('Звук: выключен'), keep: true, fn: () => { toggleSound(); openMenu(); } },
+      { label: S.music !== false ? L('Музыка: включена') : L('Музыка: выключена'), keep: true, fn: () => { Sfx.init(); S.music = S.music === false; Sfx.music(S.music); saveGame(); openMenu(); } },
+      ...(canBuzz() ? [{ label: S.vib !== false ? L('Вибрация: включена') : L('Вибрация: выключена'), keep: true, fn: () => { S.vib = S.vib === false; if (S.vib) buzz('ok'); saveGame(); openMenu(); } }] : []),
       { label: L('Сбросить прогресс'), cls: 'danger', fn: () => setTimeout(confirmReset, 0) },
       { label: L('Закрыть'), cls: 'main' },
     ]);

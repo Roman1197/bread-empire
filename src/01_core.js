@@ -43,6 +43,7 @@ function fmtDur(sec) {
 /* ---- Sound (tiny WebAudio synth, no assets) ---- */
 /* short vibrations on phones (Capacitor Haptics in the app, navigator.vibrate in Android browsers; iPhone browsers have none) */
 const VIB = { tap: 10, ok: [12, 50, 18], big: [25, 60, 35, 60, 50] };
+const canBuzz = () => !!(navigator.vibrate || (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()));
 function buzz(kind) {
   try {
     if (typeof S === 'undefined' || !S || S.vib === false) return;
@@ -63,6 +64,7 @@ const Sfx = (() => {
       master = ac.createGain();
       master.gain.value = 0.26;
       master.connect(ac.destination);
+      setTimeout(() => music(), 0);
     } catch (e) { ac = null; }
   }
   function tone(f, d, type, vol, f2, delay) {
@@ -93,12 +95,60 @@ const Sfx = (() => {
     whoosh: () => tone(200, 0.2, 'sine', 0.1, 600),
   };
   const gap = { pop: 28, coin: 45, drop: 40, tick: 55, buy: 80, unlock: 200, goal: 200, boost: 200, err: 250, whoosh: 120 };
+  const VIBMAP = { unlock: 'big', goal: 'ok', buy: 'ok', boost: 'ok', err: 'tap' };
   function play(n, p) {
-    if (!ac || !on) return;
     const now = performance.now();
     if (now - (last[n] || 0) < (gap[n] || 50)) return;
     last[n] = now;
+    if (VIBMAP[n]) buzz(VIBMAP[n]);   /* vibration has its own switch, independent of sound */
+    if (!ac || !on) return;
     if (defs[n]) defs[n](p || 1);
   }
-  return { init, play, set: v => { on = !!v; } };
+
+  /* ---- background music: a quiet generated loop (C – G – Am – F), never the same twice ---- */
+  let mGain = null, mWant = false, mRun = false, mNext = 0, mStep = 0, mTimer = 0, seed = 7;
+  const CHORDS = [[48, 60, 64, 67], [43, 59, 62, 67], [45, 60, 64, 69], [41, 60, 65, 69]];
+  const PENTA = [72, 74, 76, 79, 81, 84, 86];
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  const rnd2 = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  let mel = 3;
+  function note(m, t, d, type, vol) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(hz(m), t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g); g.connect(mGain); o.start(t); o.stop(t + d + 0.05);
+  }
+  function mTick() {
+    if (!mRun || !ac) return;
+    const e8 = 60 / 88 / 2;   /* eighth notes at 88 bpm */
+    try {
+      while (mNext < ac.currentTime + 0.4) {
+        const ch = CHORDS[Math.floor(mStep / 8) % 4], s = mStep % 8, t = mNext;
+        if (s === 0 || s === 4) note(ch[0] - 12, t, e8 * 3.6, 'triangle', 0.5);
+        note(ch[1 + (s % 3)], t, e8 * 1.6, 'sine', s % 2 ? 0.13 : 0.18);
+        if (s % 2 === 0 && rnd2() < 0.55) {
+          mel = Math.max(0, Math.min(PENTA.length - 1, mel + Math.round((rnd2() - 0.5) * 3)));
+          note(PENTA[mel], t, e8 * (rnd2() < 0.3 ? 3.5 : 1.8), 'triangle', 0.16);
+        }
+        mNext += e8; mStep++;
+      }
+    } catch (e) { /* audio hiccup: try again next tick */ }
+  }
+  function music(v) {
+    if (v !== undefined) mWant = !!v;
+    const go = mWant && on && !!ac && !document.hidden;
+    if (go === mRun) return;
+    mRun = go;
+    if (go) {
+      if (!mGain) { mGain = ac.createGain(); mGain.gain.value = 0.11; mGain.connect(master); }
+      mGain.gain.cancelScheduledValues(ac.currentTime); mGain.gain.setValueAtTime(0.11, ac.currentTime);
+      mNext = ac.currentTime + 0.12; mTick(); mTimer = setInterval(mTick, 120);
+    } else {
+      clearInterval(mTimer);
+      if (mGain) mGain.gain.setTargetAtTime(0.0001, ac.currentTime, 0.15);
+    }
+  }
+  return { init, play, set: v => { on = !!v; music(); }, music, playing: () => mRun };
 })();

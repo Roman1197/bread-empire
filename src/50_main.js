@@ -115,7 +115,7 @@ function migrateSave(sv) {
 }
 function loadSave(sv) {
   S = newState(); mergeInto(S, sv); migrateSave(sv);
-  Sfx.set(S.sound); syncSoundBtn();
+  Sfx.set(S.sound); Sfx.music(S.music !== false); syncSoundBtn();
   resetRuntime(); buildWorld();
   UI.dm = S.money;
   setShop(false); camSnap(); cam.ox = cam.oy = 0;
@@ -179,7 +179,7 @@ function resetAll() {
   const keep = { prem: Object.assign({}, S.prem || {}), gbuy: S.gbuy | 0, name: S.name || '' };
   S = newState(); S.intro = true;
   S.prem = keep.prem; S.gbuy = keep.gbuy; S.name = keep.name;
-  Sfx.set(S.sound); syncSoundBtn();
+  Sfx.set(S.sound); Sfx.music(S.music !== false); syncSoundBtn();
   resetRuntime(); buildWorld();
   UI.dm = 0; UI.hintOn = true; $('hint').classList.remove('off');
   setShop(false); camSnap();
@@ -217,7 +217,7 @@ function boot(data) {
   S = newState();
   if (saved) { mergeInto(S, saved); migrateSave(saved); }
   localSaveAt = saved ? (saved.saved || 0) : 0;
-  Sfx.set(S.sound);
+  Sfx.set(S.sound); Sfx.music(S.music !== false);
   buildWorld();
   resize();
   makeGrass();
@@ -242,6 +242,7 @@ function boot(data) {
 }
 
 document.addEventListener('visibilitychange', () => {
+  Sfx.music();   /* music stops in the background */
   if (document.hidden) { hiddenAt = Date.now(); releaseInput(); saveGame(); cloudPush(true); boardPush(true); }
   else if (running && hiddenAt) { const away = (Date.now() - hiddenAt) / 1000; hiddenAt = 0; if (away > 45) applyOffline(away); }
 });
@@ -249,7 +250,7 @@ window.addEventListener('pagehide', () => { saveGame(); cloudPush(true); boardPu
 
 if (/[?&]debug/.test(location.search)) {
   window.__g = {
-    get S() { return S; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval, drawItem, drawPerson, syncWorkers, pSpeed, pCap, cSpeed, cCap, wSpeed, wCap, openAch, achCheck, achCount, buzz, Cloud, Board, cloudInit, openBoard, xferMake, xferAsk, cleanName, openDaily, dailyState, dq, claimDaily, claimQuest, dayKey,
+    get S() { return S; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval, drawItem, drawPerson, syncWorkers, Sfx, pSpeed, pCap, cSpeed, cCap, wSpeed, wCap, openAch, achCheck, achCount, buzz, Cloud, Board, cloudInit, openBoard, xferMake, xferAsk, cleanName, openDaily, dailyState, dq, claimDaily, claimQuest, dayKey,
     update, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
     saveGame, setShop, sinkFor, pCap, wCap, priceMult, applyBoost, spawnCrate, openMenu, openPrestige, applyOffline,
     setPaused: v => { paused = v; }, setRunning: v => { running = v; },

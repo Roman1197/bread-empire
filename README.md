@@ -80,6 +80,7 @@ node mix.js        # production mix routing and UI
 node cake.js       # cake = jam + flour (second ingredient)
 node orders.js     # customers with orders
 node next.js       # golden-ear shop, fairs, truffles = chocolate + honey
+node music.js      # background music and vibration switches
 node veh.js        # tractor and carts
 node ach.js        # achievements: tiers, ears, lifetime counters
 node fire.js       # app cloud via Firebase (mocked): backup, names, transfer code
