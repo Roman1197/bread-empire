@@ -20,6 +20,7 @@ const ACHF = [
 ];
 const achId = (f, i) => f.id + '_' + i;
 const achDone = (f, i) => !!(S.ach && S.ach[achId(f, i)]);
+function achAllDone() { if (!S.ach) S.ach = {}; for (const f of ACHF) f.tiers.forEach((t, i) => { S.ach[achId(f, i)] = 1; }); }   /* tests: keep achievement ears out of their sums */
 const achCount = () => { let a = 0, b = 0; for (const f of ACHF) for (let i = 0; i < f.tiers.length; i++) { b++; if (achDone(f, i)) a++; } return [a, b]; };
 
 /* lifetime counters: fed from the same hook as the daily quests */

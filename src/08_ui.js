@@ -63,6 +63,7 @@ function openMenu() {
       ...(xferOn() ? [{ label: L('Перенести на другой телефон'), fn: () => setTimeout(xferMake, 0) }, { label: L('У меня есть код'), fn: () => setTimeout(xferAsk, 0) }] : []),
       { label: on ? L('Звук: включён') : L('Звук: выключен'), keep: true, fn: () => { toggleSound(); openMenu(); } },
       { label: S.music !== false ? L('Музыка: включена') : L('Музыка: выключена'), keep: true, fn: () => { Sfx.init(); S.music = S.music === false; Sfx.music(S.music); saveGame(); openMenu(); } },
+      ...(notifPlug() ? [{ label: S.notif !== false ? L('Уведомления: включены') : L('Уведомления: выключены'), keep: true, fn: () => { S.notif = S.notif === false; if (!S.notif) notifClear(); else { S.notifAsked = false; notifAsk(); } saveGame(); openMenu(); } }] : []),
       ...(canBuzz() ? [{ label: S.vib !== false ? L('Вибрация: включена') : L('Вибрация: выключена'), keep: true, fn: () => { S.vib = S.vib === false; if (S.vib) buzz('ok'); saveGame(); openMenu(); } }] : []),
       { label: L('Сбросить прогресс'), cls: 'danger', fn: () => setTimeout(confirmReset, 0) },
       { label: L('Закрыть'), cls: 'main' },

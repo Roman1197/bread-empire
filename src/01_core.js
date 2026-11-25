@@ -49,7 +49,7 @@ function buzz(kind) {
     if (typeof S === 'undefined' || !S || S.vib === false) return;
     const C = window.Capacitor, H = C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.Haptics;
     if (H) { H.impact({ style: kind === 'big' ? 'HEAVY' : kind === 'ok' ? 'MEDIUM' : 'LIGHT' }); return; }
-    if (navigator.vibrate) navigator.vibrate(VIB[kind] || 10);
+    if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(VIB[kind] || 10);   /* browsers refuse before the first tap */
   } catch (e) { /* no vibration here */ }
 }
 const Sfx = (() => {

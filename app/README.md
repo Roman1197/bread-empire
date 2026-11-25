@@ -69,6 +69,10 @@ Without this the app still works, but saves stay on the phone and there is no le
 
 What players get: the save is backed up to the cloud and restored after a restart; on a new phone they move the game with an 8-character code (valid 24 hours, works once); a global leaderboard of all app players.
 
+## 3c. Notifications and vibration (nothing to set up)
+
+The app plans two reminders on the phone itself when the player leaves the game: "your farm earned $X" after 3 hours, and "your daily gift is waiting" at 18:00 (or 10:00 next day). They are cancelled when the player comes back. Android asks for notification permission once, after the tutorial. Players can turn notifications, music and vibration off in the menu. Plugins: `@capacitor/local-notifications`, `@capacitor/haptics` (already in `package.json`).
+
 ## 4. Signing for Google Play
 
 Google Play needs a signed `.aab` file. The workflow builds one automatically once these four repository secrets exist (GitHub → Settings → Secrets and variables → Actions):

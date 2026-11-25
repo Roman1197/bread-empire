@@ -16,7 +16,7 @@ const check = (ok, name, info) => { if (!ok) fails++; console.log((ok ? 'PASS ' 
 
   // ---- perks
   const r1 = await p.evaluate(() => {
-    const g = __g, S = g.S; g.setPaused(true);
+    const g = __g, S = g.S; g.setPaused(true); g.achAllDone(); S.daily.last = g.dayKey();
     S.gold = 10;
     const cap0 = g.pCap();
     const a = g.buyPerk('pbag'), b = g.buyPerk('pbag');   // 2 + 4

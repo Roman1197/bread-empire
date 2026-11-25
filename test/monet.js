@@ -43,6 +43,7 @@ const MOCK = () => {
   const start = async (p, url) => {
     await p.goto(url, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(500);
     await p.click('#bPlay', { force: true }); await p.waitForTimeout(300);
+    await p.evaluate(() => { __g.achAllDone(); __g.S.daily.last = __g.dayKey(); });
     await p.evaluate(() => { const S = __g.S; S.ch[0].procs[0].built = true; S.ch[0].procs[1].built = true; S.ch[1].unlocked = true; });
     await p.waitForTimeout(400);
   };

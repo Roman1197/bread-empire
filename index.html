@@ -324,7 +324,7 @@ function buzz(kind) {
     if (typeof S === 'undefined' || !S || S.vib === false) return;
     const C = window.Capacitor, H = C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.Haptics;
     if (H) { H.impact({ style: kind === 'big' ? 'HEAVY' : kind === 'ok' ? 'MEDIUM' : 'LIGHT' }); return; }
-    if (navigator.vibrate) navigator.vibrate(VIB[kind] || 10);
+    if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(VIB[kind] || 10);   /* browsers refuse before the first tap */
   } catch (e) { /* no vibration here */ }
 }
 const Sfx = (() => {
@@ -817,7 +817,14 @@ const I18N = {
 "Музыка: включена": "Music: on",
 "Музыка: выключена": "Music: off",
 "Вибрация: включена": "Vibration: on",
-"Вибрация: выключена": "Vibration: off"
+"Вибрация: выключена": "Vibration: off",
+"Ферма работает без тебя": "Your farm is working without you",
+"Команда уже заработала $": "Your team has already earned $",
+". Загляни забрать!": ". Come and collect it!",
+"Ежедневный подарок ждёт": "Your daily gift is waiting",
+"сегодня золотые колосья!": "golden ears today!",
+"Уведомления: включены": "Notifications: on",
+"Уведомления: выключены": "Notifications: off"
 },
   he: {
 " ч ": " ש׳ ",
@@ -1154,7 +1161,14 @@ const I18N = {
 "Музыка: включена": "מוזיקה: פועלת",
 "Музыка: выключена": "מוזיקה: כבויה",
 "Вибрация: включена": "רטט: פועל",
-"Вибрация: выключена": "רטט: כבוי"
+"Вибрация: выключена": "רטט: כבוי",
+"Ферма работает без тебя": "החווה עובדת גם בלעדיכם",
+"Команда уже заработала $": "הצוות כבר הרוויח $",
+". Загляни забрать!": ". בואו לאסוף!",
+"Ежедневный подарок ждёт": "המתנה היומית מחכה",
+"сегодня золотые колосья!": "היום שיבולי זהב!",
+"Уведомления: включены": "התראות: פועלות",
+"Уведомления: выключены": "התראות: כבויות"
 },
 };
 
@@ -1329,7 +1343,7 @@ function newState() {
     perk: {}, gspent: 0,
     prem: {}, gbuy: 0, name: '',
     life: {}, ach: {},                    /* lifetime counters and unlocked achievements (kept on a new farm) */
-    vib: true, music: true,
+    vib: true, music: true, notif: true, notifAsked: false,
     daily: { last: '', streak: 0, qday: '', q: [], bonus: false },   /* login streak + today's quests (kept on a new farm) */                    /* paid: permanent x2 income flag, ears bought for the Golden shop */                  /* golden-ear shop: levels and ears spent (the income bonus counts all ears) */   /* % of each district's harvest sold as crop / product 1 / product 2 */
     autoRate: 0, sound: true, intro: false,
   };
@@ -2482,7 +2496,7 @@ function doPrestige() {
   S.prem = Object.assign({}, old.prem || {}); S.gbuy = old.gbuy | 0;   /* purchases are never lost */
   if (old.daily) S.daily = old.daily;
   S.name = old.name || '';
-  S.life = old.life || {}; S.ach = old.ach || {}; S.vib = old.vib !== false; S.music = old.music !== false;
+  S.life = old.life || {}; S.ach = old.ach || {}; S.vib = old.vib !== false; S.music = old.music !== false; S.notif = old.notif !== false; S.notifAsked = !!old.notifAsked;
   S.money = pval('pstart');
   S.totalEarned = old.totalEarned; S.time = old.time;
   S.goal = 4;
@@ -3444,6 +3458,7 @@ function openMenu() {
       ...(xferOn() ? [{ label: L('Перенести на другой телефон'), fn: () => setTimeout(xferMake, 0) }, { label: L('У меня есть код'), fn: () => setTimeout(xferAsk, 0) }] : []),
       { label: on ? L('Звук: включён') : L('Звук: выключен'), keep: true, fn: () => { toggleSound(); openMenu(); } },
       { label: S.music !== false ? L('Музыка: включена') : L('Музыка: выключена'), keep: true, fn: () => { Sfx.init(); S.music = S.music === false; Sfx.music(S.music); saveGame(); openMenu(); } },
+      ...(notifPlug() ? [{ label: S.notif !== false ? L('Уведомления: включены') : L('Уведомления: выключены'), keep: true, fn: () => { S.notif = S.notif === false; if (!S.notif) notifClear(); else { S.notifAsked = false; notifAsk(); } saveGame(); openMenu(); } }] : []),
       ...(canBuzz() ? [{ label: S.vib !== false ? L('Вибрация: включена') : L('Вибрация: выключена'), keep: true, fn: () => { S.vib = S.vib === false; if (S.vib) buzz('ok'); saveGame(); openMenu(); } }] : []),
       { label: L('Сбросить прогресс'), cls: 'danger', fn: () => setTimeout(confirmReset, 0) },
       { label: L('Закрыть'), cls: 'main' },
@@ -4133,6 +4148,7 @@ function dailyInit() {
 /* every few seconds: new day, HUD button, first gift of the day pops up by itself */
 function dailyTick() {
   if (!S.daily) return;
+  if (running && dailyOn() && !S.notifAsked && notifPlug()) notifAsk();
   ensureQuests();
   const b = $('bDaily');
   b.style.display = dailyOn() ? '' : 'none';
@@ -4166,6 +4182,7 @@ const ACHF = [
 ];
 const achId = (f, i) => f.id + '_' + i;
 const achDone = (f, i) => !!(S.ach && S.ach[achId(f, i)]);
+function achAllDone() { if (!S.ach) S.ach = {}; for (const f of ACHF) f.tiers.forEach((t, i) => { S.ach[achId(f, i)] = 1; }); }   /* tests: keep achievement ears out of their sums */
 const achCount = () => { let a = 0, b = 0; for (const f of ACHF) for (let i = 0; i < f.tiers.length; i++) { b++; if (achDone(f, i)) a++; } return [a, b]; };
 
 /* lifetime counters: fed from the same hook as the daily quests */
@@ -4213,6 +4230,55 @@ function openAch() {
       (all ? '<span class="dok">✓</span>' : '<span class="drew">+' + ears + ' 🌟</span>') + '</div>';
   }
   showModal(L('Достижения'), h + '</div>', [{ label: L('Закрыть'), cls: 'main' }]);
+}
+
+/* >>> 47_notif.js */
+/* ===== 47 notifications (mobile app only): local reminders planned on the phone, no server =====
+   When the app goes to the background: "your farm earned $X" in 3 hours, and "the daily gift is waiting" at a
+   friendly hour. Both are cancelled when the player comes back. Uses @capacitor/local-notifications. */
+const NOTIF_IDS = [101, 102];
+const notifPlug = () => {
+  const C = window.Capacitor;
+  return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.LocalNotifications ? C.Plugins.LocalNotifications : null;
+};
+const notifOn = () => !!notifPlug() && S && S.notif !== false;
+/* ask Android/iOS for permission once, after the tutorial, not on the first screen */
+async function notifAsk() {
+  const N = notifPlug();
+  if (!N || S.notifAsked || !dailyOn()) return;
+  S.notifAsked = true; saveGame();
+  try { const p = await N.checkPermissions(); if (p && p.display !== 'granted') await N.requestPermissions(); } catch (e) { /* no permission: no reminders */ }
+}
+function atHour(d, h) { const x = new Date(d); x.setHours(h, 0, 0, 0); return x; }
+/* next good time for the gift reminder: 18:00 today if the gift is still open and that is 1 h+ away, else 10:00 tomorrow */
+function giftTime(now) {
+  if (dailyState().avail) { const e = atHour(now, 18); if (e - now > 3600e3) return e; }
+  const t = new Date(now); t.setDate(t.getDate() + 1); return atHour(t, 10);
+}
+function notifPlan(now) {
+  const list = [];
+  const gain = offlineGain(3 * 3600);
+  if (gain >= 100) list.push({ id: 101, title: L('Ферма работает без тебя'), body: L('Команда уже заработала $') + fmt(gain) + L('. Загляни забрать!'), schedule: { at: new Date(+now + 3 * 3600e3) } });
+  if (dailyOn()) {
+    const nd = dailyState().avail ? dailyState().day : (S.daily.streak % 7) + 1;
+    list.push({ id: 102, title: L('Ежедневный подарок ждёт') + ' 🎁', body: L('День ') + nd + L(' из 7') + (nd === 7 ? ' · ' + L('сегодня золотые колосья!') : ''), schedule: { at: giftTime(now) } });
+  }
+  return list;
+}
+async function notifSchedule() {
+  const N = notifPlug();
+  if (!N) return;
+  try {
+    await N.cancel({ notifications: NOTIF_IDS.map(id => ({ id })) });
+    if (!notifOn() || !running) return;
+    const list = notifPlan(new Date());
+    if (list.length) await N.schedule({ notifications: list });
+  } catch (e) { /* not allowed or not available: the game works without */ }
+}
+async function notifClear() {
+  const N = notifPlug();
+  if (!N) return;
+  try { await N.cancel({ notifications: NOTIF_IDS.map(id => ({ id })) }); } catch (e) { /* nothing planned */ }
 }
 
 /* >>> 48_fire.js */
@@ -4571,14 +4637,15 @@ function boot(data) {
 
 document.addEventListener('visibilitychange', () => {
   Sfx.music();   /* music stops in the background */
-  if (document.hidden) { hiddenAt = Date.now(); releaseInput(); saveGame(); cloudPush(true); boardPush(true); }
-  else if (running && hiddenAt) { const away = (Date.now() - hiddenAt) / 1000; hiddenAt = 0; if (away > 45) applyOffline(away); }
+  if (document.hidden) { hiddenAt = Date.now(); releaseInput(); saveGame(); cloudPush(true); boardPush(true); notifSchedule(); return; }
+  notifClear();   /* back in the game: no reminders needed */
+  if (running && hiddenAt) { const away = (Date.now() - hiddenAt) / 1000; hiddenAt = 0; if (away > 45) applyOffline(away); }
 });
 window.addEventListener('pagehide', () => { saveGame(); cloudPush(true); boardPush(true); });
 
 if (/[?&]debug/.test(location.search)) {
   window.__g = {
-    get S() { return S; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval, drawItem, drawPerson, syncWorkers, Sfx, pSpeed, pCap, cSpeed, cCap, wSpeed, wCap, openAch, achCheck, achCount, buzz, Cloud, Board, cloudInit, openBoard, xferMake, xferAsk, cleanName, openDaily, dailyState, dq, claimDaily, claimQuest, dayKey,
+    get S() { return S; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval, drawItem, drawPerson, syncWorkers, notifPlan, notifSchedule, notifClear, giftTime, notifAsk, Sfx, pSpeed, pCap, cSpeed, cCap, wSpeed, wCap, openAch, achCheck, achCount, achAllDone, buzz, Cloud, Board, cloudInit, openBoard, xferMake, xferAsk, cleanName, openDaily, dailyState, dq, claimDaily, claimQuest, dayKey,
     update, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
     saveGame, setShop, sinkFor, pCap, wCap, priceMult, applyBoost, spawnCrate, openMenu, openPrestige, applyOffline,
     setPaused: v => { paused = v; }, setRunning: v => { running = v; },

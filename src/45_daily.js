@@ -125,6 +125,7 @@ function dailyInit() {
 /* every few seconds: new day, HUD button, first gift of the day pops up by itself */
 function dailyTick() {
   if (!S.daily) return;
+  if (running && dailyOn() && !S.notifAsked && notifPlug()) notifAsk();
   ensureQuests();
   const b = $('bDaily');
   b.style.display = dailyOn() ? '' : 'none';

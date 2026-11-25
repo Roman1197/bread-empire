@@ -9,6 +9,7 @@ let x = fs.readFileSync(mf, 'utf8');
 const meta = '<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="' + cfg.admob.androidAppId + '"/>';
 if (/com\.google\.android\.gms\.ads\.APPLICATION_ID/.test(x)) x = x.replace(/<meta-data android:name="com\.google\.android\.gms\.ads\.APPLICATION_ID"[^>]*\/>/, meta);
 else x = x.replace(/<application([^>]*)>/, m => m + '\n        ' + meta);
+if (!/android\.permission\.POST_NOTIFICATIONS/.test(x)) x = x.replace(/<\/manifest>/, '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n</manifest>');   /* Android 13+: allow reminders */
 if (!/android:screenOrientation=/.test(x)) x = x.replace(/<activity\b/, '<activity android:screenOrientation="portrait"');
 fs.writeFileSync(mf, x);
 
