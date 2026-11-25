@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
-  const p = await (await b.newContext()).newPage();
+  const p = await (await b.newContext({ locale: 'ru-RU' })).newPage();
   await p.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   await p.goto('file:///home/claude/game/index.html?debug', { waitUntil: 'domcontentloaded' });
   await p.waitForTimeout(400);

@@ -49,25 +49,25 @@ function makePads(c, i) {
   if (i > 0) {
     addPad({
       id: 'u' + i, ch: i, kind: 'unlock', x: c.pads.unlock[0], y: c.pads.unlock[1], r: 42,
-      label: c.name, sub: 'Открыть район', cost: () => c.unlock,
+      label: c.name, sub: L('Открыть район'), cost: () => c.unlock,
       visible: () => !S.ch[i].unlocked && S.ch[i - 1].procs[1].built, buy: () => unlockChain(i),
     });
   }
   addPad({
     id: 'b1_' + i, ch: i, kind: 'build', k: 0, x: c.b1.zx, y: c.b1.zy, r: 44,
-    label: c.n1, sub: ITEMS[c.crop].n + ' → ' + ITEMS[c.it1].n, cost: () => c.cost1,
+    label: c.n1, sub: ITEMS[c.crop].n + '' + ARW + '' + ITEMS[c.it1].n, cost: () => c.cost1,
     visible: () => S.ch[i].unlocked && !S.ch[i].procs[0].built && (i > 0 || lvl('hh0') >= 1), buy: () => buildProc(i, 0),
   });
   addPad({
     id: 'b2_' + i, ch: i, kind: 'build', k: 1, x: c.b2.zx, y: c.b2.zy, r: 44,
-    label: c.n2, sub: ITEMS[c.it1].n + ' → ' + ITEMS[c.it2].n, cost: () => c.cost2,
+    label: c.n2, sub: ITEMS[c.it1].n + '' + ARW + '' + ITEMS[c.it2].n, cost: () => c.cost2,
     visible: () => S.ch[i].unlocked && S.ch[i].procs[0].built && !S.ch[i].procs[1].built, buy: () => buildProc(i, 1),
   });
   ['h', 'c1', 'c2'].forEach(role => {
     const id = hireId(role, i), R = ROLES[role], pp = c.pads[role];
     addPad({
       id: 'p' + id, ch: i, kind: 'hire', role, x: pp[0], y: pp[1], r: 30,
-      label: R.name, sub: () => 'Нанять ' + lvl(id) + '/' + R.max, cost: () => upgCost(id),
+      label: R.name, sub: () => L('Нанять ') + lvl(id) + '/' + R.max, cost: () => upgCost(id),
       visible: () => S.ch[i].unlocked && !upgMaxed(id) && upgVisible(UPGM[id]),
       buy: () => { buyUpg(id, true); },
     });
@@ -182,8 +182,8 @@ function buildProc(i, k) {
   fxPoof(pr.x, pr.y + pr.h / 2, 18); fxConfetti(pr.x, pr.y - 20, 26);
   FX.shake = 7;
   Sfx.play('unlock');
-  toast('Построено: ' + pr.name + '!', 'good');
-  if (pr.exType) setTimeout(() => toast(ITEMS[pr.outType].n + ' = ' + ITEMS[pr.inType].n.toLowerCase() + ' + ' + ITEMS[pr.exType].n.toLowerCase() + '. Вези ' + ITEMS[pr.exType].n.toLowerCase() + ' сюда!', 'good'), 1800);
+  toast(L('Построено: ') + pr.name + '!', 'good');
+  if (pr.exType) setTimeout(() => toast(ITEMS[pr.outType].n + ' = ' + ITEMS[pr.inType].n.toLowerCase() + ' + ' + ITEMS[pr.exType].n.toLowerCase() + L('. Вези ') + ITEMS[pr.exType].n.toLowerCase() + L(' сюда!'), 'good'), 1800);
 }
 function unlockChain(i) {
   S.ch[i].unlocked = true;
@@ -191,7 +191,7 @@ function unlockChain(i) {
   FX.shake = 10;
   Sfx.play('unlock');
   const c = CHAINS[i];
-  banner('Новый район!', c.name);
+  banner(L('Новый район!'), c.name);
   const f = W.fields[i];
   fxConfetti(f.cx, f.cy, 40);
 }

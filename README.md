@@ -20,6 +20,8 @@ Features: helpers (harvesters, couriers, loaders), customers with orders at the 
 ```
 src/00_head.html   HTML shell and CSS
 src/01_core.js     helpers, sound
+src/01_i18n.js     languages: Russian, English, Hebrew (right-to-left); L() translates
+src/01_i18n_dict.js generated dictionaries (from i18n/)
 src/02_config.js   world, items, chains, balance numbers
 src/03_state.js    save state, upgrades, production mix
 src/04_world.js    world layout: fields, workshops, pads, trees
@@ -30,6 +32,7 @@ src/08_ui.js       HUD, shop, leaderboard, modals
 src/40_monet.js    rewarded ads + premium shop (active in the mobile app; demo for the owner on Claude)
 src/50_main.js     loop, saving, cloud save, leaderboard sync, boot
 src/99_tail.html   closing tags
+i18n/              translations: keys.json, tr.py, gen.py (python3 i18n/gen.py)
 build.js           concatenates src/ into index.html (single self-contained file)
 test/              Playwright tests and the economy-simulation bot
 app/               mobile app (Capacitor): config, build scripts, icons, guide
@@ -74,7 +77,12 @@ node mix.js        # production mix routing and UI
 node cake.js       # cake = jam + flour (second ingredient)
 node orders.js     # customers with orders
 node next.js       # golden-ear shop, fairs, truffles = chocolate + honey
+node lang.js       # languages, right-to-left, no untranslated text
 node managers.js   # managers fill their district's orders
 node monet.js      # ads and purchases: hidden on web, demo mode, app mode with mocked plugins
 node bot.js 9000 0.12 q 1 600 '' '' all   # economy bot: time to build every district
 ```
+
+## Translations
+
+All Russian text in `src/` is wrapped in `L('...')`. To add a new text: write it in Russian with `L()`, add its English and Hebrew to `i18n/extra.py` (`EXTRA = {'Русский': ('English', 'עברית')}`), run `python3 i18n/gen.py`, then `node build.js`. `test/lang.js` fails if any Russian text shows up in English or Hebrew.

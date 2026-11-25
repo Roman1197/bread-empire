@@ -14,7 +14,7 @@ const MOCK = (opts) => `
     return null;
   } };`;
 async function open(b, opts, pre) {
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
+  const ctx = await b.newContext({ locale: 'ru-RU', viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   await ctx.addInitScript(MOCK(opts));
   if (pre) await ctx.addInitScript(pre);

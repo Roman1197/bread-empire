@@ -10,7 +10,7 @@ const UI = {
   },
   goalPulse() { const g = $('goal'); if (!g) return; g.classList.remove('done'); void g.offsetWidth; g.classList.add('done'); },
 };
-const TABS = [['hero', 'Герой'], ['farm', 'Ферма'], ['team', 'Команда'], ['biz', 'Бизнес'], ['gold', 'Золото'], ['prem', '💎 Магазин']];
+const TABS = [['hero', L('Герой')], ['farm', L('Ферма')], ['team', L('Команда')], ['biz', L('Бизнес')], ['gold', L('Золото')], ['prem', L('💎 Магазин')]];
 
 function setText(id, v) {
   if (UI.last[id] === v) return;
@@ -52,15 +52,16 @@ function hideModal() { $('modal').classList.remove('on'); }
 
 function openMenu() {
   const on = S.sound;
-  showModal('Меню',
-    '<p class="how"><b>Как играть.</b> Беги по полю: коса срезает спелый урожай. Неси его на рынок. Копи монеты и вставай на светящиеся плиты, чтобы строить, нанимать помощников и открывать районы. В «Улучшениях» всё качается за монеты.</p>' +
-    '<p class="how">Стой на плите, пока она наполнится. Бонус-ящики дают ускорения. Прогресс сохраняется сам.</p>' +
-    '<p class="stat">Всего заработано: <b>$' + fmt(S.totalEarned) + '</b><br>Время в игре: <b>' + fmtDur(S.time) + '</b><br>Золотых колосьев: <b>' + S.gold + '</b><br>Сохранение: <b>' + cloudLine() + '</b></p>',
+  showModal(L('Меню'),
+    langButtons() +
+    L('<p class="how"><b>Как играть.</b> Беги по полю: коса срезает спелый урожай. Неси его на рынок. Копи монеты и вставай на светящиеся плиты, чтобы строить, нанимать помощников и открывать районы. В «Улучшениях» всё качается за монеты.</p>') +
+    L('<p class="how">Стой на плите, пока она наполнится. Бонус-ящики дают ускорения. Прогресс сохраняется сам.</p>') +
+    L('<p class="stat">Всего заработано: <b>$') + fmt(S.totalEarned) + L('</b><br>Время в игре: <b>') + fmtDur(S.time) + L('</b><br>Золотых колосьев: <b>') + S.gold + L('</b><br>Сохранение: <b>') + cloudLine() + '</b></p>',
     [
-      { label: 'Таблица лидеров', fn: () => setTimeout(openBoard, 0) },
-      { label: on ? 'Звук: включён' : 'Звук: выключен', keep: true, fn: () => { toggleSound(); openMenu(); } },
-      { label: 'Сбросить прогресс', cls: 'danger', fn: () => setTimeout(confirmReset, 0) },
-      { label: 'Закрыть', cls: 'main' },
+      { label: L('Таблица лидеров'), fn: () => setTimeout(openBoard, 0) },
+      { label: on ? L('Звук: включён') : L('Звук: выключен'), keep: true, fn: () => { toggleSound(); openMenu(); } },
+      { label: L('Сбросить прогресс'), cls: 'danger', fn: () => setTimeout(confirmReset, 0) },
+      { label: L('Закрыть'), cls: 'main' },
     ]);
 }
 /* ---------- leaderboard screen (data comes from the shared db; names are other people's input, so only textContent) ---------- */
@@ -73,7 +74,7 @@ function boardRow(rank, r, p, isMe) {
   const rk = document.createElement('span'); rk.className = 'rk'; rk.textContent = String(rank);
   const nm = document.createElement('span'); nm.className = 'nm';
   const name = p && typeof p.name === 'string' ? p.name : '';
-  nm.textContent = isMe ? (name ? name + ' (ты)' : 'Ты') : (name || 'Игрок');
+  nm.textContent = isMe ? (name ? name + L(' (ты)') : L('Ты')) : (name || L('Игрок'));
   const sc = document.createElement('span'); sc.className = 'sc';
   const g = document.createElement('b'); g.textContent = '★ ' + r.gold;
   sc.appendChild(g); sc.appendChild(document.createTextNode('$' + fmt(r.earned)));
@@ -81,14 +82,14 @@ function boardRow(rank, r, p, isMe) {
   return row;
 }
 function openBoard() {
-  showModal('Таблица лидеров', '<p class="how">Сначала золотые колосья, потом всего заработано.</p><div class="lb"></div>', [{ label: 'Закрыть', cls: 'main' }]);
+  showModal(L('Таблица лидеров'), L('<p class="how">Сначала золотые колосья, потом всего заработано.</p><div class="lb"></div>'), [{ label: L('Закрыть'), cls: 'main' }]);
   const box = document.querySelector('#mbox .lb');
-  boardNote(box, 'Загружаю…');
+  boardNote(box, L('Загружаю…'));
   boardLoad(box);
 }
 async function boardLoad(box) {
   const clear = () => { box.textContent = ''; };
-  if (!Cloud.db || !Cloud.uid) { clear(); boardNote(box, 'Таблица работает, когда игра открыта в Claude под твоим аккаунтом. В этом окне её не видно.'); return; }
+  if (!Cloud.db || !Cloud.uid) { clear(); boardNote(box, L('Таблица работает, когда игра открыта в Claude под твоим аккаунтом. В этом окне её не видно.')); return; }
   let rows, ps = {}, owner = false;
   try {
     const snap = await Promise.race([
@@ -103,7 +104,7 @@ async function boardLoad(box) {
       try { owner = await Cloud.user.isOwner(); } catch (e) { owner = false; }
     }
   } catch (e) {
-    if (box.isConnected) { clear(); boardNote(box, 'Не удалось загрузить таблицу. Закрой окно и открой её ещё раз.'); }
+    if (box.isConnected) { clear(); boardNote(box, L('Не удалось загрузить таблицу. Закрой окно и открой её ещё раз.')); }
     return;
   }
   if (!box.isConnected) return;
@@ -114,14 +115,14 @@ async function boardLoad(box) {
     if (rows.length) { const gp = document.createElement('div'); gp.className = 'gap'; gp.textContent = '···'; box.appendChild(gp); }
     box.appendChild(boardRow('·', { gold: S.gold || 0, earned: Math.floor(S.totalEarned || 0) }, null, true));
   }
-  if (!box.children.length) boardNote(box, 'Пока здесь никого нет.');
-  if (Board.off) boardNote(box, 'Ты видишь таблицу, но твой результат в неё не записывается: у твоего доступа нет права записи.');
-  else if (owner) boardNote(box, 'Друзья появятся здесь, если поделиться страницей и дать им доступ «Contributor» (может изменять данные).');
+  if (!box.children.length) boardNote(box, L('Пока здесь никого нет.'));
+  if (Board.off) boardNote(box, L('Ты видишь таблицу, но твой результат в неё не записывается: у твоего доступа нет права записи.'));
+  else if (owner) boardNote(box, L('Друзья появятся здесь, если поделиться страницей и дать им доступ «Contributor» (может изменять данные).'));
 }
 function confirmReset() {
-  showModal('Начать с нуля?', '<p class="how">Все деньги, постройки, помощники и золотые колосья будут удалены. Это нельзя отменить.</p>', [
-    { label: 'Да, сбросить', cls: 'danger', fn: () => resetAll() },
-    { label: 'Отмена', cls: 'main' },
+  showModal(L('Начать с нуля?'), L('<p class="how">Все деньги, постройки, помощники и золотые колосья будут удалены. Это нельзя отменить.</p>'), [
+    { label: L('Да, сбросить'), cls: 'danger', fn: () => resetAll() },
+    { label: L('Отмена'), cls: 'main' },
   ]);
 }
 function toggleSound() { S.sound = !S.sound; Sfx.set(S.sound); syncSoundBtn(); }
@@ -129,17 +130,17 @@ function syncSoundBtn() { const b = $('bSound'); if (b) b.textContent = S.sound 
 
 function openPrestige() {
   const g = prestigeGain();
-  if (g < 1) { toast('Заработай $' + fmt(PRESTIGE_BASE) + ' за ферму, и получишь первый колос', 'warn'); return; }
-  showModal('Новая ферма?',
-    '<p class="how">Ты получишь <b>+' + g + '</b> золотых колосьев. Каждый даёт <b>+' + Math.round(PRESTIGE_BONUS * 100) + '%</b> ко всему доходу навсегда.</p><p class="how">Деньги, постройки, помощники и улучшения сбросятся. Золото останется.</p>',
-    [{ label: 'Начать заново', cls: 'gold', fn: () => { const got = doPrestige(); if (got) { setShop(false); banner('Новая ферма!', '+' + got + ' золотых колосьев'); Sfx.play('unlock'); fxConfetti(P.x, P.y - 40, 50); camSnap(); } } },
-     { label: 'Ещё поиграю', cls: 'main' }]);
+  if (g < 1) { toast(L('Заработай $') + fmt(PRESTIGE_BASE) + L(' за ферму, и получишь первый колос'), 'warn'); return; }
+  showModal(L('Новая ферма?'),
+    L('<p class="how">Ты получишь <b>+') + g + L('</b> золотых колосьев. Каждый даёт <b>+') + Math.round(PRESTIGE_BONUS * 100) + L('%</b> ко всему доходу навсегда.</p><p class="how">Деньги, постройки, помощники и улучшения сбросятся. Золото останется.</p>'),
+    [{ label: L('Начать заново'), cls: 'gold', fn: () => { const got = doPrestige(); if (got) { setShop(false); banner(L('Новая ферма!'), '+' + got + L(' золотых колосьев')); Sfx.play('unlock'); fxConfetti(P.x, P.y - 40, 50); camSnap(); } } },
+     { label: L('Ещё поиграю'), cls: 'main' }]);
 }
 function showOffline(sec, gain) {
-  showModal('С возвращением!',
-    '<p class="how">Тебя не было <b>' + fmtDur(sec) + '</b>. Команда продолжала работать и заработала:</p><p class="big">$' + fmt(gain) + '</p>',
-    adsOn() ? [{ label: '📺 Удвоить: +$' + fmt(gain), cls: 'gold', fn: () => showAd(() => { giftMoney(gain); toast('Ещё +$' + fmt(gain) + '!', 'good'); coinsToHud(8, P.x, P.y - 40); }) }, { label: 'Забрать', cls: 'main' }]
-      : [{ label: 'Отлично!', cls: 'gold' }]);
+  showModal(L('С возвращением!'),
+    L('<p class="how">Тебя не было <b>') + fmtDur(sec) + L('</b>. Команда продолжала работать и заработала:</p><p class="big">$') + fmt(gain) + '</p>',
+    adsOn() ? [{ label: L('📺 Удвоить: +$') + fmt(gain), cls: 'gold', fn: () => showAd(() => { giftMoney(gain); toast(L('Ещё +$') + fmt(gain) + '!', 'good'); coinsToHud(8, P.x, P.y - 40); }) }, { label: L('Забрать'), cls: 'main' }]
+      : [{ label: L('Отлично!'), cls: 'gold' }]);
 }
 
 /* ---------- shop ---------- */
@@ -164,7 +165,7 @@ function shopEntries() {
     UPG.filter(u => u.tab === tab && upgVisible(u)).forEach(u => out.push({ t: 'u', u }));
   } else if (tab === 'farm' || tab === 'team') {
     if (tab === 'team') {
-      out.push({ t: 'sec', text: 'Вся команда' });
+      out.push({ t: 'sec', text: L('Вся команда') });
       UPG.filter(u => u.tab === 'team' && u.ch === undefined).forEach(u => out.push({ t: 'u', u }));
     }
     for (let i = CHAINS.length - 1; i >= 0; i--) {   /* newest district first: that is where the player is busy */
@@ -193,15 +194,15 @@ function itemIcon(t) {
 const chainItems = c => [c.crop, c.it1, c.it2];
 function mixCardHtml(i, b2) {
   const c = CHAINS[i], its = chainItems(c);
-  let h = '<div class="mixc" data-ch="' + i + '"><div class="mxh"><b>Что продавать</b><span class="mxv"></span></div><div class="mxbar">';
+  let h = '<div class="mixc" data-ch="' + i + L('"><div class="mxh"><b>Что продавать</b><span class="mxv"></span></div><div class="mxbar">');
   for (let k = 0; k < 3; k++) h += '<i style="background:' + MIXCOL[k] + '"></i>';
   h += '</div>';
   for (let k = 0; k < 3; k++) {
-    const note = k === 1 ? c.n1 : k === 2 ? (b2 ? c.n2 + (c.ex2 ? ' + ' + ITEMS[c.ex2].n.toLowerCase() : '') : 'нужна «' + c.n2 + '»') : 'сразу с поля';
+    const note = k === 1 ? c.n1 : k === 2 ? (b2 ? c.n2 + (c.ex2 ? ' + ' + ITEMS[c.ex2].n.toLowerCase() : '') : L('нужна «') + c.n2 + '»') : L('сразу с поля');
     h += '<div class="mxr' + (k === 2 && !b2 ? ' off' : '') + '"><img alt="" src="' + itemIcon(its[k]) + '"><div class="mxn">' + ITEMS[its[k]].n + '<small>$' + fmt(ITEMS[its[k]].v) + ' · ' + note + '</small></div>' +
       '<input type="range" min="0" max="100" step="5" data-k="' + k + '" style="--c:' + MIXCOL[k] + '"><span class="mxp"></span></div>';
   }
-  h += '<div class="mxf">Помощники делят урожай в этой пропорции. Сырьё продаётся сразу, переработка дороже, но медленнее.</div></div>';
+  h += L('<div class="mxf">Помощники делят урожай в этой пропорции. Сырьё продаётся сразу, переработка дороже, но медленнее.</div></div>');
   return h;
 }
 function refreshMix(card) {
@@ -217,7 +218,7 @@ function refreshMix(card) {
   /* product 2 cannot be made yet: its share is sold as product 1 */
   const b2 = S.ch[i].procs[1].built, eff = b2 ? m : [m[0], m[1] + m[2], 0];
   const per = (eff[0] * ITEMS[its[0]].v + eff[1] * ITEMS[its[1]].v + eff[2] * ITEMS[its[2]].v) / 100 * priceMult();
-  card.querySelector('.mxv').textContent = '≈ $' + fmt(per) + ' с 1 шт. урожая';
+  card.querySelector('.mxv').textContent = '≈ $' + fmt(per) + L(' с 1 шт. урожая');
 }
 /* move one slider; the other two shares shrink or grow in proportion so the total stays 100% */
 function mixMove(i, k, v) {
@@ -259,13 +260,13 @@ function renderShop() {
   if (UI.tab === 'prem') { list.innerHTML = premHtml(); UI.sig = 'prem'; refreshPrem(); return; }
   if (UI.tab === 'gold') {
     const g = prestigeGain();
-    list.innerHTML = '<div class="gold"><div class="gbig">🌟 ' + S.gold + '</div><div class="gcap">золотых колосьев · +' + Math.round(PRESTIGE_BONUS * S.gold * 100) + '% к доходу</div>' +
-      '<p>Начни новую ферму, и каждый колос навсегда добавит <b>+' + Math.round(PRESTIGE_BONUS * 100) + '%</b> ко всему доходу. Деньги, постройки и улучшения сбросятся, золото останется.</p>' +
-      '<div class="gnext">Сейчас можно получить: <b>+' + g + '</b></div>' +
-      '<div class="gneed">Заработано на этой ферме: $' + fmt(S.runEarned) + '<br>Следующий колос при $' + fmt((g + 1) * (g + 1) * PRESTIGE_BASE) + '</div>' +
-      '<button class="buy bigb' + (g < 1 ? ' no' : '') + '" id="bPrestige">Начать новую ферму</button></div>' +
-      '<div class="sec">Золотая лавка · свободно 🌟 <span id="gFree"></span></div>' +
-      '<div class="gnote">Покупки остаются навсегда, на всех новых фермах. Бонус +' + Math.round(PRESTIGE_BONUS * 100) + '% за каждый колос при этом не уменьшается.</div>' +
+    list.innerHTML = '<div class="gold"><div class="gbig">🌟 ' + S.gold + L('</div><div class="gcap">золотых колосьев · +') + Math.round(PRESTIGE_BONUS * S.gold * 100) + L('% к доходу</div>') +
+      L('<p>Начни новую ферму, и каждый колос навсегда добавит <b>+') + Math.round(PRESTIGE_BONUS * 100) + L('%</b> ко всему доходу. Деньги, постройки и улучшения сбросятся, золото останется.</p>') +
+      L('<div class="gnext">Сейчас можно получить: <b>+') + g + '</b></div>' +
+      L('<div class="gneed">Заработано на этой ферме: $') + fmt(S.runEarned) + L('<br>Следующий колос при $') + fmt((g + 1) * (g + 1) * PRESTIGE_BASE) + '</div>' +
+      '<button class="buy bigb' + (g < 1 ? ' no' : '') + L('" id="bPrestige">Начать новую ферму</button></div>') +
+      L('<div class="sec">Золотая лавка · свободно 🌟 <span id="gFree"></span></div>') +
+      L('<div class="gnote">Покупки остаются навсегда, на всех новых фермах. Бонус +') + Math.round(PRESTIGE_BONUS * 100) + L('% за каждый колос при этом не уменьшается.</div>') +
       PERKS.map(p => '<div class="card perk" data-perk="' + p.id + '"><div class="ic">' + p.ic + '</div><div class="mid"><div class="nm">' + p.name + '<span class="lv"></span></div><div class="ef"></div><div class="bar"><i></i></div></div><button class="buy gb"><b></b></button></div>').join('');
     UI.sig = 'gold';
     refreshShop();
@@ -279,7 +280,7 @@ function renderShop() {
     else if (e.t === 'mix') html += mixCardHtml(e.i, e.b2);
     else html += '<div class="card" data-id="' + e.u.id + '"><div class="ic">' + e.u.ic + '</div><div class="mid"><div class="nm">' + e.u.name + '<span class="lv"></span></div><div class="ef"></div><div class="bar"><i></i></div></div><button class="buy"><i class="coin s"></i><b></b></button></div>';
   });
-  if (!html) html = '<div class="empty">Пока улучшать нечего. Строй и открывай новое!</div>';
+  if (!html) html = L('<div class="empty">Пока улучшать нечего. Строй и открывай новое!</div>');
   list.innerHTML = html;
   refreshShop();
 }
@@ -291,11 +292,11 @@ function refreshShop() {
     setText('gFree', String(goldFree()));
     $('list').querySelectorAll('.perk').forEach(card => {
       const p = PERKM[card.dataset.perk], l = plvl(p.id), maxed = l >= p.max;
-      card.querySelector('.lv').textContent = 'ур. ' + l + '/' + p.max;
-      card.querySelector('.ef').textContent = p.desc + ': ' + (maxed ? p.f(p.val(l)) + ' · максимум' : p.f(p.val(l)) + ' → ' + p.f(p.val(l + 1)));
+      card.querySelector('.lv').textContent = L('ур. ') + l + '/' + p.max;
+      card.querySelector('.ef').textContent = p.desc + ': ' + (maxed ? p.f(p.val(l)) + L(' · максимум') : p.f(p.val(l)) + '' + ARW + '' + p.f(p.val(l + 1)));
       card.querySelector('.bar i').style.width = (l / p.max * 100) + '%';
       const btn = card.querySelector('.buy');
-      if (maxed) { btn.className = 'buy gb done'; btn.querySelector('b').textContent = 'МАКС'; }
+      if (maxed) { btn.className = 'buy gb done'; btn.querySelector('b').textContent = L('МАКС'); }
       else { btn.className = 'buy gb' + (goldFree() >= perkCost(p.id) ? '' : ' no'); btn.querySelector('b').textContent = '🌟 ' + perkCost(p.id); }
     });
     return;
@@ -306,11 +307,11 @@ function refreshShop() {
   $('list').querySelectorAll('.mixc').forEach(refreshMix);
   $('list').querySelectorAll('.card[data-id]').forEach(card => {
     const u = UPGM[card.dataset.id], l = lvl(u.id), maxed = l >= u.max, plan = planBuy(u);
-    card.querySelector('.lv').textContent = u.hire ? l + '/' + u.max : 'ур. ' + l + '/' + u.max;
-    card.querySelector('.ef').textContent = u.hire ? u.desc + (maxed ? ' · максимум' : '') : maxed ? u.f(u.val(l)) + ' · максимум' : u.f(u.val(l)) + ' → ' + u.f(u.val(l + plan.n));
+    card.querySelector('.lv').textContent = u.hire ? l + '/' + u.max : L('ур. ') + l + '/' + u.max;
+    card.querySelector('.ef').textContent = u.hire ? u.desc + (maxed ? L(' · максимум') : '') : maxed ? u.f(u.val(l)) + L(' · максимум') : u.f(u.val(l)) + '' + ARW + '' + u.f(u.val(l + plan.n));
     card.querySelector('.bar i').style.width = (l / u.max * 100) + '%';
     const btn = card.querySelector('.buy');
-    if (maxed) { btn.className = 'buy done'; btn.querySelector('b').textContent = 'МАКС'; btn.querySelector('.coin').style.display = 'none'; }
+    if (maxed) { btn.className = 'buy done'; btn.querySelector('b').textContent = L('МАКС'); btn.querySelector('.coin').style.display = 'none'; }
     else {
       btn.className = 'buy' + (S.money >= plan.cost ? '' : ' no');
       btn.querySelector('.coin').style.display = '';
@@ -336,14 +337,14 @@ function updateChips() {
   if (sig === UI.last.chips) return;
   UI.last.chips = sig;
   let html = '';
-  if (FAIR.left > 0) html += '<div class="chip">🎪 Ярмарка: ' + ITEMS[FAIR.item].n + ' ×3<b>' + Math.ceil(FAIR.left) + '</b></div>';
+  if (FAIR.left > 0) html += L('<div class="chip">🎪 Ярмарка: ') + ITEMS[FAIR.item].n + ' ×3<b>' + Math.ceil(FAIR.left) + '</b></div>';
   for (const k in BO) if (BO[k] > 0) html += '<div class="chip">' + BOOSTS[k].ic + ' ' + BOOSTS[k].name + '<b>' + Math.ceil(BO[k]) + '</b></div>';
   box.innerHTML = html;
 }
 
 /* ---------- per-frame ---------- */
 function uiSlow() {
-  setText('rate', '+' + fmt(inc.rate) + '/с');
+  setText('rate', '+' + fmt(inc.rate) + L('/с'));
   const gi = goalInfo();
   UI.tg = gi.tg;
   const gt = $('goalText');
@@ -370,6 +371,8 @@ function uiFrame(dt) {
 }
 
 function uiInit() {
+  i18nDom();
+  document.addEventListener('click', e => { const b = e.target.closest('.langs .lg'); if (b) setLang(b.dataset.lang); });
   $('bShop').addEventListener('click', () => { Sfx.init(); setShop(true); });
   $('bAdHud').addEventListener('click', () => { Sfx.init(); adIncomeBoost(); });
   $('bClose').addEventListener('click', () => setShop(false));

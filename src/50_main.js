@@ -84,7 +84,7 @@ function progCmp(a, b) {
   return ra === rb ? 0 : ra > rb ? 1 : -1;
 }
 function cloudLine() {
-  return Cloud.state === 'on' ? 'в облаке и на устройстве' : Cloud.state === 'err' ? 'на устройстве (облако не отвечает)' : 'на устройстве';
+  return Cloud.state === 'on' ? L('в облаке и на устройстве') : Cloud.state === 'err' ? L('на устройстве (облако не отвечает)') : L('на устройстве');
 }
 function cloudPush(force) {
   if (!Cloud.ref || Cloud.hold || Cloud.busy || !S || !S.intro) return;
@@ -104,7 +104,7 @@ function cloudPush(force) {
   ).then(() => { Cloud.busy = false; });
 }
 function titleInfo() {
-  if (S.intro) { $('playLabel').textContent = 'Продолжить'; $('startInfo').textContent = 'Накоплено $' + fmt(S.money) + ' · золото: ' + S.gold; }
+  if (S.intro) { $('playLabel').textContent = L('Продолжить'); $('startInfo').textContent = L('Накоплено $') + fmt(S.money) + L(' · золото: ') + S.gold; }
 }
 /* saves from before the two extra districts: their end-of-list goals now point into the new content */
 function migrateSave(sv) {
@@ -123,11 +123,11 @@ function loadSave(sv) {
   titleInfo();
 }
 function askCloudLoad(remote) {
-  showModal('Найдено облачное сохранение',
-    '<p class="how">В облаке прогресс дальше: накоплено <b>$' + fmt(remote.money || 0) + '</b>, золотых колосьев: <b>' + (remote.gold || 0) + '</b>. Загрузить его? Игра на этом устройстве будет заменена.</p>',
+  showModal(L('Найдено облачное сохранение'),
+    L('<p class="how">В облаке прогресс дальше: накоплено <b>$') + fmt(remote.money || 0) + L('</b>, золотых колосьев: <b>') + (remote.gold || 0) + L('</b>. Загрузить его? Игра на этом устройстве будет заменена.</p>'),
     [
-      { label: 'Загрузить', cls: 'main', fn: () => { loadSave(remote); Cloud.hold = false; } },
-      { label: 'Оставить мою игру', fn: () => { Cloud.hold = false; cloudPush(true); } },
+      { label: L('Загрузить'), cls: 'main', fn: () => { loadSave(remote); Cloud.hold = false; } },
+      { label: L('Оставить мою игру'), fn: () => { Cloud.hold = false; cloudPush(true); } },
     ]);
 }
 async function cloudInit(attempt) {
@@ -223,7 +223,7 @@ function boot(data) {
   uiInit();
   monetInit();
   UI.dm = S.money;
-  $('hint').textContent = window.matchMedia && matchMedia('(pointer:coarse)').matches ? 'Води пальцем по экрану, чтобы бегать' : 'Бегай: WASD или стрелки, либо тяни мышью';
+  $('hint').textContent = window.matchMedia && matchMedia('(pointer:coarse)').matches ? L('Води пальцем по экрану, чтобы бегать') : L('Бегай: WASD или стрелки, либо тяни мышью');
   titleInfo();
   $('bPlay').addEventListener('click', startGame);
   try {

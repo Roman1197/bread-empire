@@ -322,7 +322,7 @@ function updateZones(dt) {
     const sold = transfer(P, dt, () => doSell(P), 0.06);
     if (!sold && P.carry.length && P.fullT <= 0 && !P.carry.some(it => marketAccepts(it.t) || orderFor(it.t))) {
       const sk = sinkFor(P.carry[P.carry.length - 1].t);
-      if (sk && sk.pr) { ftext(P.x, P.y - 78, sk.pr.name + ' ждёт этот товар', { color: '#ffe9a8', size: 14, life: 1.5 }); P.fullT = 2; }
+      if (sk && sk.pr) { ftext(P.x, P.y - 78, sk.pr.name + L(' ждёт этот товар'), { color: '#ffe9a8', size: 14, life: 1.5 }); P.fullT = 2; }
     }
     return;
   }
@@ -331,9 +331,9 @@ function updateZones(dt) {
     P.zone = pr;
     const moved = transfer(P, dt, () => doDeposit(P, pr) || doCollect(P, pr), 0.05);
     if (!moved && P.fullT <= 0) {
-      if (P.carry.some(it => it.t === pr.inType || it.t === pr.exType) && !P.carry.some(it => takes(pr, it.t))) { ftext(pr.zx, pr.zy - 52, 'Склад полон', { color: '#ffb3a8', size: 14 }); P.fullT = 1.6; }
-      else if (pr.exType && pr.st.in >= 1 && pr.st.in2 < 1) { ftext(pr.zx, pr.zy - 52, 'Привези сюда: ' + ITEMS[pr.exType].n, { color: '#ffe9a8', size: 14, life: 1.6 }); P.fullT = 2.5; }
-      else if (pr.st.out >= 1 && P.carry.length >= pCap()) { ftext(P.x, P.y - 70, 'Рюкзак полон', { color: '#ffb3a8', size: 14 }); P.fullT = 1.6; }
+      if (P.carry.some(it => it.t === pr.inType || it.t === pr.exType) && !P.carry.some(it => takes(pr, it.t))) { ftext(pr.zx, pr.zy - 52, L('Склад полон'), { color: '#ffb3a8', size: 14 }); P.fullT = 1.6; }
+      else if (pr.exType && pr.st.in >= 1 && pr.st.in2 < 1) { ftext(pr.zx, pr.zy - 52, L('Привези сюда: ') + ITEMS[pr.exType].n, { color: '#ffe9a8', size: 14, life: 1.6 }); P.fullT = 2.5; }
+      else if (pr.st.out >= 1 && P.carry.length >= pCap()) { ftext(P.x, P.y - 70, L('Рюкзак полон'), { color: '#ffb3a8', size: 14 }); P.fullT = 1.6; }
     }
     return;
   }
@@ -513,7 +513,7 @@ function newOrder() {
   };
   o.pat = o.patMax;
   W.orders.push(o);
-  toast('Покупатель ждёт у рынка: ' + n + ' × ' + ITEMS[t].n, 'good');
+  toast(L('Покупатель ждёт у рынка: ') + n + ' × ' + ITEMS[t].n, 'good');
   Sfx.play('pop');
   return o;
 }
@@ -526,7 +526,7 @@ function orderProgress(t, a) {
   addMoney(tip, a || P);
   S.stats.orders = (S.stats.orders | 0) + 1;
   o.st = 'out';
-  ftext(o.x, o.y - 96, '+$' + fmt(tip) + ' чаевые', { color: '#ffe066', size: 20, life: 1.6 });
+  ftext(o.x, o.y - 96, '+$' + fmt(tip) + L(' чаевые'), { color: '#ffe066', size: 20, life: 1.6 });
   coinsToHud(7, o.x, o.y - 50); fxConfetti(o.x, o.y - 60, 16);
   for (let i = 0; i < 3; i++) part(o.x + rnd(-10, 10), o.y - 50, { vy: -rnd(25, 45), life: 1, size: 6, color: '#ff5b7a', kind: 'heart' });
   Sfx.play('goal');
@@ -545,7 +545,7 @@ function updateOrders(dt) {
     if (o.st === 'in') { if (moveTo(o, sp[0], sp[1], 95, dt) < 5) { o.st = 'wait'; o.face = sp[0] < 0 ? 1 : -1; } }
     else if (o.st === 'wait') {
       o.vx = 0; o.vy = 0; o.pat -= dt;
-      if (o.pat <= 0) { o.st = 'out'; o.sad = true; ftext(o.x, o.y - 80, 'Не дождался…', { color: '#ffb3a8', size: 14, life: 1.4 }); }
+      if (o.pat <= 0) { o.st = 'out'; o.sad = true; ftext(o.x, o.y - 80, L('Не дождался…'), { color: '#ffb3a8', size: 14, life: 1.4 }); }
     } else if (moveTo(o, o.side * 340, 150, 105, dt) < 8 || Math.abs(o.x) > 330) W.orders.splice(i, 1);
   }
 }
@@ -597,7 +597,7 @@ function updateManager(w, dt) {
   if (o && (o.st !== 'wait' || W.orders.indexOf(o) < 0)) { if (o.mg === w) o.mg = null; o = w.ord = null; w.st = 'idle'; }
   if (!o) {
     o = W.orders.find(x => x.st === 'wait' && !x.mg && ITEM_CHAIN[x.t] && ITEM_CHAIN[x.t].ch === w.ch);
-    if (o) { o.mg = w; w.ord = o; w.st = 'get'; ftext(w.x, w.y - 62, 'Заказ: ' + ITEMS[o.t].n, { color: '#ffe9a8', size: 13, life: 1.3 }); }
+    if (o) { o.mg = w; w.ord = o; w.st = 'get'; ftext(w.x, w.y - 62, L('Заказ: ') + ITEMS[o.t].n, { color: '#ffe9a8', size: 13, life: 1.3 }); }
   }
   if (!o) {
     releaseTile(w);
@@ -638,8 +638,8 @@ function startFair(t) {
     t = types[rndi(0, types.length - 1)];
   }
   FAIR.item = t; FAIR.left = FAIR.dur;
-  banner('Ярмарка!', ITEMS[t].n + ' продаётся втрое дороже');
-  toast('Ярмарка: ' + ITEMS[t].n + ' ×3 на ' + FAIR.dur + ' с. Неси на рынок!', 'good');
+  banner(L('Ярмарка!'), ITEMS[t].n + L(' продаётся втрое дороже'));
+  toast(L('Ярмарка: ') + ITEMS[t].n + L(' ×3 на ') + FAIR.dur + L(' с. Неси на рынок!'), 'good');
   Sfx.play('boost');
   return true;
 }
@@ -663,7 +663,7 @@ function spawnCrate() {
     const x = clamp(P.x + Math.cos(a) * d, WORLD.x0 + 40, WORLD.x1 - 40), y = clamp(P.y + Math.sin(a) * d, WORLD.y0 + 40, WORLD.y1 - 40);
     if (insideRects(x, y, rects, 34) || nearPads(x, y)) continue;
     W.crates.push({ id: nextId++, x, y, life: 30, type: types[rndi(0, types.length - 1)], t: 0 });
-    toast('Упал бонус-ящик! Беги за ним', 'bonus');
+    toast(L('Упал бонус-ящик! Беги за ним'), 'bonus');
     Sfx.play('whoosh');
     return;
   }

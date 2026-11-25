@@ -7,14 +7,14 @@
 <title>Хлебная империя</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&amp;family=Unbounded:wght@700;900&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&amp;family=Unbounded:wght@700;900&amp;family=Rubik:wght@600;800;900&amp;display=swap" rel="stylesheet">
 <style>
 :root{
   --ink:#1d3527; --ink2:#456350; --paper:#f4f9ee; --line:#dfead3;
   --sun:#ffc72c; --sun-d:#d99a00; --leaf:#38c26b; --leaf-d:#23994d; --tomato:#ff5b4a; --sky:#47a7ff; --plum:#7d49d6;
   --sh:0 6px 18px rgba(20,50,30,.24);
-  --f-d:'Unbounded','Nunito',system-ui,sans-serif;
-  --f-b:'Nunito',ui-rounded,'SF Pro Rounded','Segoe UI',system-ui,-apple-system,Roboto,sans-serif;
+  --f-d:'Unbounded','Nunito','Rubik',system-ui,sans-serif;
+  --f-b:'Nunito','Rubik',ui-rounded,'SF Pro Rounded','Segoe UI',system-ui,-apple-system,Roboto,sans-serif;
   --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
   --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
 }
@@ -168,6 +168,10 @@ body.shop #bAdHud,body.intro #bAdHud{display:none}
 .lb .gap{text-align:center;color:var(--ink2);font-weight:900;line-height:.6;letter-spacing:.3em}
 .big{font:900 34px var(--f-d);color:var(--leaf-d);text-align:center;margin:8px 0 2px}
 .mbtns{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.langs{display:flex;gap:6px;margin:4px 0 12px}
+.langs .lg{flex:1;padding:9px 4px;border-radius:12px;background:#e3edd9;font-weight:900;font-size:13.5px;color:var(--ink)}
+.langs .lg.on{background:var(--leaf);color:#fff}
+[dir=rtl] .shd h3,[dir=rtl] #goal{text-align:right}
 .mbtn{padding:13px;border-radius:14px;background:#e3edd9;font-weight:900;font-size:15px;color:var(--ink)}
 .mbtn:active{transform:translateY(2px)}
 .mbtn.main{background:var(--leaf);color:#fff;box-shadow:0 3px 0 var(--leaf-d)}

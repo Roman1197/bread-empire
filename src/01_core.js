@@ -35,9 +35,9 @@ function fmt(n) {
 function fmtDur(sec) {
   sec = Math.max(0, Math.floor(sec));
   const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
-  if (h > 0) return h + ' ч ' + m + ' мин';
-  if (m > 0) return m + ' мин ' + s + ' с';
-  return s + ' с';
+  if (h > 0) return h + L(' ч ') + m + L(' мин');
+  if (m > 0) return m + L(' мин ') + s + L(' с');
+  return s + L(' с');
 }
 
 /* ---- Sound (tiny WebAudio synth, no assets) ---- */

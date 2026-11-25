@@ -431,7 +431,7 @@ function drawMarket(c, m) {
     circ(c, x0 + sw / 2 + (k - 3.5) * 1.4, top + ah, sw / 2, k % 2 ? '#fff6e8' : '#ef4b4b'); c.fill();
   }
   c.fillStyle = '#7a4a22'; rr(c, x - 31, by - 134, 62, 22, 6); c.fill();
-  txt(c, 'РЫНОК', x, by - 123, 14, '#fff3d2', null);
+  txt(c, L('РЫНОК'), x, by - 123, 14, '#fff3d2', null);
 }
 
 /* ---------- people ---------- */
@@ -478,7 +478,7 @@ function drawPerson(c, a, o) {
     }
     if (o.pill) {
       const cap = capOf(a), full = n >= cap, ty = baseY - (n - 1) * sp - 17;
-      const label = full ? 'МАКС' : n + '/' + cap;
+      const label = full ? L('МАКС') : n + '/' + cap;
       c.font = '900 11px ' + FONT;
       const w = c.measureText(label).width + 12;
       rr(c, -w / 2, ty - 9, w, 18, 9); c.fillStyle = full ? '#ff5b4a' : 'rgba(20,32,24,.78)'; c.fill();

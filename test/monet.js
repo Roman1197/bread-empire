@@ -32,7 +32,7 @@ const MOCK = () => {
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
   const mk = async (init) => {
-    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+    const ctx = await b.newContext({ locale: 'ru-RU', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
     await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
     if (init) await ctx.addInitScript(init);
     const p = await ctx.newPage();
