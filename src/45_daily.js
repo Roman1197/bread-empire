@@ -62,6 +62,7 @@ function ensureQuests() {
 }
 /* progress hook, called from the game logic */
 function dq(kind, v, t) {
+  lifeAdd(kind, v, t);
   const d = S.daily;
   if (!d || !d.q || !d.q.length) return;
   for (const q of d.q) {

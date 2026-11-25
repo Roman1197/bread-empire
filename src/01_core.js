@@ -41,6 +41,16 @@ function fmtDur(sec) {
 }
 
 /* ---- Sound (tiny WebAudio synth, no assets) ---- */
+/* short vibrations on phones (Capacitor Haptics in the app, navigator.vibrate in Android browsers; iPhone browsers have none) */
+const VIB = { tap: 10, ok: [12, 50, 18], big: [25, 60, 35, 60, 50] };
+function buzz(kind) {
+  try {
+    if (typeof S === 'undefined' || !S || S.vib === false) return;
+    const C = window.Capacitor, H = C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.Haptics;
+    if (H) { H.impact({ style: kind === 'big' ? 'HEAVY' : kind === 'ok' ? 'MEDIUM' : 'LIGHT' }); return; }
+    if (navigator.vibrate) navigator.vibrate(VIB[kind] || 10);
+  } catch (e) { /* no vibration here */ }
+}
 const Sfx = (() => {
   let ac = null, master = null, on = true;
   const last = {};

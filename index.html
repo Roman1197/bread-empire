@@ -195,6 +195,9 @@ body.shop #bAdHud,body.intro #bAdHud{display:none}
 .xin{width:100%;padding:12px 14px;border-radius:12px;border:2px solid var(--line);font:900 20px var(--f-d);letter-spacing:.1em;text-align:center;margin:4px 0 12px;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}
 .nbox{display:flex;gap:8px;align-items:center;margin:0 0 8px}
 .nbox .nin{flex:1;min-width:0;margin:0;font:800 15px var(--f-b);letter-spacing:0;text-align:start}
+.tiers{display:inline-flex;gap:3px;vertical-align:middle;margin-inline-start:4px}
+.tiers i{width:7px;height:7px;border-radius:50%;background:#d4dfca}
+.tiers i.on{background:var(--sun-d)}
 .langs{display:flex;gap:6px;margin:4px 0 12px}
 .langs .lg{flex:1;padding:9px 4px;border-radius:12px;background:#e3edd9;font-weight:900;font-size:13.5px;color:var(--ink)}
 .langs .lg.on{background:var(--leaf);color:#fff}
@@ -313,6 +316,16 @@ function fmtDur(sec) {
 }
 
 /* ---- Sound (tiny WebAudio synth, no assets) ---- */
+/* short vibrations on phones (Capacitor Haptics in the app, navigator.vibrate in Android browsers; iPhone browsers have none) */
+const VIB = { tap: 10, ok: [12, 50, 18], big: [25, 60, 35, 60, 50] };
+function buzz(kind) {
+  try {
+    if (typeof S === 'undefined' || !S || S.vib === false) return;
+    const C = window.Capacitor, H = C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.Haptics;
+    if (H) { H.impact({ style: kind === 'big' ? 'HEAVY' : kind === 'ok' ? 'MEDIUM' : 'LIGHT' }); return; }
+    if (navigator.vibrate) navigator.vibrate(VIB[kind] || 10);
+  } catch (e) { /* no vibration here */ }
+}
 const Sfx = (() => {
   let ac = null, master = null, on = true;
   const last = {};
@@ -723,7 +736,28 @@ const I18N = {
 "Сохранить": "Save",
 "Имя сохранено": "Name saved",
 "Таблица лидеров появится, когда игра подключится к интернету.": "The leaderboard appears once the game connects to the internet.",
-"Перенести на другой телефон": "Move to another phone"
+"Перенести на другой телефон": "Move to another phone",
+"Торговец": "Trader",
+"Земледелец": "Grower",
+"Любимец покупателей": "Customer Favorite",
+"Богач": "Tycoon",
+"Заработай за всё время": "Earn in total",
+"Счастливчик": "Lucky One",
+"Прокачка": "Upgrader",
+"Первооткрыватель": "Explorer",
+"Открой районы": "Unlock districts",
+"Большой начальник": "Big Boss",
+"Найми управляющих": "Hire managers",
+"Золотая жатва": "Golden Harvest",
+"Начни новую ферму": "Start a new farm",
+"Верный фермер": "Loyal Farmer",
+"Дней подряд с подарком": "Days in a row with a gift",
+"Ярмарочный день": "Fair Day",
+"Продай товары на ярмарке": "Sell goods at a fair",
+"Мастер: ": "Master: ",
+"Новые достижения: ": "New achievements: ",
+"Награды — золотые колосья для «Золотой лавки».": "Rewards are golden ears for the «Golden shop».",
+"Достижения": "Achievements"
 },
   he: {
 " ч ": " ש׳ ",
@@ -1029,7 +1063,28 @@ const I18N = {
 "Сохранить": "שמירה",
 "Имя сохранено": "השם נשמר",
 "Таблица лидеров появится, когда игра подключится к интернету.": "טבלת המובילים תופיע כשהמשחק יתחבר לאינטרנט.",
-"Перенести на другой телефон": "העברה לטלפון אחר"
+"Перенести на другой телефон": "העברה לטלפון אחר",
+"Торговец": "סוחר",
+"Земледелец": "חקלאי",
+"Любимец покупателей": "אהוב הלקוחות",
+"Богач": "עשיר",
+"Заработай за всё время": "הרוויחו בסך הכול",
+"Счастливчик": "בר מזל",
+"Прокачка": "משדרג",
+"Первооткрыватель": "מגלה ארצות",
+"Открой районы": "פתחו אזורים",
+"Большой начальник": "הבוס הגדול",
+"Найми управляющих": "גייסו מנהלים",
+"Золотая жатва": "קציר זהב",
+"Начни новую ферму": "התחילו חווה חדשה",
+"Верный фермер": "חקלאי נאמן",
+"Дней подряд с подарком": "ימים ברצף עם מתנה",
+"Ярмарочный день": "יום יריד",
+"Продай товары на ярмарке": "מכרו סחורה ביריד",
+"Мастер: ": "אומן: ",
+"Новые достижения: ": "הישגים חדשים: ",
+"Награды — золотые колосья для «Золотой лавки».": "הפרסים הם שיבולי זהב ל«חנות הזהב».",
+"Достижения": "הישגים"
 },
 };
 
@@ -1203,6 +1258,8 @@ function newState() {
     mix: CHAINS.map(() => [0, 0, 100]),
     perk: {}, gspent: 0,
     prem: {}, gbuy: 0, name: '',
+    life: {}, ach: {},                    /* lifetime counters and unlocked achievements (kept on a new farm) */
+    vib: true, music: true,
     daily: { last: '', streak: 0, qday: '', q: [], bonus: false },   /* login streak + today's quests (kept on a new farm) */                    /* paid: permanent x2 income flag, ears bought for the Golden shop */                  /* golden-ear shop: levels and ears spent (the income bonus counts all ears) */   /* % of each district's harvest sold as crop / product 1 / product 2 */
     autoRate: 0, sound: true, intro: false,
   };
@@ -1676,7 +1733,7 @@ function doSell(a, force) {
   const m = W.market, v = ITEMS[it.t].v * priceMult() * fairMult(it.t);
   addMoney(v, a);
   if (a.isP) orderProgress(it.t);
-  S.stats.sold++; dq('sell', 1); S.stats.soldBy[it.t] = (S.stats.soldBy[it.t] | 0) + 1;
+  S.stats.sold++; dq('sell', 1, it.t); S.stats.soldBy[it.t] = (S.stats.soldBy[it.t] | 0) + 1;
   m.bounce = 1; m.pend += v; m.pendN++;
   const top = stackTop(a);
   fly(it.t, top.x, top.y, { x: m.x, y: m.y - 30 }, 0);
@@ -2118,7 +2175,7 @@ function doSellOrder(a, o) {
   if (!it) return false;
   const v = ITEMS[it.t].v * priceMult() * fairMult(it.t);
   addMoney(v, a);
-  S.stats.sold++; dq('sell', 1); S.stats.soldBy[it.t] = (S.stats.soldBy[it.t] | 0) + 1;
+  S.stats.sold++; dq('sell', 1, it.t); S.stats.soldBy[it.t] = (S.stats.soldBy[it.t] | 0) + 1;
   const top = stackTop(a);
   fly(it.t, top.x, top.y, { x: o.x, y: o.y - 34 }, 0);
   Sfx.play('coin', 1.15);
@@ -2349,6 +2406,7 @@ function doPrestige() {
   S.prem = Object.assign({}, old.prem || {}); S.gbuy = old.gbuy | 0;   /* purchases are never lost */
   if (old.daily) S.daily = old.daily;
   S.name = old.name || '';
+  S.life = old.life || {}; S.ach = old.ach || {}; S.vib = old.vib !== false; S.music = old.music !== false;
   S.money = pval('pstart');
   S.totalEarned = old.totalEarned; S.time = old.time;
   S.goal = 4;
@@ -3284,6 +3342,7 @@ function openMenu() {
     L('<p class="how">Стой на плите, пока она наполнится. Бонус-ящики дают ускорения. Прогресс сохраняется сам.</p>') +
     L('<p class="stat">Всего заработано: <b>$') + fmt(S.totalEarned) + L('</b><br>Время в игре: <b>') + fmtDur(S.time) + L('</b><br>Золотых колосьев: <b>') + S.gold + L('</b><br>Сохранение: <b>') + cloudLine() + '</b></p>',
     [
+      { label: '🏆 ' + L('Достижения') + ' ' + achCount().join('/'), fn: () => setTimeout(openAch, 0) },
       { label: L('Таблица лидеров'), fn: () => setTimeout(openBoard, 0) },
       ...(xferOn() ? [{ label: L('Перенести на другой телефон'), fn: () => setTimeout(xferMake, 0) }, { label: L('У меня есть код'), fn: () => setTimeout(xferAsk, 0) }] : []),
       { label: on ? L('Звук: включён') : L('Звук: выключен'), keep: true, fn: () => { toggleSound(); openMenu(); } },
@@ -3573,6 +3632,7 @@ function updateChips() {
 /* ---------- per-frame ---------- */
 function uiSlow() {
   dailyTick();
+  achCheck();
   setText('rate', '+' + fmt(inc.rate) + L('/с'));
   const gi = goalInfo();
   UI.tg = gi.tg;
@@ -3911,6 +3971,7 @@ function ensureQuests() {
 }
 /* progress hook, called from the game logic */
 function dq(kind, v, t) {
+  lifeAdd(kind, v, t);
   const d = S.daily;
   if (!d || !d.q || !d.q.length) return;
   for (const q of d.q) {
@@ -3981,6 +4042,78 @@ function dailyTick() {
     UI.dailyAuto = true;
     setTimeout(() => { if (dailyState().avail && !$('modal').classList.contains('on') && !UI.shopOpen) openDaily(); }, 600);
   }
+}
+
+/* >>> 46_ach.js */
+/* ===== 46 achievements: lifetime goals in tiers, paid in golden ears for the Golden shop =====
+   Lifetime counters live in S.life (they survive a new farm; S.stats does not). */
+const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
+const life = k => ((S.life && S.life[k]) || 0);
+const lifeMade = t => ((S.life && S.life.made && S.life.made[t]) || 0);
+/* family: id, icon, name, what counts, how to read the target, tiers [target, ears] */
+const ACHF = [
+  { id: 'sell', ic: '🧺', n: () => L('Торговец'), d: () => L('Продай товары'), v: () => life('sell'), tiers: [[100, 1], [1000, 2], [10000, 3], [100000, 5]] },
+  { id: 'harv', ic: '🌾', n: () => L('Земледелец'), d: () => L('Собери урожай'), v: () => life('harvest'), tiers: [[100, 1], [1000, 2], [10000, 3], [100000, 5]] },
+  { id: 'ord', ic: '🙋', n: () => L('Любимец покупателей'), d: () => L('Выполни заказы покупателей'), v: () => life('order'), tiers: [[5, 1], [25, 2], [100, 4], [500, 6]] },
+  { id: 'rich', ic: '💰', n: () => L('Богач'), d: () => L('Заработай за всё время'), v: () => S.totalEarned || 0, money: true, tiers: [[1e4, 1], [1e6, 2], [1e8, 3], [1e10, 5], [1e12, 8]] },
+  { id: 'crate', ic: '🎁', n: () => L('Счастливчик'), d: () => L('Открой бонус-ящики'), v: () => life('crate'), tiers: [[5, 1], [25, 2], [100, 4]] },
+  { id: 'upg', ic: '⬆️', n: () => L('Прокачка'), d: () => L('Купи улучшения'), v: () => life('upg'), tiers: [[10, 1], [50, 2], [200, 3], [1000, 5]] },
+  { id: 'dist', ic: '🗺️', n: () => L('Первооткрыватель'), d: () => L('Открой районы'), v: () => Math.max(life('dist'), S.ch.filter(c => c.unlocked).length), tiers: [[2, 1], [4, 3], [6, 6]] },
+  { id: 'mgr', ic: '👔', n: () => L('Большой начальник'), d: () => L('Найми управляющих'), v: () => Math.max(life('mgr'), CHAINS.filter((c, i) => mgrOwned(i)).length), tiers: [[1, 2], [3, 4], [6, 8]] },
+  { id: 'gold', ic: '🌟', n: () => L('Золотая жатва'), d: () => L('Начни новую ферму'), v: () => S.prestiges || 0, tiers: [[1, 2], [5, 4], [20, 8]] },
+  { id: 'loyal', ic: '📅', n: () => L('Верный фермер'), d: () => L('Дней подряд с подарком'), v: () => Math.max(life('streak'), (S.daily && S.daily.streak) || 0), tiers: [[3, 2], [7, 4]] },
+  { id: 'fair', ic: '🎪', n: () => L('Ярмарочный день'), d: () => L('Продай товары на ярмарке'), v: () => life('fair'), tiers: [[50, 1], [500, 3]] },
+  ...CHAINS.map((c, i) => ({ id: 'make' + i, ic: c.ic, n: () => L('Мастер: ') + ITEMS[c.it2].n, d: () => L('Сделай: ') + ITEMS[c.it2].n, v: () => lifeMade(c.it2), tiers: [[[1000, 500, 500, 300, 200, 100][i] || 100, [2, 2, 3, 3, 4, 5][i] || 3]] })),
+];
+const achId = (f, i) => f.id + '_' + i;
+const achDone = (f, i) => !!(S.ach && S.ach[achId(f, i)]);
+const achCount = () => { let a = 0, b = 0; for (const f of ACHF) for (let i = 0; i < f.tiers.length; i++) { b++; if (achDone(f, i)) a++; } return [a, b]; };
+
+/* lifetime counters: fed from the same hook as the daily quests */
+function lifeAdd(kind, v, t) {
+  const L2 = S.life || (S.life = {});
+  if (kind === 'make') { const m = L2.made || (L2.made = {}); m[t] = (m[t] || 0) + v; return; }
+  if (kind === 'earn') return;   /* totalEarned already counts it */
+  L2[kind] = (L2[kind] || 0) + v;
+  if (kind === 'sell' && t && fairMult(t) > 1) L2.fair = (L2.fair || 0) + v;
+}
+/* a few times a second: unlock what is reached, pay the ears, one message for a batch */
+function achCheck() {
+  if (!S.ach) S.ach = {};
+  const L2 = S.life || (S.life = {});
+  L2.dist = Math.max(L2.dist || 0, S.ch.filter(c => c.unlocked).length);
+  L2.mgr = Math.max(L2.mgr || 0, CHAINS.filter((c, i) => mgrOwned(i)).length);
+  L2.streak = Math.max(L2.streak || 0, (S.daily && S.daily.streak) || 0);
+  const got = [];
+  for (const f of ACHF) {
+    const v = f.v();
+    f.tiers.forEach(([target, ears], i) => {
+      if (achDone(f, i) || v < target) return;
+      S.ach[achId(f, i)] = 1; S.gbuy = (S.gbuy | 0) + ears;
+      got.push({ name: f.n() + (f.tiers.length > 1 ? ' ' + ROMAN[i] : ''), ears });
+    });
+  }
+  if (!got.length) return;
+  const ears = got.reduce((a, x) => a + x.ears, 0);
+  if (got.length === 1) toast('🏆 ' + got[0].name + ' · +' + ears + ' 🌟', 'good');
+  else toast('🏆 ' + L('Новые достижения: ') + got.length + ' · +' + ears + ' 🌟', 'good');
+  Sfx.play('goal'); buzz('ok');
+  saveGame();
+}
+function openAch() {
+  const [a, b] = achCount();
+  let h = '<p class="how">' + L('Награды — золотые колосья для «Золотой лавки».') + ' ' + a + ' / ' + b + '</p><div class="achs">';
+  for (const f of ACHF) {
+    const v = f.v(), n = f.tiers.length;
+    let i = 0; while (i < n && achDone(f, i)) i++;
+    const all = i >= n, ti = all ? n - 1 : i, [target, ears] = f.tiers[ti];
+    const fmtv = x => (f.money ? '$' + fmt(x) : fmt(Math.floor(x)));
+    const stars = f.tiers.map((t, k) => '<i class="' + (achDone(f, k) ? 'on' : '') + '"></i>').join('');
+    h += '<div class="dq ach' + (all ? ' cl' : '') + '"><div class="ic">' + f.ic + '</div><div class="mid"><div class="nm">' + f.n() + (n > 1 ? ' ' + ROMAN[ti] : '') + ' <span class="tiers">' + stars + '</span></div>' +
+      '<div class="bar"><i style="width:' + (all ? 100 : clamp(v / target, 0, 1) * 100) + '%"></i></div><div class="ef">' + f.d() + ': ' + fmtv(Math.min(v, target)) + ' / ' + fmtv(target) + '</div></div>' +
+      (all ? '<span class="dok">✓</span>' : '<span class="drew">+' + ears + ' 🌟</span>') + '</div>';
+  }
+  showModal(L('Достижения'), h + '</div>', [{ label: L('Закрыть'), cls: 'main' }]);
 }
 
 /* >>> 48_fire.js */
@@ -4345,7 +4478,7 @@ window.addEventListener('pagehide', () => { saveGame(); cloudPush(true); boardPu
 
 if (/[?&]debug/.test(location.search)) {
   window.__g = {
-    get S() { return S; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval, drawItem, drawPerson, syncWorkers, Cloud, Board, cloudInit, openBoard, xferMake, xferAsk, cleanName, openDaily, dailyState, dq, claimDaily, claimQuest, dayKey,
+    get S() { return S; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval, drawItem, drawPerson, syncWorkers, openAch, achCheck, achCount, buzz, Cloud, Board, cloudInit, openBoard, xferMake, xferAsk, cleanName, openDaily, dailyState, dq, claimDaily, claimQuest, dayKey,
     update, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
     saveGame, setShop, sinkFor, pCap, wCap, priceMult, applyBoost, spawnCrate, openMenu, openPrestige, applyOffline,
     setPaused: v => { paused = v; }, setRunning: v => { running = v; },

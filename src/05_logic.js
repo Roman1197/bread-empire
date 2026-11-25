@@ -115,7 +115,7 @@ function doSell(a, force) {
   const m = W.market, v = ITEMS[it.t].v * priceMult() * fairMult(it.t);
   addMoney(v, a);
   if (a.isP) orderProgress(it.t);
-  S.stats.sold++; dq('sell', 1); S.stats.soldBy[it.t] = (S.stats.soldBy[it.t] | 0) + 1;
+  S.stats.sold++; dq('sell', 1, it.t); S.stats.soldBy[it.t] = (S.stats.soldBy[it.t] | 0) + 1;
   m.bounce = 1; m.pend += v; m.pendN++;
   const top = stackTop(a);
   fly(it.t, top.x, top.y, { x: m.x, y: m.y - 30 }, 0);
@@ -557,7 +557,7 @@ function doSellOrder(a, o) {
   if (!it) return false;
   const v = ITEMS[it.t].v * priceMult() * fairMult(it.t);
   addMoney(v, a);
-  S.stats.sold++; dq('sell', 1); S.stats.soldBy[it.t] = (S.stats.soldBy[it.t] | 0) + 1;
+  S.stats.sold++; dq('sell', 1, it.t); S.stats.soldBy[it.t] = (S.stats.soldBy[it.t] | 0) + 1;
   const top = stackTop(a);
   fly(it.t, top.x, top.y, { x: o.x, y: o.y - 34 }, 0);
   Sfx.play('coin', 1.15);
@@ -788,6 +788,7 @@ function doPrestige() {
   S.prem = Object.assign({}, old.prem || {}); S.gbuy = old.gbuy | 0;   /* purchases are never lost */
   if (old.daily) S.daily = old.daily;
   S.name = old.name || '';
+  S.life = old.life || {}; S.ach = old.ach || {}; S.vib = old.vib !== false; S.music = old.music !== false;
   S.money = pval('pstart');
   S.totalEarned = old.totalEarned; S.time = old.time;
   S.goal = 4;

@@ -17,6 +17,8 @@ function newState() {
     mix: CHAINS.map(() => [0, 0, 100]),
     perk: {}, gspent: 0,
     prem: {}, gbuy: 0, name: '',
+    life: {}, ach: {},                    /* lifetime counters and unlocked achievements (kept on a new farm) */
+    vib: true, music: true,
     daily: { last: '', streak: 0, qday: '', q: [], bonus: false },   /* login streak + today's quests (kept on a new farm) */                    /* paid: permanent x2 income flag, ears bought for the Golden shop */                  /* golden-ear shop: levels and ears spent (the income bonus counts all ears) */   /* % of each district's harvest sold as crop / product 1 / product 2 */
     autoRate: 0, sound: true, intro: false,
   };

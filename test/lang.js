@@ -28,6 +28,7 @@ const CYR = /[А-Яа-яЁё]/;
     g.setShop(false);
     g.openMenu(); await new Promise(r => setTimeout(r, 100)); scan(); document.querySelector('.mbtn.main').click();
     S.goal = 8; S.daily.last = ''; g.openDaily(); await new Promise(r => setTimeout(r, 100)); scan(); document.querySelector('.mbtn.main').click(); S.daily.last = g.dayKey(); await new Promise(r => setTimeout(r, 350));
+    g.openAch(); await new Promise(r => setTimeout(r, 100)); scan(); document.querySelector('.mbtn.main').click(); await new Promise(r => setTimeout(r, 350));
     S.runEarned = g.PRESTIGE_BASE * 4; g.openPrestige(); await new Promise(r => setTimeout(r, 100)); scan(); document.querySelectorAll('.mbtn')[1].click(); await new Promise(r => setTimeout(r, 350));
     S.autoRate = 50; g.applyOffline(3600); await new Promise(r => setTimeout(r, 100)); scan(); document.querySelector('.mbtn').click();
     for (let k = 0; k < 40; k++) { S.goal = k; await new Promise(r => setTimeout(r, 0)); g.update(1 / 30); scan(); }
