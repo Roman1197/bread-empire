@@ -61,7 +61,7 @@ function openMenu() {
     langButtons() +
     L('<p class="how"><b>Как играть.</b> Беги по полю: коса срезает спелый урожай. Неси его на рынок. Копи монеты и вставай на светящиеся плиты, чтобы строить, нанимать помощников и открывать районы. В «Улучшениях» всё качается за монеты.</p>') +
     L('<p class="how">Стой на плите, пока она наполнится. Бонус-ящики дают ускорения. Прогресс сохраняется сам.</p>') +
-    L('<p class="stat">Всего заработано: <b>$') + fmt(S.totalEarned) + L('</b><br>Время в игре: <b>') + fmtDur(S.time) + L('</b><br>Золотых колосьев: <b>') + S.gold + L('</b><br>Сохранение: <b>') + cloudLine() + '</b>' + appVer() + '</p>',
+    L('<p class="stat">Уровень: <b>') + (S.lv || 1) + ' · ' + lvTitle(S.lv || 1) + L('</b><br>Всего заработано: <b>$') + fmt(S.totalEarned) + L('</b><br>Время в игре: <b>') + fmtDur(S.time) + L('</b><br>Золотых колосьев: <b>') + S.gold + L('</b><br>Сохранение: <b>') + cloudLine() + '</b>' + appVer() + '</p>',
     [
       ...(Monet.mode === 'demo' ? [{ label: EV.preview ? L('Выключить предпросмотр Хануки') : '🕎 ' + L('Предпросмотр Хануки (видишь только ты)'), fn: () => { EV.preview = !EV.preview; EV.shown = false; evTick(); } }] : []),
       { label: '🏆 ' + L('Достижения') + ' ' + achCount().join('/'), fn: () => setTimeout(openAch, 0) },
@@ -381,7 +381,9 @@ function uiSlow() {
   let txt2 = gi.text;
   if (gi.prog) txt2 += ' (' + fmt(gi.prog[0]) + '/' + fmt(gi.prog[1]) + ')';
   setText('goalText', txt2);
-  const gp = gi.prog ? clamp(gi.prog[0] / gi.prog[1], 0, 1) : (GOALS[S.goal] ? 0 : 1);
+  setText('goalLbl', L('ЗАДАНИЕ') + (gi.xp ? ' · ⭐ +' + gi.xp + ' XP' : ''));
+  lvHud();
+  const gp = gi.prog ? clamp(gi.prog[0] / gi.prog[1], 0, 1) : 0;
   const bar = $('goalBar'); if (bar) bar.style.width = (gp * 100) + '%';
   $('bShop').classList.toggle('pulse', gi.ui === 'shop' && !UI.shopOpen);
   $('shopDot').style.display = hasAffordable() ? 'block' : 'none';
@@ -408,6 +410,7 @@ function uiInit() {
   $('bClose').addEventListener('click', () => setShop(false));
   $('bSound').addEventListener('click', () => { Sfx.init(); toggleSound(); });
   $('bMenu').addEventListener('click', () => { Sfx.init(); openMenu(); });
+  $('bLevel').addEventListener('click', e => { e.stopPropagation(); Sfx.init(); openLevel(); });
   $('bEvent').addEventListener('click', () => { Sfx.init(); openEvent(); });
   $('modal').addEventListener('click', e => { if (e.target === $('modal')) hideModal(); });
   $('tabs').addEventListener('click', e => {

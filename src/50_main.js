@@ -119,7 +119,8 @@ function migrateSave(sv) {
   if ((sv.gv | 0) < 2) S.goal = Math.min(S.goal, 18);
   if ((sv.gv | 0) < 3 && S.goal >= 24) S.goal = 24;   /* sixth district (sunflower oil) added before the golden-ear goal */
   S.gv = 3;
-  if (!sv.seen) introSeed();   /* saves from before intro cards: only things they have not met yet get one */
+  if (!sv.seen) introSeed();
+  if (sv.lv === undefined) lvSeed();   /* saves from before levels get the level their progress earned */   /* saves from before intro cards: only things they have not met yet get one */
 }
 function loadSave(sv) {
   S = newState(); mergeInto(S, sv); migrateSave(sv);
@@ -264,6 +265,7 @@ if (/[?&]debug/.test(location.search)) {
     update, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
     saveGame, setShop, sinkFor, pCap, wCap, priceMult, applyBoost, spawnCrate, openMenu, openPrestige, applyOffline,
     setPaused: v => { paused = v; }, setRunning: v => { running = v; },
+    addXP, xpNeed, lvMult, lvTitle, ltMake, ltInfo, lvSeed, lvCard, openLevel, goalInfo,
     bkCode, bkParse, bkMake, bkAsk, bkUse, appUpdated,
     INTRO, INTROS, introTick, introOpen, introClose, introUpg, introExplain, introSeed, upgCard, distCard, buildCard, hireCard, upgKey,
   };

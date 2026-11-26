@@ -79,6 +79,7 @@ function claimQuest(i) {
   if (!q || !q.done || q.claimed) return;
   q.claimed = true;
   giftMoney(q.r); coinsToHud(7, P.x, P.y - 40); Sfx.play('coin', 1.2);
+  addXP(XP_DAILY);
   if (S.daily.q.every(x => x.claimed) && !S.daily.bonus) {
     S.daily.bonus = true; S.gbuy = (S.gbuy | 0) + DQ_BONUS_EARS;
     banner(L('Все задания дня!'), '+' + DQ_BONUS_EARS + ' 🌟'); fxConfetti(P.x, P.y - 40, 40); Sfx.play('unlock');

@@ -52,6 +52,7 @@ function achCheck() {
   if (got.length === 1) toast('🏆 ' + got[0].name + ' · +' + ears + ' 🌟', 'good');
   else toast('🏆 ' + L('Новые достижения: ') + got.length + ' · +' + ears + ' 🌟', 'good');
   Sfx.play('goal'); buzz('ok');
+  addXP(XP_ACH * got.length);
   saveGame();
 }
 function openAch() {

@@ -46,12 +46,11 @@ goal({ t: () => L('Накопи $') + fmt(CHAINS[5].unlock) + L(' и откро�
 goal({ t: () => L('Построй «') + CHAINS[5].n1 + '»: $' + fmt(CHAINS[5].cost1), done: () => S.ch[5].procs[0].built, tg: () => padPos('b1_5'), r: 120000000 });
 goal({ t: () => L('Построй «') + CHAINS[5].n2 + '»: $' + fmt(CHAINS[5].cost2), done: () => S.ch[5].procs[1].built, tg: () => padPos('b2_5'), r: 300000000 });
 goal({ t: () => L('Заработай $') + fmt(PRESTIGE_BASE * 100) + L(' за одну ферму: это 10 золотых колосьев'), done: () => prestigeGain() >= 10, prog: () => [S.runEarned, PRESTIGE_BASE * 100], tg: () => null, r: 0 });
-goal({ t: () => L('Новая ферма даёт +') + prestigeGain() + L(' золотых колосьев. Загляни на вкладку «Золото»'), done: () => false, tg: () => null, ui: 'shop', r: 0 });
 
 function goalInfo() {
   const g = GOALS[S.goal];
-  if (!g) return { text: L('Растим империю! Улучшай всё, что можно'), prog: null, tg: null };
-  return { text: g.t(), prog: g.prog ? g.prog() : null, tg: g.tg ? g.tg() : null, ui: g.ui };
+  if (!g) { if (!S.lt) S.lt = ltMake(); return Object.assign(ltInfo(S.lt), { xp: ltXp() }); }
+  return { text: g.t(), prog: g.prog ? g.prog() : null, tg: g.tg ? g.tg() : null, ui: g.ui, xp: goalXp(S.goal) };
 }
 
 let goalBusy = false;
@@ -59,17 +58,19 @@ function updateGoals(dt) {
   GAME.goalT -= dt;
   if (GAME.goalT > 0) return;
   GAME.goalT = 0.25;
-  let paid = 0, n = 0;
+  let paid = 0, n = 0, xp = 0;
+  if (!GOALS[S.goal]) { ltTick(); return; }
   while (GOALS[S.goal] && GOALS[S.goal].done() && n < 8) {
     const g = GOALS[S.goal];
     const r = Math.round(Math.max(g.r || 0, g.r ? inc.rate * 15 : 0) * (S.prestiges > 0 ? 0.4 : 1));
     if (r > 0) giftMoney(r);
-    paid += r; n++; S.goal++;
+    paid += r; xp += goalXp(S.goal); n++; S.goal++;
   }
   if (n) {
     Sfx.play('goal');
     fxConfetti(P.x, P.y - 30, 22);
     toast(L('Задание выполнено') + (paid > 0 ? ': +$' + fmt(paid) : '!'), 'good');
     UI.goalPulse();
+    addXP(xp);
   }
 }

@@ -51,6 +51,24 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .gbar{height:5px;border-radius:4px;background:#e1ecd6;overflow:hidden}
 .gbar i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#38c26b,#9be04e);transition:width .3s}
 #goal.done{animation:goalPop .7s}
+#goal{display:flex;align-items:center;gap:10px}
+#goal .gbody{flex:1;min-width:0}
+#bLevel{pointer-events:auto;flex:none;position:relative;width:44px;height:44px;border:0;padding:0;border-radius:50%;cursor:pointer;background:conic-gradient(#ffb627 calc(var(--p,0) * 1%),rgba(60,90,40,.16) 0);display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+#bLevel b{width:35px;height:35px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffbe6,#ffd54a 75%);display:grid;place-items:center;font:900 15px var(--f-d);color:#8a4b00;box-shadow:inset 0 -2px 0 rgba(160,90,0,.25)}
+#bLevel::after{content:'⭐';position:absolute;top:-5px;inset-inline-end:-5px;font-size:13px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+#bLevel.bump{animation:bump .3s ease-out}
+#bLevel.lvup{animation:lvup 1.1s cubic-bezier(.2,1.6,.4,1)}
+@keyframes lvup{0%{transform:scale(1)}25%{transform:scale(1.5) rotate(-12deg);box-shadow:0 0 0 6px rgba(255,200,60,.6),0 0 26px #ffc72c}60%{transform:scale(.92) rotate(6deg)}100%{transform:none}}
+.xpf{position:fixed;z-index:30;pointer-events:none;font-size:18px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.lvbar{position:relative;height:26px;border-radius:13px;background:#e9efe2;overflow:hidden;margin:4px 0 8px}
+.lvbar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#ffb627,#ffd54a);border-radius:13px}
+[dir=rtl] .lvbar i{inset:0 0 0 auto}
+.lvbar span{position:relative;display:block;text-align:center;font:900 13px/26px var(--f-d);color:#5a3a00}
+.lvh{font:900 14px var(--f-d);margin:12px 0 4px}
+.lvrow{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:10px;font-weight:800;font-size:13px}
+.lvrow:nth-child(odd){background:rgba(120,180,90,.08)}
+.lvrow b{flex:none;min-width:28px;text-align:center;font:900 15px var(--f-d);color:#8a4b00}
+.lvrow.lvhi{background:rgba(255,200,60,.18)}
 @keyframes goalPop{0%{transform:scale(1)}25%{transform:scale(1.05);background:#fff4b8}100%{transform:scale(1)}}
 #boosts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:460px}
 .chip{display:flex;align-items:center;gap:6px;background:rgba(29,53,39,.88);color:#fff;font-weight:900;font-size:12.5px;padding:5px 11px;border-radius:999px}
@@ -279,7 +297,7 @@ body.intro #hud,body.intro #bShop,body.intro #hint{visibility:hidden}
     <button id="bSound" class="rbtn" aria-label="Звук">🔊</button>
     <button id="bMenu" class="rbtn" aria-label="Меню">☰</button>
   </div>
-  <div id="goal"><div class="gl">ЗАДАНИЕ</div><div id="goalText">…</div><div class="gbar"><i id="goalBar"></i></div></div>
+  <div id="goal"><button id="bLevel" aria-label="Уровень"><b id="lvNum">1</b></button><div class="gbody"><div class="gl" id="goalLbl">ЗАДАНИЕ</div><div id="goalText">…</div><div class="gbar"><i id="goalBar"></i></div></div></div>
   <div id="boosts"></div>
   <div id="toasts"></div>
 </div>

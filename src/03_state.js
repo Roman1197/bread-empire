@@ -24,7 +24,8 @@ function newState() {
     daily: { last: '', streak: 0, qday: '', q: [], bonus: false },   /* login streak + today's quests (kept on a new farm) */                    /* paid: permanent x2 income flag, ears bought for the Golden shop */                  /* golden-ear shop: levels and ears spent (the income bonus counts all ears) */   /* % of each district's harvest sold as crop / product 1 / product 2 */
     autoRate: 0, sound: true, intro: false,
     seen: {},
-    appBuild: 0,                          /* app build that last ran this save */                             /* intro cards already shown (kept on a new farm) */
+    appBuild: 0,
+    lv: 1, xp: 0, ltn: 0, lt: null,      /* player level (kept on a new farm) and the endless task */                          /* app build that last ran this save */                             /* intro cards already shown (kept on a new farm) */
   };
 }
 function mergeInto(base, src) {
@@ -126,7 +127,7 @@ const wSpeed = () => uval('wspd') * pval('pteam') * (BO.work > 0 ? 1.5 : 1);
 const wCap = () => Math.round(uval('wcap'));
 const cSpeed = () => wSpeed() * (hasCarts() ? 1.5 : 1);   /* couriers and porters push carts */
 const cCap = () => Math.round(wCap() * (hasCarts() ? 1.5 : 1));
-const priceMult = () => uval('price') * (1 + PRESTIGE_BONUS * S.gold) * (BO.income > 0 ? 2 : 1) * (BO.ad > 0 ? 2 : 1) * (premX2() ? 2 : 1);
+const priceMult = () => uval('price') * (1 + PRESTIGE_BONUS * S.gold) * (BO.income > 0 ? 2 : 1) * (BO.ad > 0 ? 2 : 1) * (premX2() ? 2 : 1) * lvMult();
 const growTime = i => uval('grow' + i) / (BO.grow > 0 ? 3 : 1);
 const nPlots = i => Math.round(uval('plots' + i));
 const procRate = (i, k) => uval((k === 0 ? 'rate1_' : 'rate2_') + i) * pval('pproc');
