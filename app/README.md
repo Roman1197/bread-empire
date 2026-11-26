@@ -27,8 +27,8 @@ Products the game expects (create them with exactly these ids):
 
 Every push to `main` builds the app on GitHub.
 
-1. Open the repo on GitHub → **Actions** → **Android app** → the newest run (green tick).
-2. At the bottom, under **Artifacts**, download **bread-empire-v…-build…** (a zip), unzip it and open the `bread-empire-v…-build….apk` inside on the phone. Every build uses the same signing key, so it installs over the previous one and keeps your progress.
+1. On the phone, open the repo on GitHub → **Releases** → the newest one (marked **Latest**), e.g. `v1.0.0-build18`.
+2. Tap `bread-empire-v…-build….apk` and open it. Before a release appears, GitHub installs it on an emulator over the previous release and checks the app data survives, so it installs over your current version and keeps your progress. Always take the highest build number: Android never installs an older build over a newer one.
 3. Android asks to allow installing from this source: allow it once.
 
 This test build shows Google's **test ads** (labelled "Test Ad") and earns nothing. Purchases stay hidden until step 3 is done.

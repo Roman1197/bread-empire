@@ -1,5 +1,6 @@
 # Builds the Android app on every push to main (or by hand: Actions > Android app > Run workflow).
-# Result: Actions > the run > Artifacts > "bread-empire-v<version>-build<number>" (install on a phone for testing).
+# Result: Releases > latest > bread-empire-v<version>-build<number>.apk (also under the run's Artifacts).
+# Each build is first installed over the previous release on an emulator, so updates are checked.
 # When the four signing secrets are set (see app/README.md), it also builds a signed .aab for Google Play.
 name: Android app
 
@@ -11,8 +12,12 @@ on:
 jobs:
   android:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 50
+    permissions:
+      contents: write            # publish each test APK as a GitHub release
     env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
       VERSION_CODE: ${{ github.run_number }}
       KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
     steps:
@@ -84,6 +89,37 @@ jobs:
         with:
           name: ${{ env.APK_NAME }}
           path: app/out/${{ env.APK_NAME }}.apk
+
+      # prove the phone can update: previous release -> this build, on a real Android emulator
+      - name: Get the previous build
+        run: |
+          mkdir -p prev
+          if gh release download --pattern '*.apk' --dir prev; then mv prev/*.apk prev/prev.apk; else echo "no previous release yet"; fi
+
+      - name: Enable the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Update test on an Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash app/scripts/upgrade-test.sh
+
+      # one stable place to download from: Releases > latest (only after the update test passed)
+      - name: Publish as the latest test release
+        run: |
+          TAG="${APK_NAME#bread-empire-}"
+          gh release create "$TAG" "app/out/${APK_NAME}.apk" --target "$GITHUB_SHA" --latest \
+            --title "Bread Empire $TAG" \
+            --notes "Test build ${VERSION_CODE}. Install it over the previous build: your progress stays."
+          gh release list --limit 100 --json tagName -q '.[5:][].tagName' | xargs -r -n1 gh release delete --cleanup-tag -y
 
       - name: Build signed bundle for Google Play
         if: env.KEYSTORE_B64 != ''
