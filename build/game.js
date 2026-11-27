@@ -678,7 +678,43 @@ const I18N = {
 "Достижения: ": "Achievements: ",
 "Награды впереди": "Rewards ahead",
 "<p class=\"stat\">Уровень: <b>": "<p class=\"stat\">Level: <b>",
-"</b><br>Всего заработано: <b>$": "</b><br>Total earned: <b>$"
+"</b><br>Всего заработано: <b>$": "</b><br>Total earned: <b>$",
+"Яйца": "Eggs",
+"Майонез": "Mayonnaise",
+"Сэндвичи": "Sandwiches",
+"Молоко": "Milk",
+"Сыр": "Cheese",
+"Пицца": "Pizza",
+"Шерсть": "Wool",
+"Пряжа": "Yarn",
+"Свитер": "Sweater",
+"Рыба": "Fish",
+"Копчёная рыба": "Smoked fish",
+"Консервы": "Canned fish",
+"Птичий двор": "Chicken Yard",
+"Курицы": "Chickens",
+"Майонезный цех": "Mayo Workshop",
+"Сэндвичная": "Sandwich Shop",
+"Молочная ферма": "Dairy Farm",
+"Коровы": "Cows",
+"Сыроварня": "Cheese Dairy",
+"Пиццерия": "Pizzeria",
+"Овечье пастбище": "Sheep Pasture",
+"Овцы": "Sheep",
+"Прядильня": "Spinning Mill",
+"Ателье": "Tailor Shop",
+"Рыбный пруд": "Fish Pond",
+"Коптильня": "Smokehouse",
+"Консервный завод": "Cannery",
+"Курицы несут яйца: собирай и неси дальше": "Hens lay eggs: collect them and carry them on",
+"Коровы дают молоко: собирай и неси дальше": "Cows give milk: collect it and carry it on",
+"Овцы обрастают шерстью: стриги и неси дальше": "Sheep grow wool: shear it and carry it on",
+"В пруду подрастает рыба: лови и неси дальше": "Fish grow in the pond: catch them and carry them on",
+"Сытный корм": "Rich feed",
+"Животные дают продукт быстрее": "Animals produce faster",
+"Больше рыбы": "More fish",
+"Больше животных": "More animals",
+"Новые места в загоне": "New spots in the pen"
 },
   he: {
 " ч ": " ש׳ ",
@@ -1148,13 +1184,49 @@ const I18N = {
 "Достижения: ": "הישגים: ",
 "Награды впереди": "פרסים בהמשך",
 "<p class=\"stat\">Уровень: <b>": "<p class=\"stat\">רמה: <b>",
-"</b><br>Всего заработано: <b>$": "</b><br>סה״כ הרווחתם: <b>$"
+"</b><br>Всего заработано: <b>$": "</b><br>סה״כ הרווחתם: <b>$",
+"Яйца": "ביצים",
+"Майонез": "מיונז",
+"Сэндвичи": "כריכים",
+"Молоко": "חלב",
+"Сыр": "גבינה",
+"Пицца": "פיצה",
+"Шерсть": "צמר",
+"Пряжа": "חוטי צמר",
+"Свитер": "סוודר",
+"Рыба": "דגים",
+"Копчёная рыба": "דג מעושן",
+"Консервы": "שימורי דגים",
+"Птичий двор": "חצר העופות",
+"Курицы": "תרנגולות",
+"Майонезный цех": "מפעל המיונז",
+"Сэндвичная": "הכריכייה",
+"Молочная ферма": "רפת החלב",
+"Коровы": "פרות",
+"Сыроварня": "המחלבה",
+"Пиццерия": "הפיצרייה",
+"Овечье пастбище": "מרעה הכבשים",
+"Овцы": "כבשים",
+"Прядильня": "מטווייה",
+"Ателье": "מתפרה",
+"Рыбный пруд": "בריכת הדגים",
+"Коптильня": "בית העישון",
+"Консервный завод": "מפעל השימורים",
+"Курицы несут яйца: собирай и неси дальше": "התרנגולות מטילות ביצים: אספו והעבירו הלאה",
+"Коровы дают молоко: собирай и неси дальше": "הפרות נותנות חלב: אספו והעבירו הלאה",
+"Овцы обрастают шерстью: стриги и неси дальше": "לכבשים צומח צמר: גזזו והעבירו הלאה",
+"В пруду подрастает рыба: лови и неси дальше": "בבריכה גדלים דגים: דוגו והעבירו הלאה",
+"Сытный корм": "מזון משובח",
+"Животные дают продукт быстрее": "החיות מייצרות מהר יותר",
+"Больше рыбы": "יותר דגים",
+"Больше животных": "יותר חיות",
+"Новые места в загоне": "מקומות חדשים במכלאה"
 },
 };
 
 /* >>> 02_config.js */
 /* ===== 02 config: world, items, production chains, boosts ===== */
-const WORLD = { x0: -780, y0: -960, x1: 780, y1: 760 };
+const WORLD = { x0: -1500, y0: -960, x1: 1500, y1: 760 };   /* west and east wings hold the animal districts */
 const TILE = 44, COLS = 8, ROWS = 6;
 const FONT = '"Nunito","Rubik",ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,-apple-system,Roboto,sans-serif';
 
@@ -1178,6 +1250,18 @@ const ITEMS = {
   sunflower: { n: L('Подсолнух'), v: 3600000 },
   seeds:     { n: L('Семечки'),   v: 12600000 },
   oil:       { n: L('Масло'),     v: 44000000 },
+  egg:       { n: L('Яйца'),       v: 64000000 },
+  mayo:      { n: L('Майонез'),    v: 225000000 },
+  sandwich:  { n: L('Сэндвичи'),   v: 780000000 },
+  milk:      { n: L('Молоко'),     v: 1100000000 },
+  cheese:    { n: L('Сыр'),        v: 3900000000 },
+  pizza:     { n: L('Пицца'),      v: 13600000000 },
+  wool:      { n: L('Шерсть'),     v: 19500000000 },
+  yarn:      { n: L('Пряжа'),      v: 68000000000 },
+  sweater:   { n: L('Свитер'),     v: 240000000000 },
+  fish:      { n: L('Рыба'),       v: 345000000000 },
+  smoked:    { n: L('Копчёная рыба'), v: 1200000000000 },
+  canned:    { n: L('Консервы'),   v: 4250000000000 },
   sufgan:    { n: L('Пончики'),   v: 60 },   /* Hanukkah event only; price follows progress (44_event.js) */
 };
 
@@ -1257,6 +1341,58 @@ const CHAINS = [
     pads: { h: [-250, -760], c1: [-268, -425], c2: [268, -426], unlock: [0, -340] },
     cover: { x0: -330, y0: -940, x1: 330, y1: -385 }, col: '#f2c230', vest: '#e0a21a',
   },
+  /* ---- animal districts: the "field" is a pen (or a pond), each tile holds an animal that produces ---- */
+  {
+    id: 'hens', name: L('Птичий двор'), short: L('Курицы'), ic: '🐔', animal: 'hen',
+    crop: 'egg', it1: 'mayo', it2: 'sandwich',
+    n1: L('Майонезный цех'), n2: L('Сэндвичная'), s1: 'vat', s2: 'house', vat: { body: '#e9e2cf', band: '#b9ae93', liq: '#fff3b8', dark: '#cbbd8e' },
+    ex2: 'bread',   /* a sandwich = mayonnaise + bread from the bakery */
+    hs: { wall: '#fff6dc', roof: '#e8a33d', trim: '#9a5f17' },
+    grow: 34, r1: 1.3, r2: 1.0, unlock: 11000000000, cost1: 16500000000, cost2: 60000000000, cs: 110000000,
+    field: { cx: -1180, cy: -400, ent: 'e' },
+    b1: { x: -1270, y: -134, w: 110, h: 48, zx: -1270, zy: -60 },
+    b2: { x: -1040, y: -134, w: 120, h: 50, zx: -1040, zy: -60 },
+    pads: { h: [-930, -400], c1: [-1385, -60], c2: [-930, -60], unlock: [-820, -60] },
+    cover: { x0: -1400, y0: -620, x1: -950, y1: -10 }, col: '#f5d77a', vest: '#ffb347',
+  },
+  {
+    id: 'cows', name: L('Молочная ферма'), short: L('Коровы'), ic: '🐄', animal: 'cow',
+    crop: 'milk', it1: 'cheese', it2: 'pizza',
+    n1: L('Сыроварня'), n2: L('Пиццерия'), s1: 'barn', s2: 'house', barn: '#c9433a',
+    ex2: 'flour',   /* pizza = cheese + flour */
+    hs: { wall: '#fff1e0', roof: '#c0392b', trim: '#7b241c' },
+    grow: 38, r1: 1.3, r2: 1.0, unlock: 195000000000, cost1: 290000000000, cost2: 1070000000000, cs: 1950000000,
+    field: { cx: -1180, cy: 450, ent: 'e' },
+    b1: { x: -1270, y: 150, w: 110, h: 48, zx: -1270, zy: 224 },
+    b2: { x: -1040, y: 150, w: 120, h: 50, zx: -1040, zy: 224 },
+    pads: { h: [-930, 450], c1: [-1385, 224], c2: [-930, 224], unlock: [-820, 224] },
+    cover: { x0: -1400, y0: 60, x1: -950, y1: 640 }, col: '#f4f4f4', vest: '#3d7bd9',
+  },
+  {
+    id: 'sheep', name: L('Овечье пастбище'), short: L('Овцы'), ic: '🐑', animal: 'sheep',
+    crop: 'wool', it1: 'yarn', it2: 'sweater',
+    n1: L('Прядильня'), n2: L('Ателье'), s1: 'barn', s2: 'house', barn: '#5b7fb5',
+    hs: { wall: '#eef2ff', roof: '#6a5acd', trim: '#3f3590' },
+    grow: 42, r1: 1.3, r2: 1.0, unlock: 3400000000000, cost1: 5100000000000, cost2: 18700000000000, cs: 34000000000,
+    field: { cx: 1180, cy: -400, ent: 'w' },
+    b1: { x: 1270, y: -134, w: 110, h: 48, zx: 1270, zy: -60 },
+    b2: { x: 1040, y: -134, w: 120, h: 50, zx: 1040, zy: -60 },
+    pads: { h: [930, -400], c1: [1385, -60], c2: [930, -60], unlock: [820, -60] },
+    cover: { x0: 950, y0: -620, x1: 1400, y1: -10 }, col: '#e8e8f0', vest: '#8e6bd8',
+  },
+  {
+    id: 'fish', name: L('Рыбный пруд'), short: L('Рыба'), ic: '🐟', animal: 'fish',
+    crop: 'fish', it1: 'smoked', it2: 'canned',
+    n1: L('Коптильня'), n2: L('Консервный завод'), s1: 'smoke', s2: 'press', press: '#7aa6c2',
+    ex2: 'oil',   /* canned fish in sunflower oil */
+    hs: { wall: '#e6f4fb', roof: '#2f7fb0', trim: '#1d4f70' },
+    grow: 46, r1: 1.3, r2: 1.0, unlock: 60000000000000, cost1: 90000000000000, cost2: 330000000000000, cs: 600000000000,
+    field: { cx: 1180, cy: 450, ent: 'w' },
+    b1: { x: 1270, y: 150, w: 110, h: 48, zx: 1270, zy: 224 },
+    b2: { x: 1040, y: 150, w: 120, h: 50, zx: 1040, zy: 224 },
+    pads: { h: [930, 450], c1: [1385, 224], c2: [930, 224], unlock: [820, 224] },
+    cover: { x0: 950, y0: 60, x1: 1400, y1: 640 }, col: '#4aa3df', vest: '#2bb5a0',
+  },
 ];
 
 /* decorative dirt paths (world coords) */
@@ -1280,6 +1416,16 @@ const PATHS = [
   [[0, -25], [0, -425]],
   [[-150, -425], [150, -425]],
   [[0, -425], [0, -628]],
+  /* west wing: hens and cows */
+  [[-300, -144], [-600, -150], [-880, -60]],
+  [[-880, -60], [-1385, -60]],
+  [[-880, -60], [-880, 224]],
+  [[-880, 224], [-1385, 224]],
+  /* east wing: sheep and fish */
+  [[300, -144], [600, -150], [880, -60]],
+  [[880, -60], [1385, -60]],
+  [[880, -60], [880, 224]],
+  [[880, 224], [1385, 224]],
 ];
 
 /* worker roles (per chain). base price is multiplied by chain scale */
@@ -1377,8 +1523,8 @@ U({ id: 'offl', tab: 'biz', ic: '🌙', name: L('Ночная смена'), desc
 /* per chain */
 CHAINS.forEach((c, i) => {
   const cs = c.cs;
-  U({ id: 'grow' + i, tab: 'farm', ch: i, ic: '🌱', name: L('Удобрения'), desc: L('Урожай созревает быстрее'), max: 14, base: 60 * cs, g: 1.6, val: l => c.grow * Math.pow(0.9, l), f: v => v.toFixed(1) + L(' с') });
-  U({ id: 'plots' + i, tab: 'farm', ch: i, ic: '🟫', name: L('Больше грядок'), desc: L('Засеваем новые участки'), max: 9, base: 90 * cs, g: 1.75, val: l => 12 + 4 * l, f: v => v + L(' шт'), onBuy: () => syncActiveTiles(true) });
+  U({ id: 'grow' + i, tab: 'farm', ch: i, ic: c.animal ? '🌾' : '🌱', name: c.animal ? L('Сытный корм') : L('Удобрения'), desc: c.animal ? L('Животные дают продукт быстрее') : L('Урожай созревает быстрее'), max: 14, base: 60 * cs, g: 1.6, val: l => c.grow * Math.pow(0.9, l), f: v => v.toFixed(1) + L(' с') });
+  U({ id: 'plots' + i, tab: 'farm', ch: i, ic: c.animal ? c.ic : '🟫', name: c.animal ? (c.animal === 'fish' ? L('Больше рыбы') : L('Больше животных')) : L('Больше грядок'), desc: c.animal ? L('Новые места в загоне') : L('Засеваем новые участки'), max: 9, base: 90 * cs, g: 1.75, val: l => 12 + 4 * l, f: v => v + L(' шт'), onBuy: () => syncActiveTiles(true) });
   U({ id: 'rate1_' + i, tab: 'farm', ch: i, ic: '⚙️', name: c.n1 + L(': скорость'), desc: L('Перерабатывает быстрее'), need: () => S.ch[i].procs[0].built, max: 14, base: 150 * cs, g: 1.6, val: l => c.r1 * Math.pow(1.2, l), f: v => v.toFixed(1) + L('/с') });
   U({ id: 'rate2_' + i, tab: 'farm', ch: i, ic: '🔥', name: c.n2 + L(': скорость'), desc: L('Готовит быстрее'), need: () => S.ch[i].procs[1].built, max: 14, base: 600 * cs, g: 1.6, val: l => c.r2 * Math.pow(1.2, l), f: v => v.toFixed(1) + L('/с') });
   [['h', L('Сам срезает урожай и несёт дальше'), () => true],
@@ -1600,7 +1746,8 @@ function makeDecor() {
   const r = mkRng(777);
   groundReset();
   W.decor = [];
-  for (let n = 0; n < 560; n++) {
+  const nDecor = Math.round(560 * (WORLD.x1 - WORLD.x0) / 1560);   /* same density on a wider map */
+  for (let n = 0; n < nDecor; n++) {
     const x = WORLD.x0 + 10 + r() * (WORLD.x1 - WORLD.x0 - 20), y = WORLD.y0 + 10 + r() * (WORLD.y1 - WORLD.y0 - 20);
     if (nearStation(x, y) || inPond(x, y, 14)) continue;
     const q = r();
@@ -1748,14 +1895,24 @@ function addMoney(v, a) {
 function giftMoney(v) { S.money += v; S.totalEarned += v; S.runEarned += v; }
 
 /* the market refuses goods that a workshop is meant to process, unless that workshop's input is full (overflow valve) */
-/* workshops that use t as their second ingredient and want more of it now */
+/* workshops that use t as their second ingredient and want more of it now.
+   Several workshops can share one ingredient (flour: cake shop and pizzeria), so loads take turns between them.
+   The item's own next workshop joins the turns only when its product is itself needed elsewhere (bread for sandwiches). */
+const EXRR = {};
 function exNeed(t) {
+  const list = [];
   for (const pr of allProcs()) {
     if (pr.ev && t === pr.inType && pr.st.in < 24) return pr;   /* holiday stand: keep some flour there */
-    if (pr.exType !== t || !pr.st.built) continue;
-    if (pr.st.in2 < 24) return pr;   /* keep a small buffer; the rest of it goes down its own chain */
+    if (pr.exType === t && pr.st.built && pr.st.in2 < 24) list.push(pr);   /* keep a small buffer each */
   }
-  return null;
+  if (!list.length) return null;
+  const info = ITEM_CHAIN[t];
+  if (info && info.st < 2) {   /* its own workshop takes a turn too when what it makes is someone's second ingredient (bread for sandwiches) */
+    const own = W.procs[info.ch][info.st];
+    if (own.st.built && own.st.in < own.inCap && mixQ(info.ch, info.st) > 0 && allProcs().some(q => q.exType === own.outType && q.st.built)) list.push(null);
+  }
+  EXRR[t] = ((EXRR[t] | 0) + 1) % list.length;
+  return list[EXRR[t]];
 }
 const takes = (pr, t) => (t === pr.inType && pr.st.in < pr.inCap) || (t === pr.exType && pr.st.in2 < pr.exCap);
 function marketAccepts(t) {
@@ -2925,6 +3082,66 @@ function drawItem(c, t, x, y, s) {
       c.fillStyle = '#d6b071'; c.fillRect(-6, -5, 12, 2.6);
       for (const [sx, sy, a] of [[-2.6, 1.4, 0.4], [0.6, 3.6, -0.5], [2.9, 0.6, 0.9], [-0.4, -0.6, -0.2]]) { c.save(); c.translate(sx, sy); c.rotate(a); ell(c, 0, 0, 1.4, 2.4, '#2e2a26'); ell(c, -0.4, -0.3, 0.4, 1.4, '#e8e1d4'); c.restore(); }
       break;
+    case 'egg':
+      ell(c, 0, 0.8, 5.4, 6.8, '#fff3df'); ell(c, 1.2, 1.6, 3.6, 4.8, '#f3e1c2'); ell(c, -1.8, -2, 1.4, 2, 'rgba(255,255,255,.95)');
+      break;
+    case 'mayo':     /* jar of mayonnaise */
+      c.fillStyle = '#fffbe9'; rr(c, -5.6, -4, 11.2, 11.4, 3); c.fill(); c.strokeStyle = '#d9cfa8'; c.lineWidth = 0.8; c.stroke();
+      c.fillStyle = '#ffd23f'; rr(c, -5.6, 0, 11.2, 4.2, 1); c.fill(); circ(c, 0, 2.1, 1.4, '#f08a24');
+      c.fillStyle = '#3d7bd9'; rr(c, -6.2, -7, 12.4, 3.6, 1.6); c.fill();
+      break;
+    case 'sandwich':
+      c.fillStyle = '#e8b36a'; c.beginPath(); c.moveTo(-7.5, 4.5); c.lineTo(7.5, 4.5); c.lineTo(0, -6.5); c.closePath(); c.fill();
+      c.fillStyle = '#5bbd5e'; c.beginPath(); c.moveTo(-7.8, 3); c.quadraticCurveTo(0, 5.4, 7.8, 3); c.lineTo(7.8, 1.6); c.lineTo(-7.8, 1.6); c.closePath(); c.fill();
+      c.fillStyle = '#ffd23f'; c.fillRect(-6.4, 0.2, 12.8, 1.8); c.fillStyle = '#e2584b'; c.fillRect(-5, -1.2, 10, 1.6);
+      c.fillStyle = '#f6d39b'; c.beginPath(); c.moveTo(-6, -1.6); c.lineTo(6, -1.6); c.lineTo(0, -8); c.closePath(); c.fill();
+      break;
+    case 'milk':     /* milk carton */
+      c.fillStyle = '#ffffff'; rr(c, -5, -3, 10, 10.5, 1.5); c.fill(); c.strokeStyle = '#c9d6e2'; c.lineWidth = 0.8; c.stroke();
+      c.fillStyle = '#e9eef4'; c.beginPath(); c.moveTo(-5, -3); c.lineTo(0, -8); c.lineTo(5, -3); c.closePath(); c.fill();
+      c.fillStyle = '#3d7bd9'; c.fillRect(-5, 1, 10, 3.6); circ(c, 0, -1, 1.2, '#3d7bd9');
+      break;
+    case 'cheese':   /* wedge with holes */
+      c.fillStyle = '#ffd23f'; c.beginPath(); c.moveTo(-7.5, 5); c.lineTo(7.5, 5); c.lineTo(7.5, -1); c.lineTo(-7.5, -5.5); c.closePath(); c.fill();
+      c.fillStyle = '#ffe680'; c.beginPath(); c.moveTo(-7.5, -5.5); c.lineTo(7.5, -1); c.lineTo(7.5, 0.6); c.lineTo(-7.5, -3.8); c.closePath(); c.fill();
+      circ(c, -3, 1.8, 1.6, '#e8b417'); circ(c, 3, 2.6, 1.1, '#e8b417'); circ(c, 1.6, -0.6, 0.9, '#e8b417');
+      break;
+    case 'pizza':
+      circ(c, 0, 0, 7.6, '#d9944a'); circ(c, 0, 0, 6.2, '#e2493b'); circ(c, 0, 0, 5.6, '#ffd65c');
+      for (const [px, py] of [[-2.6, -2], [2.4, -2.6], [0.4, 2.6], [-3, 2.2], [3.4, 1.4]]) circ(c, px, py, 1.3, '#c0392b');
+      c.fillStyle = '#4caf50'; c.fillRect(-0.6, -0.6, 1.6, 1.2);
+      break;
+    case 'wool':
+      for (const [wx, wy, r] of [[-3.4, 1.2, 4], [3.4, 1.4, 4], [0, -2.6, 4.4], [-4.6, -2.6, 3], [4.6, -2.4, 3]]) circ(c, wx, wy, r + 0.8, '#dcd6c8');
+      for (const [wx, wy, r] of [[-3.4, 1.2, 4], [3.4, 1.4, 4], [0, -2.6, 4.4], [-4.6, -2.6, 3], [4.6, -2.4, 3]]) circ(c, wx - 0.4, wy - 0.6, r, '#fffdf7');
+      break;
+    case 'yarn':     /* ball of yarn */
+      circ(c, 0, 0, 6.6, '#e85d9a');
+      c.strokeStyle = '#ff9ac4'; c.lineWidth = 1.1;
+      for (const a of [-0.6, 0, 0.6]) { c.beginPath(); c.ellipse(0, 0, 6, 2.8, a + 0.6, 0, TAU); c.stroke(); }
+      c.strokeStyle = '#e85d9a'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(5, 4); c.quadraticCurveTo(9, 7, 7.5, 2); c.stroke();
+      break;
+    case 'sweater':
+      c.fillStyle = '#8e6bd8'; c.beginPath(); c.moveTo(-3, -6); c.lineTo(3, -6); c.lineTo(8, -3); c.lineTo(7, 1.5); c.lineTo(4.6, 0.6); c.lineTo(4.6, 6.6); c.lineTo(-4.6, 6.6); c.lineTo(-4.6, 0.6); c.lineTo(-7, 1.5); c.lineTo(-8, -3); c.closePath(); c.fill();
+      c.fillStyle = '#ffd23f'; c.fillRect(-4.6, 1.2, 9.2, 1.6); c.fillStyle = '#fff'; c.fillRect(-4.6, 3.6, 9.2, 1);
+      c.fillStyle = '#6b4fb0'; ell(c, 0, -5.8, 2.6, 1.2);
+      break;
+    case 'fish':
+      ell(c, 0, 0, 6.4, 3.8, '#4a90c2'); ell(c, 0.6, 1, 4.6, 2, '#a7d3f0');
+      c.fillStyle = '#4a90c2'; c.beginPath(); c.moveTo(-5.4, 0); c.lineTo(-9, -4); c.lineTo(-9, 4); c.closePath(); c.fill();
+      circ(c, 3.6, -0.8, 1.1, '#fff'); circ(c, 3.8, -0.8, 0.6, '#1d2a30');
+      break;
+    case 'smoked':
+      ell(c, 0, 0, 6.6, 3.8, '#c8792f'); c.strokeStyle = '#8f4f18'; c.lineWidth = 1;
+      for (const sx of [-2.6, 0, 2.6]) { c.beginPath(); c.moveTo(sx, -3.4); c.lineTo(sx - 1.2, 3.4); c.stroke(); }
+      c.fillStyle = '#a85d1f'; c.beginPath(); c.moveTo(-5.6, 0); c.lineTo(-9.2, -4); c.lineTo(-9.2, 4); c.closePath(); c.fill();
+      circ(c, 4, -0.8, 0.9, '#2b1a10');
+      break;
+    case 'canned':   /* tin of fish */
+      ell(c, 0, 4.4, 7, 2.6, '#7d8892'); c.fillStyle = '#aeb7bf'; c.fillRect(-7, -2.4, 14, 6.8);
+      c.fillStyle = '#2f7fb0'; c.fillRect(-7, -1, 14, 4); ell(c, 0, -2.4, 7, 2.6, '#d5dce2'); ell(c, 0, -2.4, 5, 1.6, '#c2cad1');
+      ell(c, 0, 1, 3, 1.3, '#ffd23f'); c.fillStyle = '#ffd23f'; c.beginPath(); c.moveTo(-2.6, 1); c.lineTo(-4.4, -0.4); c.lineTo(-4.4, 2.4); c.closePath(); c.fill();
+      break;
     case 'oil':      /* bottle of sunflower oil */
       c.fillStyle = '#ffd23f'; rr(c, -4.6, -3.6, 9.2, 11.4, 3); c.fill();
       c.fillStyle = 'rgba(255,255,255,.45)'; rr(c, -3.2, -2.2, 1.8, 8, 0.9); c.fill();
@@ -2975,11 +3192,174 @@ function drawItem(c, t, x, y, s) {
 }
 
 /* ---------- crops ---------- */
+/* ---------- animals (drawn in place of crops on animal districts) ---------- */
+const ANIMAL_OF = { egg: 'hen', milk: 'cow', wool: 'sheep', fish: 'fish' };
+function drawHen(c, g, t, ph) {
+  const brown = (ph * 7) % 1 > 0.55, body = brown ? '#c9773a' : '#fdfaf2', wing = brown ? '#a85d27' : '#e9e2d2';
+  const peck = Math.pow(Math.max(0, Math.sin(t * 1.7 + ph * 3)), 8), bob = Math.sin(t * 3 + ph) * 0.5, f = Math.sin(ph * 13) > 0 ? 1 : -1;
+  ell(c, 0, 2, 15, 5.5, '#b8873e'); ell(c, 0, 1, 12, 3.8, '#e2bb6a');
+  c.strokeStyle = '#c99a4a'; c.lineWidth = 1; for (let k = -2; k <= 2; k++) { c.beginPath(); c.moveTo(k * 5 - 3, 2); c.lineTo(k * 5 + 3, 0); c.stroke(); }
+  if (g >= 1) { ell(c, -10.5, -1, 3.3, 4.2, '#fff7ea'); ell(c, -11.3, -2.3, 1, 1.4, 'rgba(255,255,255,.9)'); ell(c, 10.5, 0, 3, 3.9, brown ? '#f3e2c4' : '#efd7b2'); }
+  c.save(); c.scale(f, 1);
+  c.fillStyle = wing; c.beginPath(); c.moveTo(-8, -9 + bob); c.lineTo(-14, -18 + bob); c.lineTo(-11, -7 + bob); c.closePath(); c.fill();
+  ell(c, 0, -7 + bob, 10, 7.6, body);
+  ell(c, -1, -6.5 + bob, 5.8, 4, wing);
+  const hx = 7 + peck * 2, hy = -14 + bob + peck * 7;
+  circ(c, hx, hy, 4.6, body);
+  circ(c, hx - 1, hy - 5, 1.8, '#e2342b'); circ(c, hx + 1.4, hy - 5.3, 1.6, '#e2342b');
+  c.fillStyle = '#f2a516'; c.beginPath(); c.moveTo(hx + 4, hy - 1); c.lineTo(hx + 8, hy + 0.5); c.lineTo(hx + 4, hy + 1.6); c.closePath(); c.fill();
+  circ(c, hx + 4.2, hy + 3, 1.3, '#e2342b'); circ(c, hx + 1.6, hy - 1.2, 0.9, '#2b2420');
+  c.restore();
+}
+function drawCow(c, g, t, ph) {
+  const f = Math.sin(ph * 11) > 0 ? 1 : -1, graze = Math.max(0, Math.sin(t * 0.6 + ph * 4)), tail = Math.sin(t * 2.2 + ph) * 3;
+  if (g >= 1) {   /* milk can beside the cow */
+    c.fillStyle = '#aeb7bf'; rr(c, -f * 15 - 4, -9, 8, 11, 2); c.fill(); c.fillStyle = '#d5dce2'; rr(c, -f * 15 - 4, -9, 3, 11, 1.5); c.fill();
+    ell(c, -f * 15, -9.5, 4, 1.6, '#fff'); c.fillStyle = '#8a949d'; c.fillRect(-f * 15 - 2.5, -13, 5, 2.4);
+  }
+  c.save(); c.scale(f * 0.92, 0.92);
+  ell(c, 0, 1, 15, 3.6, 'rgba(0,0,0,.14)');
+  c.fillStyle = '#4a3f3a'; for (const lx of [-9, -5, 5, 9]) c.fillRect(lx - 1.4, -6, 2.8, 7);
+  c.strokeStyle = '#4a3f3a'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(-13, -12); c.quadraticCurveTo(-16, -6, -15 + tail * 0.3, -2); c.stroke(); circ(c, -15 + tail * 0.3, -2, 1.5, '#4a3f3a');
+  ell(c, 0, -11, 14, 7.6, '#fbfaf7');
+  c.save(); c.beginPath(); c.ellipse(0, -11, 14, 7.6, 0, 0, TAU); c.clip();
+  ell(c, -6, -14, 4.6, 3.6, '#2f2a28'); ell(c, 4, -8, 3.8, 3, '#2f2a28'); ell(c, 9, -15, 2.6, 2.2, '#2f2a28');
+  c.restore();
+  ell(c, 2, -4.6, 3, 1.8, '#f4a6b6');
+  const hy = -14 + graze * 8;
+  c.fillStyle = '#fbfaf7'; rr(c, 10, hy - 5, 9, 10, 4); c.fill();
+  ell(c, 18, hy + 3.5, 4.2, 3.2, '#f4a6b6'); circ(c, 17, hy + 3.3, 0.7, '#a85a6a'); circ(c, 19.6, hy + 3.3, 0.7, '#a85a6a');
+  circ(c, 15, hy - 0.8, 1, '#2b2420');
+  ell(c, 9.4, hy - 4, 2.6, 1.4, '#2f2a28'); c.fillStyle = '#e8dcc0'; c.fillRect(13, hy - 8, 1.6, 3.4); c.fillRect(17, hy - 8, 1.6, 3.4);
+  c.restore();
+}
+function drawSheep(c, g, t, ph) {
+  const f = Math.sin(ph * 9) > 0 ? 1 : -1, fl = 0.62 + 0.38 * g, bob = Math.sin(t * 2 + ph) * 0.5, wc = g >= 1 ? '#ffffff' : '#efebe2', ws = g >= 1 ? '#e7e3f0' : '#dcd6c8';
+  c.save(); c.scale(f, 1);
+  ell(c, 0, 1, 12, 3.2, 'rgba(0,0,0,.13)');
+  c.fillStyle = '#3d3838'; for (const lx of [-6, -3, 3, 6]) c.fillRect(lx - 1.2, -5, 2.4, 6);
+  const puffs = [[-8, -9], [-4, -14], [2, -15], [7, -11], [5, -6], [-2, -5], [-8, -5], [0, -10]];
+  for (const [px, py] of puffs) circ(c, px * fl, py * fl - 1 + bob, 5.4 * fl, ws);
+  for (const [px, py] of puffs) circ(c, px * fl - 0.6, py * fl - 2 + bob, 4.6 * fl, wc);
+  const hx = 10 * fl + 2, hy = -11 * fl + bob;
+  ell(c, hx, hy, 4, 4.8, '#3d3838'); ell(c, hx - 3.4, hy - 2.6, 2.6, 1.4, '#3d3838');
+  circ(c, hx + 1.4, hy - 1, 0.9, '#fff'); circ(c, hx - 1.4, hy - 4.6, 2.6 * fl, wc);
+  c.restore();
+}
+function drawFish(c, g, t, ph) {
+  const a = t * (0.7 + (ph % 1) * 0.5) + ph * 5, fx = Math.cos(a) * 9, fy = Math.sin(a) * 4 - 6, dir = -Math.sin(a) > 0 ? 1 : -1;
+  const rp = (t * 0.5 + ph) % 1;
+  c.strokeStyle = 'rgba(255,255,255,' + (0.35 * (1 - rp)) + ')'; c.lineWidth = 1.2; c.beginPath(); c.ellipse(0, -6, 4 + rp * 12, (4 + rp * 12) * 0.4, 0, 0, TAU); c.stroke();
+  const col = (ph * 5) % 1 > 0.5 ? '#ff8a3d' : '#f2c230';
+  c.save(); c.globalAlpha = 0.55; c.translate(fx, fy); c.scale(dir, 1);
+  ell(c, 0, 0, 6, 2.8, col); c.fillStyle = col; c.beginPath(); c.moveTo(-5, 0); c.lineTo(-9.5, -3); c.lineTo(-9.5, 3); c.closePath(); c.fill();
+  c.restore();
+  if (g >= 1) {   /* ready: a fish leaps out of the water now and then */
+    const j = (t * 0.55 + ph * 0.37) % 1;
+    if (j < 0.4) {
+      const q = j / 0.4, jx = -8 + q * 16, jy = -6 - Math.sin(q * Math.PI) * 16;
+      c.save(); c.translate(jx, jy); c.rotate((q - 0.5) * 2.2);
+      ell(c, 0, 0, 6.5, 3.1, col); c.fillStyle = col; c.beginPath(); c.moveTo(-5.5, 0); c.lineTo(-10, -3.4); c.lineTo(-10, 3.4); c.closePath(); c.fill();
+      circ(c, 3.6, -0.8, 0.9, '#1d2a30'); c.restore();
+      if (q < 0.15 || q > 0.85) for (let k = 0; k < 4; k++) circ(c, (q < 0.5 ? -8 : 8) + (k - 1.5) * 2.4, -7 - Math.abs(k - 1.5) * 1.6, 1.1, 'rgba(255,255,255,.85)');
+    } else ell(c, 0, -6, 2.2, 1, 'rgba(255,255,255,.6)');
+  }
+}
+function drawAnimal(c, kind, g, t, ph) {
+  if (kind === 'egg') drawHen(c, g, t, ph);
+  else if (kind === 'milk') drawCow(c, g, t, ph);
+  else if (kind === 'wool') drawSheep(c, g, t, ph);
+  else drawFish(c, g, t, ph);
+}
+/* pen or pond under the animals (baked once, like crop beds) */
+function paintPen(c, f, pad) {
+  const an = f.c.animal, w = f.x1 - f.x0, h = f.y1 - f.y0;
+  c.fillStyle = 'rgba(40,70,20,.28)'; rr(c, f.x0 - pad + 4, f.y0 - pad + 7, w + pad * 2, h + pad * 2, 14); c.fill();
+  if (an === 'fish') {
+    c.fillStyle = '#8d969e'; rr(c, f.x0 - pad, f.y0 - pad, w + pad * 2, h + pad * 2, 26); c.fill();
+    for (let k = 0; k < 60; k++) { const a = k / 60 * TAU, rx = w / 2 + pad - 3, ry = h / 2 + pad - 3; circ(c, f.cx + Math.cos(a) * rx * 1.02, f.cy + Math.sin(a) * ry * 1.02, 5 + hash2(k, 1, 3) * 3, k % 2 ? '#a7b0b8' : '#9aa3ab'); }
+    const gw = c.createLinearGradient(0, f.y0, 0, f.y1); gw.addColorStop(0, '#5ab4ee'); gw.addColorStop(1, '#2f86cf');
+    c.fillStyle = gw; rr(c, f.x0 - pad + 6, f.y0 - pad + 6, w + pad * 2 - 12, h + pad * 2 - 12, 22); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.14)'; for (let k = 0; k < 14; k++) rr(c, f.x0 + hash2(k, 5, 1) * (w - 40), f.y0 + hash2(k, 6, 2) * h, 26 + hash2(k, 7, 3) * 20, 2.4, 1.2), c.fill();
+    for (const tl of f.tiles) if (!tl.active) { ell(c, tl.x + 4, tl.y + 4, 7, 4.6, '#3f9a45'); ell(c, tl.x + 3, tl.y + 3, 6, 3.6, '#5bbd5e'); }
+    c.strokeStyle = '#3d8a3a'; c.lineWidth = 2; c.lineCap = 'round';
+    for (let k = 0; k < 10; k++) { const x = f.x0 + hash2(k, 9, 4) * w, y = f.y1 + pad - 6; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 2, y - 16 - hash2(k, 8, 5) * 8); c.stroke(); }
+    return;
+  }
+  const hen = an === 'hen';
+  c.fillStyle = hen ? '#b89058' : '#5f9a3c'; rr(c, f.x0 - pad, f.y0 - pad, w + pad * 2, h + pad * 2, 14); c.fill();
+  c.fillStyle = hen ? '#d9b779' : '#86c75a'; rr(c, f.x0 - pad + 3, f.y0 - pad + 2, w + pad * 2 - 6, h + pad * 2 - 7, 12); c.fill();
+  for (let k = 0; k < 140; k++) {   /* straw bits or grass tufts */
+    const x = f.x0 - pad + 8 + hash2(k, 11, 7) * (w + pad * 2 - 16), y = f.y0 - pad + 8 + hash2(k, 12, 8) * (h + pad * 2 - 18);
+    c.strokeStyle = hen ? (k % 2 ? 'rgba(255,236,170,.75)' : 'rgba(150,110,50,.45)') : (k % 2 ? 'rgba(60,120,40,.5)' : 'rgba(200,240,150,.55)');
+    c.lineWidth = 1.4; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (hen ? 6 : 1.5), y - (hen ? 1.5 : 5)); c.stroke();
+  }
+  for (const tl of f.tiles) if (!tl.active) { c.fillStyle = hen ? 'rgba(110,80,40,.25)' : 'rgba(40,90,30,.28)'; rr(c, tl.x - TILE / 2 + 4, tl.y - TILE / 2 + 4, TILE - 8, TILE - 8, 8); c.fill(); }
+  if (an !== 'hen') {   /* a water trough in the pen */
+    const tx = f.ent === 'e' ? f.x0 + 10 : f.x1 - 50, ty = f.y0 - 4;
+    c.fillStyle = '#7a4d22'; rr(c, tx, ty, 40, 10, 3); c.fill(); c.fillStyle = '#6fc3f0'; rr(c, tx + 3, ty + 2, 34, 4, 2); c.fill();
+  }
+  if (GFX.fence) drawFence(c, f, pad + 5);
+}
+
+/* ---------- animal-district workshops ---------- */
+function drawBarn(c, p) {
+  const x = p.x, by = p.y + p.h / 2, t = T.t, col = p.c.barn || '#c9433a';
+  shadow(c, x, by - 1, 62, 14);
+  c.fillStyle = col; rr(c, x - 44, by - 60, 88, 60, 3); c.fill();
+  c.strokeStyle = 'rgba(0,0,0,.12)'; c.lineWidth = 1; for (let k = -36; k <= 36; k += 9) { c.beginPath(); c.moveTo(x + k, by - 58); c.lineTo(x + k, by - 2); c.stroke(); }
+  c.fillStyle = 'rgba(0,0,0,.13)'; c.fillRect(x + 22, by - 60, 22, 60);
+  c.fillStyle = '#5a3324'; c.beginPath(); c.moveTo(x - 50, by - 56); c.lineTo(x - 40, by - 84); c.lineTo(x, by - 102); c.lineTo(x + 40, by - 84); c.lineTo(x + 50, by - 56); c.closePath(); c.fill();
+  c.fillStyle = '#7a4632'; c.beginPath(); c.moveTo(x - 50, by - 56); c.lineTo(x - 40, by - 84); c.lineTo(x, by - 102); c.lineTo(x, by - 56); c.closePath(); c.fill();
+  c.strokeStyle = '#fff'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(x - 46, by - 57); c.lineTo(x - 37, by - 82); c.lineTo(x, by - 99); c.lineTo(x + 37, by - 82); c.lineTo(x + 46, by - 57); c.stroke();
+  c.fillStyle = '#fff'; rr(c, x - 18, by - 40, 36, 40, 2); c.fill();
+  c.fillStyle = col; c.fillRect(x - 15, by - 37, 14.5, 37); c.fillRect(x + 0.5, by - 37, 14.5, 37);
+  c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.moveTo(x - 15, by - 37); c.lineTo(x - 0.5, by); c.moveTo(x - 0.5, by - 37); c.lineTo(x - 15, by); c.moveTo(x + 0.5, by - 37); c.lineTo(x + 15, by); c.moveTo(x + 15, by - 37); c.lineTo(x + 0.5, by); c.stroke();
+  c.fillStyle = '#fff'; rr(c, x - 9, by - 82, 18, 15, 2); c.fill(); c.fillStyle = '#e8c35a'; rr(c, x - 7, by - 80, 14, 11, 1); c.fill();
+  if (p.c.id === 'sheep') {   /* spinning wheel by the wall */
+    const wx = x + 54, wy = by - 20;
+    c.strokeStyle = '#8a5a2b'; c.lineWidth = 2.4; circ(c, wx, wy, 13); c.stroke();
+    c.save(); c.translate(wx, wy); c.rotate(p.working ? t * 4 : 0); c.lineWidth = 1.4;
+    for (let k = 0; k < 6; k++) { c.rotate(TAU / 6); c.beginPath(); c.moveTo(0, 0); c.lineTo(13, 0); c.stroke(); }
+    c.restore(); circ(c, wx, wy, 2.4, '#8a5a2b'); c.fillStyle = '#8a5a2b'; c.fillRect(wx - 1.5, wy, 3, 20);
+    circ(c, wx - 16, by - 8, 6, '#e85d9a'); circ(c, wx - 17.5, by - 9.5, 2, 'rgba(255,255,255,.4)');
+  } else {   /* cheese wheels stacked by the wall */
+    for (const [cx2, cy2] of [[x + 52, by - 6], [x + 62, by - 6], [x + 57, by - 15]]) { ell(c, cx2, cy2, 6.4, 4.6, '#e8a817'); ell(c, cx2, cy2 - 1.4, 5.4, 3.2, '#ffd23f'); }
+  }
+  if (p.working) for (let k = 0; k < 3; k++) { const q = (t * 0.8 + k / 3) % 1; c.fillStyle = 'rgba(255,255,255,' + (0.7 * (1 - q)) + ')'; star(c, x - 30 + k * 30, by - 64 - q * 26, 2.4, t); c.fill(); }
+}
+function drawSmokehouse(c, p) {
+  const x = p.x, by = p.y + p.h / 2, t = T.t;
+  shadow(c, x, by - 1, 62, 14);
+  c.fillStyle = '#8a5a35'; rr(c, x - 42, by - 54, 84, 54, 3); c.fill();
+  c.strokeStyle = 'rgba(60,30,15,.35)'; c.lineWidth = 1.2; for (let k = -46; k <= -6; k += 8) { c.beginPath(); c.moveTo(x - 42, by + k); c.lineTo(x + 42, by + k); c.stroke(); }
+  c.fillStyle = 'rgba(0,0,0,.15)'; c.fillRect(x + 20, by - 54, 22, 54);
+  c.fillStyle = '#4a4f57'; c.beginPath(); c.moveTo(x - 50, by - 52); c.lineTo(x, by - 86); c.lineTo(x + 50, by - 52); c.closePath(); c.fill();
+  c.fillStyle = '#5e646d'; c.beginPath(); c.moveTo(x - 50, by - 52); c.lineTo(x, by - 86); c.lineTo(x, by - 52); c.closePath(); c.fill();
+  c.fillStyle = '#7d7069'; c.fillRect(x + 18, by - 96, 14, 30); c.fillStyle = '#5a4e48'; c.fillRect(x + 16, by - 100, 18, 6);
+  c.fillStyle = '#3b2416'; rr(c, x - 12, by - 34, 24, 34, 3); c.fill(); circ(c, x + 7, by - 17, 1.6, '#e8c35a');
+  for (let k = 0; k < 4; k++) {   /* fish hanging under the eave */
+    const fx = x - 36 + k * 8 + (k > 1 ? 50 : 0), sw = Math.sin(t * 2 + k) * 0.15;
+    c.save(); c.translate(fx, by - 52); c.rotate(sw); c.strokeStyle = '#3b2416'; c.lineWidth = 1; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 5); c.stroke();
+    ell(c, 0, 11, 2.6, 6, '#c8792f'); c.fillStyle = '#a85d1f'; c.beginPath(); c.moveTo(0, 16); c.lineTo(-2.6, 20); c.lineTo(2.6, 20); c.closePath(); c.fill(); c.restore();
+  }
+  for (let k = 0; k < 4; k++) {   /* smoke */
+    const q = (t * (p.working ? 0.5 : 0.25) + k / 4) % 1;
+    circ(c, x + 25 + Math.sin(q * 6 + k) * 6 + q * 10, by - 102 - q * 46, 5 + q * 9, 'rgba(225,225,225,' + ((p.working ? 0.6 : 0.3) * (1 - q)) + ')');
+  }
+}
+
 function drawCrop(c, kind, x, y, g, t, ph, pop, shake) {
   const sc = pop > 0 ? easeBack(1 - pop) : 1;
   if (sc <= 0.02) return;
   const sw = Math.sin(t * 2.4 + ph) * (0.5 + 1.5 * g) + (shake > 0 ? Math.sin(shake * 70) * 3 : 0);
   c.save(); c.translate(x, y + 7); c.scale(sc, sc);
+  if (ANIMAL_OF[kind]) {
+    if (shake > 0) c.translate(Math.sin(shake * 70) * 2, 0);
+    drawAnimal(c, kind, g, t, ph);
+    if (g >= 1 && Math.sin(t * 3 + ph * 5) > 0.94) { c.fillStyle = 'rgba(255,255,255,.95)'; star(c, 8 + Math.sin(ph) * 5, -22, 3.6, t * 2); c.fill(); }
+    c.restore(); return;
+  }
   if (g < 0.12) {
     circ(c, -5, -1, 2.1, '#6dc24b'); circ(c, 0, -2, 2.4, '#7ad352'); circ(c, 5, -1, 2.1, '#6dc24b');
   } else if (kind === 'wheat') {
@@ -3094,6 +3474,7 @@ function drawField(f) {
   }
 }
 function paintFieldBed(c, f, pad) {
+  if (f.c.animal) { paintPen(c, f, pad); return; }
   const w = f.x1 - f.x0, h = f.y1 - f.y0;
   c.fillStyle = 'rgba(40,70,20,.28)'; rr(c, f.x0 - pad + 4, f.y0 - pad + 7, w + pad * 2, h + pad * 2, 12); c.fill();
   c.fillStyle = '#6e4628'; rr(c, f.x0 - pad, f.y0 - pad, w + pad * 2, h + pad * 2, 12); c.fill();
@@ -3217,21 +3598,21 @@ function drawHives(c, p) {
   }
 }
 function drawVat(c, p) {
-  const x = p.x, by = p.y + p.h / 2, t = T.t;
+  const x = p.x, by = p.y + p.h / 2, t = T.t, V = p.c.vat || {};
   shadow(c, x, by - 1, 62, 14);
   c.fillStyle = '#5b3a24'; rr(c, x - 46, by - 16, 92, 16, 5); c.fill();
-  c.fillStyle = '#b8683a'; rr(c, x - 38, by - 80, 76, 68, 12); c.fill();
+  c.fillStyle = V.body || '#b8683a'; rr(c, x - 38, by - 80, 76, 68, 12); c.fill();
   c.fillStyle = 'rgba(255,255,255,.22)'; rr(c, x - 33, by - 75, 13, 58, 6); c.fill();
   c.fillStyle = 'rgba(0,0,0,.15)'; rr(c, x + 18, by - 80, 20, 68, 12); c.fill();
-  c.fillStyle = '#7a4222'; c.fillRect(x - 38, by - 62, 76, 4); c.fillRect(x - 38, by - 30, 76, 4);
-  c.fillStyle = '#2f160c'; rr(c, x - 19, by - 54, 38, 20, 7); c.fill();
+  c.fillStyle = V.band || '#7a4222'; c.fillRect(x - 38, by - 62, 76, 4); c.fillRect(x - 38, by - 30, 76, 4);
+  c.fillStyle = V.dark || '#2f160c'; rr(c, x - 19, by - 54, 38, 20, 7); c.fill();
   c.save(); rr(c, x - 19, by - 54, 38, 20, 7); c.clip();
-  c.fillStyle = '#6b3a22'; c.beginPath(); c.moveTo(x - 19, by - 43);
+  c.fillStyle = V.liq || '#6b3a22'; c.beginPath(); c.moveTo(x - 19, by - 43);
   for (let k = 0; k <= 8; k++) c.lineTo(x - 19 + k * 4.75, by - 43 + Math.sin(t * 3 + k * 0.9) * 2.2);
   c.lineTo(x + 19, by - 34); c.lineTo(x - 19, by - 34); c.closePath(); c.fill();
   c.restore();
   c.strokeStyle = '#7a4222'; c.lineWidth = 2.5; rr(c, x - 19, by - 54, 38, 20, 7); c.stroke();
-  ell(c, x, by - 82, 38, 10, '#8a4a26'); ell(c, x, by - 84, 32, 7, '#3b1c10'); ell(c, x - 6, by - 85, 13, 2.4, '#7a4a2e');
+  ell(c, x, by - 82, 38, 10, '#8a4a26'); ell(c, x, by - 84, 32, 7, V.liq ? V.dark : '#3b1c10'); ell(c, x - 6, by - 85, 13, 2.4, '#7a4a2e');
   const a = p.ang;
   c.strokeStyle = '#cfd6dc'; c.lineWidth = 4.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, by - 84); c.lineTo(x, by - 114); c.stroke();
   c.fillStyle = '#7d8892'; rr(c, x - 12, by - 126, 24, 14, 4); c.fill(); circ(c, x, by - 119, 3, '#c9d1d8');
@@ -3253,6 +3634,8 @@ function drawProc(p, ghost) {
   else if (p.style === 'press') drawPress(c, p);
   else if (p.style === 'hives') drawHives(c, p);
   else if (p.style === 'vat') drawVat(c, p);
+  else if (p.style === 'barn') drawBarn(c, p);
+  else if (p.style === 'smoke') drawSmokehouse(c, p);
   else if (p.style === 'stand') drawStand(c, p);
   else drawHouse(c, p);
   c.restore();
@@ -3439,7 +3822,7 @@ function drawPadLabel(c, pd) {
   c.restore();
 }
 function drawProcBadge(c, p) {
-  const st = p.st, y = p.y + p.h / 2 - (p.style === 'windmill' ? 122 : p.style === 'house' ? 116 : p.style === 'vat' ? 138 : p.style === 'hives' ? 96 : p.style === 'stand' ? 92 : 108);
+  const st = p.st, y = p.y + p.h / 2 - (p.style === 'windmill' ? 122 : p.style === 'house' ? 116 : p.style === 'vat' ? 138 : p.style === 'hives' ? 96 : p.style === 'stand' ? 92 : p.style === 'barn' ? 116 : p.style === 'smoke' ? 116 : 108);
   const a = String(st.in), b = String(st.out), e = p.exType ? String(st.in2 | 0) : '';
   c.font = '900 12px ' + FONT;
   const wa = c.measureText(a).width, wb = c.measureText(b).width, we = p.exType ? c.measureText(e).width + 30 : 0;
@@ -4320,6 +4703,8 @@ function iStyle(c, p) {
   else if (p.style === 'press') drawPress(c, p);
   else if (p.style === 'hives') drawHives(c, p);
   else if (p.style === 'vat') drawVat(c, p);
+  else if (p.style === 'barn') drawBarn(c, p);
+  else if (p.style === 'smoke') drawSmokehouse(c, p);
   else drawHouse(c, p);
 }
 function iProc(c, i, k, x, y, s, t, bump) {   /* workshop of district i, base at (x, y) */
@@ -4337,10 +4722,12 @@ function iStall(c, x, y, s) {   /* little market stall */
   for (let k = 0; k < 6; k++) { c.fillStyle = k % 2 ? '#fff' : '#e8453c'; c.beginPath(); c.moveTo(-38 + k * 12.7, -64); c.lineTo(-38 + (k + 1) * 12.7, -64); c.lineTo(-38 + (k + 1) * 12.7, -54); c.arc(-38 + k * 12.7 + 6.35, -54, 6.35, 0, Math.PI); c.closePath(); c.fill(); }
   c.restore();
 }
-function iSoil(c, x, y, w, crop, t, g) {   /* a strip of field with a crop growing in it */
-  c.fillStyle = '#6e4628'; rr(c, x - w / 2, y - 12, w, 20, 6); c.fill();
-  c.fillStyle = '#8b5b36'; rr(c, x - w / 2 + 3, y - 10, w - 6, 15, 5); c.fill();
-  const n = Math.max(1, Math.round(w / 22));
+function iSoil(c, x, y, w, crop, t, g) {   /* a strip of field with a crop growing in it (or a pen / pond with animals) */
+  const an = ANIMAL_OF[crop];
+  const col = an === 'fish' ? ['#8d969e', '#4aa6e6'] : an === 'hen' ? ['#b89058', '#d9b779'] : an ? ['#5f9a3c', '#86c75a'] : ['#6e4628', '#8b5b36'];
+  c.fillStyle = col[0]; rr(c, x - w / 2, y - 12, w, 20, 6); c.fill();
+  c.fillStyle = col[1]; rr(c, x - w / 2 + 3, y - 10, w - 6, 15, 5); c.fill();
+  const n = Math.max(1, Math.round(w / (an ? 32 : 22)));
   for (let k = 0; k < n; k++) drawCrop(c, crop, x - w / 2 + (k + 0.5) * w / n, y, g === undefined ? 1 : g, t, k, 0, 0);
 }
 function iMan(c, x, y, o, move, face, carry, s) {
@@ -4600,7 +4987,11 @@ function distCard(i) {
   return {
     tag: L('Новый район!'), title: ch.ic + ' ' + ch.name, scene: sceneFlow(i),
     steps: [
-      ['@' + ch.crop, ITEMS[ch.crop].n + L(' растёт на поле: собирай и неси дальше')],
+      ['@' + ch.crop, ch.animal === 'hen' ? L('Курицы несут яйца: собирай и неси дальше')
+        : ch.animal === 'cow' ? L('Коровы дают молоко: собирай и неси дальше')
+        : ch.animal === 'sheep' ? L('Овцы обрастают шерстью: стриги и неси дальше')
+        : ch.animal === 'fish' ? L('В пруду подрастает рыба: лови и неси дальше')
+        : ITEMS[ch.crop].n + L(' растёт на поле: собирай и неси дальше')],
       ['@' + ch.it1, ch.n1 + ': ' + n(ch.crop) + ARR() + n(ch.it1)],
       ['@' + ch.it2, ch.n2 + ': ' + n(ch.it1) + (ch.ex2 ? ' + ' + n(ch.ex2) : '') + ARR() + n(ch.it2)],
       ['💰', L('Каждый шаг переработки дороже: ') + its.map(t => '$' + fmt(ITEMS[t].v)).join(ARR())],
@@ -5209,11 +5600,11 @@ const ACHF = [
   { id: 'crate', ic: '🎁', n: () => L('Счастливчик'), d: () => L('Открой бонус-ящики'), v: () => life('crate'), tiers: [[5, 1], [25, 2], [100, 4]] },
   { id: 'upg', ic: '⬆️', n: () => L('Прокачка'), d: () => L('Купи улучшения'), v: () => life('upg'), tiers: [[10, 1], [50, 2], [200, 3], [1000, 5]] },
   { id: 'dist', ic: '🗺️', n: () => L('Первооткрыватель'), d: () => L('Открой районы'), v: () => Math.max(life('dist'), S.ch.filter(c => c.unlocked).length), tiers: [[2, 1], [4, 3], [6, 6]] },
-  { id: 'mgr', ic: '👔', n: () => L('Большой начальник'), d: () => L('Найми управляющих'), v: () => Math.max(life('mgr'), CHAINS.filter((c, i) => mgrOwned(i)).length), tiers: [[1, 2], [3, 4], [6, 8]] },
+  { id: 'mgr', ic: '👔', n: () => L('Большой начальник'), d: () => L('Найми управляющих'), v: () => Math.max(life('mgr'), CHAINS.filter((c, i) => mgrOwned(i)).length), tiers: [[1, 2], [3, 4], [6, 8], [10, 12]] },
   { id: 'gold', ic: '🌟', n: () => L('Золотая жатва'), d: () => L('Начни новую ферму'), v: () => S.prestiges || 0, tiers: [[1, 2], [5, 4], [20, 8]] },
   { id: 'loyal', ic: '📅', n: () => L('Верный фермер'), d: () => L('Дней подряд с подарком'), v: () => Math.max(life('streak'), (S.daily && S.daily.streak) || 0), tiers: [[3, 2], [7, 4]] },
   { id: 'fair', ic: '🎪', n: () => L('Ярмарочный день'), d: () => L('Продай товары на ярмарке'), v: () => life('fair'), tiers: [[50, 1], [500, 3]] },
-  ...CHAINS.map((c, i) => ({ id: 'make' + i, ic: c.ic, n: () => L('Мастер: ') + ITEMS[c.it2].n, d: () => L('Сделай: ') + ITEMS[c.it2].n, v: () => lifeMade(c.it2), tiers: [[[1000, 500, 500, 300, 200, 100][i] || 100, [2, 2, 3, 3, 4, 5][i] || 3]] })),
+  ...CHAINS.map((c, i) => ({ id: 'make' + i, ic: c.ic, n: () => L('Мастер: ') + ITEMS[c.it2].n, d: () => L('Сделай: ') + ITEMS[c.it2].n, v: () => lifeMade(c.it2), tiers: [[[1000, 500, 500, 300, 200, 100, 100, 80, 60, 50][i] || 50, [2, 2, 3, 3, 4, 5, 5, 6, 6, 7][i] || 7]] })),
 ];
 const achId = (f, i) => f.id + '_' + i;
 const achDone = (f, i) => !!(S.ach && S.ach[achId(f, i)]);

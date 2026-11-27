@@ -12,11 +12,11 @@ const ACHF = [
   { id: 'crate', ic: '🎁', n: () => L('Счастливчик'), d: () => L('Открой бонус-ящики'), v: () => life('crate'), tiers: [[5, 1], [25, 2], [100, 4]] },
   { id: 'upg', ic: '⬆️', n: () => L('Прокачка'), d: () => L('Купи улучшения'), v: () => life('upg'), tiers: [[10, 1], [50, 2], [200, 3], [1000, 5]] },
   { id: 'dist', ic: '🗺️', n: () => L('Первооткрыватель'), d: () => L('Открой районы'), v: () => Math.max(life('dist'), S.ch.filter(c => c.unlocked).length), tiers: [[2, 1], [4, 3], [6, 6]] },
-  { id: 'mgr', ic: '👔', n: () => L('Большой начальник'), d: () => L('Найми управляющих'), v: () => Math.max(life('mgr'), CHAINS.filter((c, i) => mgrOwned(i)).length), tiers: [[1, 2], [3, 4], [6, 8]] },
+  { id: 'mgr', ic: '👔', n: () => L('Большой начальник'), d: () => L('Найми управляющих'), v: () => Math.max(life('mgr'), CHAINS.filter((c, i) => mgrOwned(i)).length), tiers: [[1, 2], [3, 4], [6, 8], [10, 12]] },
   { id: 'gold', ic: '🌟', n: () => L('Золотая жатва'), d: () => L('Начни новую ферму'), v: () => S.prestiges || 0, tiers: [[1, 2], [5, 4], [20, 8]] },
   { id: 'loyal', ic: '📅', n: () => L('Верный фермер'), d: () => L('Дней подряд с подарком'), v: () => Math.max(life('streak'), (S.daily && S.daily.streak) || 0), tiers: [[3, 2], [7, 4]] },
   { id: 'fair', ic: '🎪', n: () => L('Ярмарочный день'), d: () => L('Продай товары на ярмарке'), v: () => life('fair'), tiers: [[50, 1], [500, 3]] },
-  ...CHAINS.map((c, i) => ({ id: 'make' + i, ic: c.ic, n: () => L('Мастер: ') + ITEMS[c.it2].n, d: () => L('Сделай: ') + ITEMS[c.it2].n, v: () => lifeMade(c.it2), tiers: [[[1000, 500, 500, 300, 200, 100][i] || 100, [2, 2, 3, 3, 4, 5][i] || 3]] })),
+  ...CHAINS.map((c, i) => ({ id: 'make' + i, ic: c.ic, n: () => L('Мастер: ') + ITEMS[c.it2].n, d: () => L('Сделай: ') + ITEMS[c.it2].n, v: () => lifeMade(c.it2), tiers: [[[1000, 500, 500, 300, 200, 100, 100, 80, 60, 50][i] || 50, [2, 2, 3, 3, 4, 5, 5, 6, 6, 7][i] || 7]] })),
 ];
 const achId = (f, i) => f.id + '_' + i;
 const achDone = (f, i) => !!(S.ach && S.ach[achId(f, i)]);

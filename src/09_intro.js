@@ -23,6 +23,8 @@ function iStyle(c, p) {
   else if (p.style === 'press') drawPress(c, p);
   else if (p.style === 'hives') drawHives(c, p);
   else if (p.style === 'vat') drawVat(c, p);
+  else if (p.style === 'barn') drawBarn(c, p);
+  else if (p.style === 'smoke') drawSmokehouse(c, p);
   else drawHouse(c, p);
 }
 function iProc(c, i, k, x, y, s, t, bump) {   /* workshop of district i, base at (x, y) */
@@ -40,10 +42,12 @@ function iStall(c, x, y, s) {   /* little market stall */
   for (let k = 0; k < 6; k++) { c.fillStyle = k % 2 ? '#fff' : '#e8453c'; c.beginPath(); c.moveTo(-38 + k * 12.7, -64); c.lineTo(-38 + (k + 1) * 12.7, -64); c.lineTo(-38 + (k + 1) * 12.7, -54); c.arc(-38 + k * 12.7 + 6.35, -54, 6.35, 0, Math.PI); c.closePath(); c.fill(); }
   c.restore();
 }
-function iSoil(c, x, y, w, crop, t, g) {   /* a strip of field with a crop growing in it */
-  c.fillStyle = '#6e4628'; rr(c, x - w / 2, y - 12, w, 20, 6); c.fill();
-  c.fillStyle = '#8b5b36'; rr(c, x - w / 2 + 3, y - 10, w - 6, 15, 5); c.fill();
-  const n = Math.max(1, Math.round(w / 22));
+function iSoil(c, x, y, w, crop, t, g) {   /* a strip of field with a crop growing in it (or a pen / pond with animals) */
+  const an = ANIMAL_OF[crop];
+  const col = an === 'fish' ? ['#8d969e', '#4aa6e6'] : an === 'hen' ? ['#b89058', '#d9b779'] : an ? ['#5f9a3c', '#86c75a'] : ['#6e4628', '#8b5b36'];
+  c.fillStyle = col[0]; rr(c, x - w / 2, y - 12, w, 20, 6); c.fill();
+  c.fillStyle = col[1]; rr(c, x - w / 2 + 3, y - 10, w - 6, 15, 5); c.fill();
+  const n = Math.max(1, Math.round(w / (an ? 32 : 22)));
   for (let k = 0; k < n; k++) drawCrop(c, crop, x - w / 2 + (k + 0.5) * w / n, y, g === undefined ? 1 : g, t, k, 0, 0);
 }
 function iMan(c, x, y, o, move, face, carry, s) {
@@ -303,7 +307,11 @@ function distCard(i) {
   return {
     tag: L('Новый район!'), title: ch.ic + ' ' + ch.name, scene: sceneFlow(i),
     steps: [
-      ['@' + ch.crop, ITEMS[ch.crop].n + L(' растёт на поле: собирай и неси дальше')],
+      ['@' + ch.crop, ch.animal === 'hen' ? L('Курицы несут яйца: собирай и неси дальше')
+        : ch.animal === 'cow' ? L('Коровы дают молоко: собирай и неси дальше')
+        : ch.animal === 'sheep' ? L('Овцы обрастают шерстью: стриги и неси дальше')
+        : ch.animal === 'fish' ? L('В пруду подрастает рыба: лови и неси дальше')
+        : ITEMS[ch.crop].n + L(' растёт на поле: собирай и неси дальше')],
       ['@' + ch.it1, ch.n1 + ': ' + n(ch.crop) + ARR() + n(ch.it1)],
       ['@' + ch.it2, ch.n2 + ': ' + n(ch.it1) + (ch.ex2 ? ' + ' + n(ch.ex2) : '') + ARR() + n(ch.it2)],
       ['💰', L('Каждый шаг переработки дороже: ') + its.map(t => '$' + fmt(ITEMS[t].v)).join(ARR())],

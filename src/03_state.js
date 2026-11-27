@@ -71,8 +71,8 @@ U({ id: 'offl', tab: 'biz', ic: '🌙', name: L('Ночная смена'), desc
 /* per chain */
 CHAINS.forEach((c, i) => {
   const cs = c.cs;
-  U({ id: 'grow' + i, tab: 'farm', ch: i, ic: '🌱', name: L('Удобрения'), desc: L('Урожай созревает быстрее'), max: 14, base: 60 * cs, g: 1.6, val: l => c.grow * Math.pow(0.9, l), f: v => v.toFixed(1) + L(' с') });
-  U({ id: 'plots' + i, tab: 'farm', ch: i, ic: '🟫', name: L('Больше грядок'), desc: L('Засеваем новые участки'), max: 9, base: 90 * cs, g: 1.75, val: l => 12 + 4 * l, f: v => v + L(' шт'), onBuy: () => syncActiveTiles(true) });
+  U({ id: 'grow' + i, tab: 'farm', ch: i, ic: c.animal ? '🌾' : '🌱', name: c.animal ? L('Сытный корм') : L('Удобрения'), desc: c.animal ? L('Животные дают продукт быстрее') : L('Урожай созревает быстрее'), max: 14, base: 60 * cs, g: 1.6, val: l => c.grow * Math.pow(0.9, l), f: v => v.toFixed(1) + L(' с') });
+  U({ id: 'plots' + i, tab: 'farm', ch: i, ic: c.animal ? c.ic : '🟫', name: c.animal ? (c.animal === 'fish' ? L('Больше рыбы') : L('Больше животных')) : L('Больше грядок'), desc: c.animal ? L('Новые места в загоне') : L('Засеваем новые участки'), max: 9, base: 90 * cs, g: 1.75, val: l => 12 + 4 * l, f: v => v + L(' шт'), onBuy: () => syncActiveTiles(true) });
   U({ id: 'rate1_' + i, tab: 'farm', ch: i, ic: '⚙️', name: c.n1 + L(': скорость'), desc: L('Перерабатывает быстрее'), need: () => S.ch[i].procs[0].built, max: 14, base: 150 * cs, g: 1.6, val: l => c.r1 * Math.pow(1.2, l), f: v => v.toFixed(1) + L('/с') });
   U({ id: 'rate2_' + i, tab: 'farm', ch: i, ic: '🔥', name: c.n2 + L(': скорость'), desc: L('Готовит быстрее'), need: () => S.ch[i].procs[1].built, max: 14, base: 600 * cs, g: 1.6, val: l => c.r2 * Math.pow(1.2, l), f: v => v.toFixed(1) + L('/с') });
   [['h', L('Сам срезает урожай и несёт дальше'), () => true],

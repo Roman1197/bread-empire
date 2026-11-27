@@ -52,14 +52,24 @@ function addMoney(v, a) {
 function giftMoney(v) { S.money += v; S.totalEarned += v; S.runEarned += v; }
 
 /* the market refuses goods that a workshop is meant to process, unless that workshop's input is full (overflow valve) */
-/* workshops that use t as their second ingredient and want more of it now */
+/* workshops that use t as their second ingredient and want more of it now.
+   Several workshops can share one ingredient (flour: cake shop and pizzeria), so loads take turns between them.
+   The item's own next workshop joins the turns only when its product is itself needed elsewhere (bread for sandwiches). */
+const EXRR = {};
 function exNeed(t) {
+  const list = [];
   for (const pr of allProcs()) {
     if (pr.ev && t === pr.inType && pr.st.in < 24) return pr;   /* holiday stand: keep some flour there */
-    if (pr.exType !== t || !pr.st.built) continue;
-    if (pr.st.in2 < 24) return pr;   /* keep a small buffer; the rest of it goes down its own chain */
+    if (pr.exType === t && pr.st.built && pr.st.in2 < 24) list.push(pr);   /* keep a small buffer each */
   }
-  return null;
+  if (!list.length) return null;
+  const info = ITEM_CHAIN[t];
+  if (info && info.st < 2) {   /* its own workshop takes a turn too when what it makes is someone's second ingredient (bread for sandwiches) */
+    const own = W.procs[info.ch][info.st];
+    if (own.st.built && own.st.in < own.inCap && mixQ(info.ch, info.st) > 0 && allProcs().some(q => q.exType === own.outType && q.st.built)) list.push(null);
+  }
+  EXRR[t] = ((EXRR[t] | 0) + 1) % list.length;
+  return list[EXRR[t]];
 }
 const takes = (pr, t) => (t === pr.inType && pr.st.in < pr.inCap) || (t === pr.exType && pr.st.in2 < pr.exCap);
 function marketAccepts(t) {

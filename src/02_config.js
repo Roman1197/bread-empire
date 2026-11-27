@@ -1,5 +1,5 @@
 /* ===== 02 config: world, items, production chains, boosts ===== */
-const WORLD = { x0: -780, y0: -960, x1: 780, y1: 760 };
+const WORLD = { x0: -1500, y0: -960, x1: 1500, y1: 760 };   /* west and east wings hold the animal districts */
 const TILE = 44, COLS = 8, ROWS = 6;
 const FONT = '"Nunito","Rubik",ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,-apple-system,Roboto,sans-serif';
 
@@ -23,6 +23,18 @@ const ITEMS = {
   sunflower: { n: L('Подсолнух'), v: 3600000 },
   seeds:     { n: L('Семечки'),   v: 12600000 },
   oil:       { n: L('Масло'),     v: 44000000 },
+  egg:       { n: L('Яйца'),       v: 64000000 },
+  mayo:      { n: L('Майонез'),    v: 225000000 },
+  sandwich:  { n: L('Сэндвичи'),   v: 780000000 },
+  milk:      { n: L('Молоко'),     v: 1100000000 },
+  cheese:    { n: L('Сыр'),        v: 3900000000 },
+  pizza:     { n: L('Пицца'),      v: 13600000000 },
+  wool:      { n: L('Шерсть'),     v: 19500000000 },
+  yarn:      { n: L('Пряжа'),      v: 68000000000 },
+  sweater:   { n: L('Свитер'),     v: 240000000000 },
+  fish:      { n: L('Рыба'),       v: 345000000000 },
+  smoked:    { n: L('Копчёная рыба'), v: 1200000000000 },
+  canned:    { n: L('Консервы'),   v: 4250000000000 },
   sufgan:    { n: L('Пончики'),   v: 60 },   /* Hanukkah event only; price follows progress (44_event.js) */
 };
 
@@ -102,6 +114,58 @@ const CHAINS = [
     pads: { h: [-250, -760], c1: [-268, -425], c2: [268, -426], unlock: [0, -340] },
     cover: { x0: -330, y0: -940, x1: 330, y1: -385 }, col: '#f2c230', vest: '#e0a21a',
   },
+  /* ---- animal districts: the "field" is a pen (or a pond), each tile holds an animal that produces ---- */
+  {
+    id: 'hens', name: L('Птичий двор'), short: L('Курицы'), ic: '🐔', animal: 'hen',
+    crop: 'egg', it1: 'mayo', it2: 'sandwich',
+    n1: L('Майонезный цех'), n2: L('Сэндвичная'), s1: 'vat', s2: 'house', vat: { body: '#e9e2cf', band: '#b9ae93', liq: '#fff3b8', dark: '#cbbd8e' },
+    ex2: 'bread',   /* a sandwich = mayonnaise + bread from the bakery */
+    hs: { wall: '#fff6dc', roof: '#e8a33d', trim: '#9a5f17' },
+    grow: 34, r1: 1.3, r2: 1.0, unlock: 11000000000, cost1: 16500000000, cost2: 60000000000, cs: 110000000,
+    field: { cx: -1180, cy: -400, ent: 'e' },
+    b1: { x: -1270, y: -134, w: 110, h: 48, zx: -1270, zy: -60 },
+    b2: { x: -1040, y: -134, w: 120, h: 50, zx: -1040, zy: -60 },
+    pads: { h: [-930, -400], c1: [-1385, -60], c2: [-930, -60], unlock: [-820, -60] },
+    cover: { x0: -1400, y0: -620, x1: -950, y1: -10 }, col: '#f5d77a', vest: '#ffb347',
+  },
+  {
+    id: 'cows', name: L('Молочная ферма'), short: L('Коровы'), ic: '🐄', animal: 'cow',
+    crop: 'milk', it1: 'cheese', it2: 'pizza',
+    n1: L('Сыроварня'), n2: L('Пиццерия'), s1: 'barn', s2: 'house', barn: '#c9433a',
+    ex2: 'flour',   /* pizza = cheese + flour */
+    hs: { wall: '#fff1e0', roof: '#c0392b', trim: '#7b241c' },
+    grow: 38, r1: 1.3, r2: 1.0, unlock: 195000000000, cost1: 290000000000, cost2: 1070000000000, cs: 1950000000,
+    field: { cx: -1180, cy: 450, ent: 'e' },
+    b1: { x: -1270, y: 150, w: 110, h: 48, zx: -1270, zy: 224 },
+    b2: { x: -1040, y: 150, w: 120, h: 50, zx: -1040, zy: 224 },
+    pads: { h: [-930, 450], c1: [-1385, 224], c2: [-930, 224], unlock: [-820, 224] },
+    cover: { x0: -1400, y0: 60, x1: -950, y1: 640 }, col: '#f4f4f4', vest: '#3d7bd9',
+  },
+  {
+    id: 'sheep', name: L('Овечье пастбище'), short: L('Овцы'), ic: '🐑', animal: 'sheep',
+    crop: 'wool', it1: 'yarn', it2: 'sweater',
+    n1: L('Прядильня'), n2: L('Ателье'), s1: 'barn', s2: 'house', barn: '#5b7fb5',
+    hs: { wall: '#eef2ff', roof: '#6a5acd', trim: '#3f3590' },
+    grow: 42, r1: 1.3, r2: 1.0, unlock: 3400000000000, cost1: 5100000000000, cost2: 18700000000000, cs: 34000000000,
+    field: { cx: 1180, cy: -400, ent: 'w' },
+    b1: { x: 1270, y: -134, w: 110, h: 48, zx: 1270, zy: -60 },
+    b2: { x: 1040, y: -134, w: 120, h: 50, zx: 1040, zy: -60 },
+    pads: { h: [930, -400], c1: [1385, -60], c2: [930, -60], unlock: [820, -60] },
+    cover: { x0: 950, y0: -620, x1: 1400, y1: -10 }, col: '#e8e8f0', vest: '#8e6bd8',
+  },
+  {
+    id: 'fish', name: L('Рыбный пруд'), short: L('Рыба'), ic: '🐟', animal: 'fish',
+    crop: 'fish', it1: 'smoked', it2: 'canned',
+    n1: L('Коптильня'), n2: L('Консервный завод'), s1: 'smoke', s2: 'press', press: '#7aa6c2',
+    ex2: 'oil',   /* canned fish in sunflower oil */
+    hs: { wall: '#e6f4fb', roof: '#2f7fb0', trim: '#1d4f70' },
+    grow: 46, r1: 1.3, r2: 1.0, unlock: 60000000000000, cost1: 90000000000000, cost2: 330000000000000, cs: 600000000000,
+    field: { cx: 1180, cy: 450, ent: 'w' },
+    b1: { x: 1270, y: 150, w: 110, h: 48, zx: 1270, zy: 224 },
+    b2: { x: 1040, y: 150, w: 120, h: 50, zx: 1040, zy: 224 },
+    pads: { h: [930, 450], c1: [1385, 224], c2: [930, 224], unlock: [820, 224] },
+    cover: { x0: 950, y0: 60, x1: 1400, y1: 640 }, col: '#4aa3df', vest: '#2bb5a0',
+  },
 ];
 
 /* decorative dirt paths (world coords) */
@@ -125,6 +189,16 @@ const PATHS = [
   [[0, -25], [0, -425]],
   [[-150, -425], [150, -425]],
   [[0, -425], [0, -628]],
+  /* west wing: hens and cows */
+  [[-300, -144], [-600, -150], [-880, -60]],
+  [[-880, -60], [-1385, -60]],
+  [[-880, -60], [-880, 224]],
+  [[-880, 224], [-1385, 224]],
+  /* east wing: sheep and fish */
+  [[300, -144], [600, -150], [880, -60]],
+  [[880, -60], [1385, -60]],
+  [[880, -60], [880, 224]],
+  [[880, 224], [1385, 224]],
 ];
 
 /* worker roles (per chain). base price is multiplied by chain scale */

@@ -38,7 +38,7 @@ const check = (ok, name, info) => { if (!ok) fails++; console.log((ok ? 'PASS ' 
       u3: !!g.W.pads.find(x => x.id === 'u3' && x.visible()), u4: !!g.W.pads.find(x => x.id === 'u4' && x.visible()), text: g.goalInfo().text };
   });
   check(/Продолжить/.test(label), '1a old save shows Continue', label);
-  check(st.n === 6 && !st.l3 && !st.l4, '1b old save gets the two new districts, locked', JSON.stringify({ n: st.n, l3: st.l3, l4: st.l4 }));
+  check(st.n === 10 && !st.l3 && !st.l4, '1b old save gets the new districts, locked', JSON.stringify({ n: st.n, l3: st.l3, l4: st.l4 }));
   check(st.goal === 18 && st.gv === 3, '1c goal index migrated to the new list', 'goal=' + st.goal + ' gv=' + st.gv);
   check(/Цветочный луг/.test(st.text), '1d task points to the new district', st.text);
   check(st.u3 && !st.u4, '1e honey unlock pad visible, chocolate pad hidden', JSON.stringify({ u3: st.u3, u4: st.u4 }));

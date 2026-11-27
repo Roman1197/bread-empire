@@ -127,7 +127,8 @@ function makeDecor() {
   const r = mkRng(777);
   groundReset();
   W.decor = [];
-  for (let n = 0; n < 560; n++) {
+  const nDecor = Math.round(560 * (WORLD.x1 - WORLD.x0) / 1560);   /* same density on a wider map */
+  for (let n = 0; n < nDecor; n++) {
     const x = WORLD.x0 + 10 + r() * (WORLD.x1 - WORLD.x0 - 20), y = WORLD.y0 + 10 + r() * (WORLD.y1 - WORLD.y0 - 20);
     if (nearStation(x, y) || inPond(x, y, 14)) continue;
     const q = r();
