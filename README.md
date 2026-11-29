@@ -27,6 +27,9 @@ src/03_state.js    save state, upgrades, production mix
 src/04_world.js    world layout: fields, workshops, pads, trees
 src/05_logic.js    simulation: harvesting, workshops, helpers, market, prestige
 src/06_goals.js    guided task list
+src/06_level.js    player levels (XP from tasks) and endless tasks
+src/06_regions.js  farm regions: region challenges every 6 endless tasks; weather and ground tint
+src/07_animals.js  animals walk their pens: steering, separation, pauses, grazing
 src/07_draw.js     canvas rendering
 src/08_ui.js       HUD, shop, leaderboard, modals
 src/48_fire.js     Firebase backend for the app (cloud save, leaderboard names, transfer code)
@@ -77,7 +80,12 @@ node smoke.js      # boots and plays briefly
 node flow.js       # touch input, reload, offline income, unlocks
 node cloud.js      # cloud save (mocked db)
 node board.js      # leaderboard (mocked db)
-node stages.js     # districts 4–5, old-save migration
+node stages.js     # districts, old-save migration
+node animals.js    # animal districts (cows, sheep, hens, fish, pigs, horses): produce and sell
+node wander.js     # animals wander their pens: no overlaps, no trough, no rows, update cost
+node regions.js    # region challenge: opens the next region, raises the goal, saved
+node intro.js      # intro cards for each new district and upgrade
+node level.js      # player levels from tasks
 node mix.js        # production mix routing and UI
 node cake.js       # cake = jam + flour (second ingredient)
 node orders.js     # customers with orders

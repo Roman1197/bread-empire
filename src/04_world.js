@@ -22,8 +22,10 @@ function makeField(c, i) {
   const f = c.field, w = COLS * TILE, h = ROWS * TILE;
   const x0 = f.cx - w / 2, y0 = f.cy - h / 2, x1 = x0 + w, y1 = y0 + h;
   const tiles = [];
-  for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++)
-    tiles.push({ x: x0 + q * TILE + TILE / 2, y: y0 + r * TILE + TILE / 2, g: 1, active: false, ph: rnd(TAU), res: null, pop: 0, shake: 0 });
+  for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++) {
+    const hx = x0 + q * TILE + TILE / 2, hy = y0 + r * TILE + TILE / 2;
+    tiles.push({ x: hx, y: hy, hx, hy, g: 1, active: false, ph: rnd(TAU), res: null, pop: 0, shake: 0, an: null });   /* hx, hy: home slot; x, y follow an animal that wanders */
+  }
   const ex = f.ent === 'e' ? x1 : f.ent === 'w' ? x0 : f.cx;
   const ey = f.ent === 'n' ? y0 : f.ent === 's' ? y1 : f.cy;
   const order = tiles.map((_, k) => k).sort((a, b) => dist(tiles[a].x, tiles[a].y, ex, ey) - dist(tiles[b].x, tiles[b].y, ex, ey));

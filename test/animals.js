@@ -11,7 +11,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await p.click('#bPlay', { force: true }); await p.waitForTimeout(300);
   const g = (f, a) => p.evaluate(f, a);
   await g(() => { const G = __g; G.S.daily.last = G.dayKey(); G.achAllDone(); G.setPaused(true); });
-  ok(await g(() => __g.CHAINS.length === 10 && __g.S.ch.length === 10), '10 districts in config and state');
+  ok(await g(() => __g.CHAINS.length === 12 && __g.S.ch.length === 12), '12 districts in config and state');
   /* open everything in order through the real pads */
   const res = await g(() => {
     const G = __g, S = G.S, out = [];
@@ -30,11 +30,12 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await g(() => __g.setPaused(false));
   /* let the farm run: animals produce, helpers carry */
   await g(() => { for (let k = 0; k < 7200; k++) __g.update(1 / 30); });
-  const sold = await g(() => { const s = __g.S.stats.soldBy || {}; return ['egg', 'mayo', 'sandwich', 'milk', 'cheese', 'pizza', 'wool', 'yarn', 'sweater', 'fish', 'smoked', 'canned'].map(t => [t, s[t] | 0]); });
-  console.log(JSON.stringify(await g(() => [6,7,8,9].map(i => { const s = __g.S.ch[i].procs[1]; return [i, s.in, s.in2, s.out]; }))));
+  const sold = await g(() => { const s = __g.S.stats.soldBy || {}; return ['egg', 'mayo', 'sandwich', 'milk', 'cheese', 'pizza', 'wool', 'yarn', 'sweater', 'fish', 'smoked', 'canned', 'sausage', 'hotdog', 'flakes', 'granola'].map(t => [t, s[t] | 0]); });
+  
   const made = sold.filter(([, n]) => n > 0).map(([t]) => t);
   ok(made.includes('sandwich') && made.includes('pizza') && made.includes('sweater') && made.includes('canned'), 'helpers produce and sell the top products: ' + made.join(','));
-  const shots = [['hens', -1150, -230], ['cows', -1150, 330], ['sheep', 1150, -230], ['fish', 1150, 330], ['west', -900, 80]];
+  ok(made.includes('hotdog') && made.includes('granola'), 'pig and horse districts make hot dogs and muesli bars: ' + made.join(','));
+  const shots = [['hens', -1150, -230], ['cows', -1150, 330], ['sheep', 1150, -230], ['fish', 1150, 330], ['horses', 1150, -1000], ['pigs', 0, 1000], ['west', -900, 80]];
   for (const [n, x, y] of shots) {
     await g(([x, y]) => { const G = __g; G.P.x = x; G.P.y = y; for (let k = 0; k < 40; k++) G.update(1 / 30); G.render(); }, [x, y]);
     await p.waitForTimeout(250);
@@ -42,9 +43,9 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   }
   /* item icons */
   await g(() => {
-    const cv = document.createElement('canvas'); cv.width = 640; cv.height = 90; cv.id = 'icons'; cv.style.cssText = 'position:fixed;left:0;top:0;z-index:99;background:#fff';
+    const cv = document.createElement('canvas'); cv.width = 920; cv.height = 90; cv.id = 'icons'; cv.style.cssText = 'position:fixed;left:0;top:0;z-index:99;background:#fff';
     document.body.appendChild(cv); const c = cv.getContext('2d');
-    ['egg', 'mayo', 'sandwich', 'milk', 'cheese', 'pizza', 'wool', 'yarn', 'sweater', 'fish', 'smoked', 'canned'].forEach((t, k) => __g.drawItem(c, t, 26 + k * 50, 45, 3));
+    ['egg', 'mayo', 'sandwich', 'milk', 'cheese', 'pizza', 'wool', 'yarn', 'sweater', 'fish', 'smoked', 'canned', 'pork', 'sausage', 'hotdog', 'oat', 'flakes', 'granola'].forEach((t, k) => __g.drawItem(c, t, 26 + k * 50, 45, 3));
   });
   await p.locator('#icons').screenshot({ path: OUT + '/icons.png' });
   ok(!errs.length, 'no errors ' + errs.join(' | '));

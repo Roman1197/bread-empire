@@ -1,5 +1,5 @@
 /* ===== 02 config: world, items, production chains, boosts ===== */
-const WORLD = { x0: -1500, y0: -960, x1: 1500, y1: 760 };   /* west and east wings hold the animal districts */
+const WORLD = { x0: -1500, y0: -1250, x1: 1500, y1: 1250 };   /* west and east wings hold the animal districts; horses in the north-east, pigs in the south */
 const TILE = 44, COLS = 8, ROWS = 6;
 const FONT = '"Nunito","Rubik",ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,-apple-system,Roboto,sans-serif';
 
@@ -35,6 +35,12 @@ const ITEMS = {
   fish:      { n: L('Рыба'),       v: 345000000000 },
   smoked:    { n: L('Копчёная рыба'), v: 1200000000000 },
   canned:    { n: L('Консервы'),   v: 4250000000000 },
+  pork:      { n: L('Свинина'),   v: 16000000000000 },
+  sausage:   { n: L('Колбаса'),    v: 55000000000000 },
+  hotdog:    { n: L('Хот-доги'),   v: 240000000000000 },
+  oat:       { n: L('Овёс'),       v: 150000000000000 },
+  flakes:    { n: L('Хлопья'),     v: 500000000000000 },
+  granola:   { n: L('Мюсли'),      v: 2000000000000000 },
   sufgan:    { n: L('Пончики'),   v: 60 },   /* Hanukkah event only; price follows progress (44_event.js) */
 };
 
@@ -166,6 +172,32 @@ const CHAINS = [
     pads: { h: [930, 450], c1: [1385, 224], c2: [930, 224], unlock: [820, 224] },
     cover: { x0: 950, y0: 60, x1: 1400, y1: 640 }, col: '#4aa3df', vest: '#2bb5a0',
   },
+  {
+    id: 'pigs', name: L('Свинарник'), short: L('Свиньи'), ic: '🐖', animal: 'pig',
+    crop: 'pork', it1: 'sausage', it2: 'hotdog',
+    n1: L('Колбасный цех'), n2: L('Закусочная'), s1: 'barn', s2: 'house', barn: '#8e4f3e',
+    ex2: 'bread',   /* a hot dog = sausage + bread from the bakery */
+    hs: { wall: '#ffe9e4', roof: '#b5513f', trim: '#6e2f23' },
+    grow: 50, r1: 1.3, r2: 1.0, unlock: 250000000000000, cost1: 400000000000000, cost2: 1500000000000000, cs: 20000000000000,
+    field: { cx: 0, cy: 1000, ent: 'n' },
+    b1: { x: -150, y: 745, w: 110, h: 48, zx: -150, zy: 821 },
+    b2: { x: 150, y: 750, w: 120, h: 50, zx: 150, zy: 826 },
+    pads: { h: [-250, 1000], c1: [-268, 821], c2: [268, 826], unlock: [0, 1160] },
+    cover: { x0: -330, y0: 690, x1: 330, y1: 1130 }, col: '#f2a0a0', vest: '#c2572f',
+  },
+  {
+    id: 'horses', name: L('Конный двор'), short: L('Лошади'), ic: '🐴', animal: 'horse',
+    crop: 'oat', it1: 'flakes', it2: 'granola',
+    n1: L('Мельница овса'), n2: L('Мюсли-бар'), s1: 'windmill', s2: 'press', press: '#c98b4a',
+    ex2: 'honey',   /* muesli bars sweetened with honey */
+    hs: { wall: '#f6eadb', roof: '#8b5a2b', trim: '#5a3a1a' },
+    grow: 56, r1: 1.3, r2: 1.0, unlock: 1500000000000000, cost1: 4000000000000000, cost2: 15000000000000000, cs: 160000000000000,
+    field: { cx: 1180, cy: -1000, ent: 'w' },
+    b1: { x: 1270, y: -734, w: 110, h: 48, zx: 1270, zy: -660 },
+    b2: { x: 1040, y: -734, w: 120, h: 50, zx: 1040, zy: -660 },
+    pads: { h: [930, -1000], c1: [1385, -660], c2: [930, -660], unlock: [820, -660] },
+    cover: { x0: 950, y0: -1132, x1: 1400, y1: -620 }, col: '#c9a06b', vest: '#7a4a22',
+  },
 ];
 
 /* decorative dirt paths (world coords) */
@@ -194,6 +226,11 @@ const PATHS = [
   [[-880, -60], [-1385, -60]],
   [[-880, -60], [-880, 224]],
   [[-880, 224], [-1385, 224]],
+  /* the south pigsty and the north-east horse paddock */
+  [[0, 368], [0, 700]],
+  [[-300, 700], [300, 700]],
+  [[880, -60], [880, -660]],
+  [[880, -660], [930, -660]],
   /* east wing: sheep and fish */
   [[300, -144], [600, -150], [880, -60]],
   [[880, -60], [1385, -60]],

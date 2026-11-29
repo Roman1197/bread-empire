@@ -88,11 +88,13 @@ function ltCur(t) {
     case 'orders': return S.stats.orders | 0;
     case 'upg': return upgSum();
     case 'crates': return S.stats.crates | 0;
+    case 'region': return S.runEarned;
   }
   return 0;
 }
 function ltMake() {
   const n = S.ltn | 0, l = S.lv || 1;
+  if (n > 0 && n % RG_EVERY === 0) return { kind: 'region', n: regionGoal(), base: S.runEarned };   /* a region challenge (06_regions.js) */
   for (let k = 0; k < LT_KINDS.length; k++) {
     const kind = LT_KINDS[(n + k) % LT_KINDS.length];
     if (kind === 'orders' && !ordersOn()) continue;
@@ -118,6 +120,7 @@ function ltInfo(t) {
     case 'orders': return { text: L('Выполни заказы покупателей'), prog, tg: W.orders.length ? { x: W.orders[0].x, y: W.orders[0].y } : zoneOf(W.market) };
     case 'upg': return { text: L('Купи уровни улучшений'), prog, tg: null, ui: 'shop' };
     case 'crates': return { text: L('Подбери бонус-ящики'), prog, tg: W.crates.length ? { x: W.crates[0].x, y: W.crates[0].y } : null };
+    case 'region': return { text: L('Испытание: открой «') + regionNext().name + '»', prog, tg: null };
   }
   return { text: '', prog, tg: null };
 }
@@ -125,6 +128,7 @@ function ltTick() {
   if (!S.lt) S.lt = ltMake();
   const t = S.lt;
   if (ltCur(t) - t.base < t.n) return false;
+  if (t.kind === 'region') { S.ltn = (S.ltn | 0) + 1; S.lt = null; regionDone(); Sfx.play('goal'); fxConfetti(P.x, P.y - 30, 30); addXP(ltXp() * 2); return true; }
   const r = Math.round(Math.max(100 * (S.lv || 1), inc.rate * 20));
   giftMoney(r);
   S.ltn = (S.ltn | 0) + 1; S.lt = null;

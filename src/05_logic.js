@@ -782,6 +782,7 @@ function update(dt) {
   updateZones(dt);
   updatePads(dt);
   updateFields(dt);
+  updateAnimals(dt);
   updateProcs(dt);
   updateWorkers(dt);
   updateMarket(dt);
@@ -817,7 +818,7 @@ function doPrestige() {
   S.name = old.name || '';
   S.seen = old.seen || {};
   S.appBuild = old.appBuild || 0;
-  S.lv = old.lv || 1; S.xp = old.xp || 0; S.ltn = old.ltn | 0;
+  S.lv = old.lv || 1; S.xp = old.xp || 0; S.ltn = old.ltn | 0; S.rg = old.rg | 0;   /* the region (farm look) is kept on a new farm too */
   S.ev = old.ev || null;
   S.life = old.life || {}; S.ach = old.ach || {}; S.vib = old.vib !== false; S.music = old.music !== false; S.notif = old.notif !== false; S.notifAsked = !!old.notifAsked;
   S.money = pval('pstart');

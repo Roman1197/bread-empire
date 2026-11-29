@@ -714,7 +714,29 @@ const I18N = {
 "Животные дают продукт быстрее": "Animals produce faster",
 "Больше рыбы": "More fish",
 "Больше животных": "More animals",
-"Новые места в загоне": "New spots in the pen"
+"Новые места в загоне": "New spots in the pen",
+"Свинарник": "Pigsty",
+"Свиньи": "Pigs",
+"Колбасный цех": "Sausage works",
+"Закусочная": "Snack bar",
+"Конный двор": "Horse stable",
+"Лошади": "Horses",
+"Мельница овса": "Oat mill",
+"Мюсли-бар": "Muesli bar shop",
+"Свинина": "Pork",
+"Колбаса": "Sausage",
+"Хот-доги": "Hot dogs",
+"Овёс": "Oats",
+"Хлопья": "Flakes",
+"Мюсли": "Muesli",
+"Свиньи находят трюфели и мясо: собирай и неси дальше": "Pigs give pork: collect it and carry it on",
+"Лошади едят и дают овёс: собирай и неси дальше": "Horses give oats: collect them and carry them on",
+"Летний луг": "Summer meadow",
+"Зимняя ферма": "Winter farm",
+"Оазис в пустыне": "Desert oasis",
+"Дождливые холмы": "Rainy hills",
+"Новая область!": "New region!",
+"Испытание: открой «": "Challenge: open «"
 },
   he: {
 " ч ": " ש׳ ",
@@ -1220,13 +1242,35 @@ const I18N = {
 "Животные дают продукт быстрее": "החיות מייצרות מהר יותר",
 "Больше рыбы": "יותר דגים",
 "Больше животных": "יותר חיות",
-"Новые места в загоне": "מקומות חדשים במכלאה"
+"Новые места в загоне": "מקומות חדשים במכלאה",
+"Свинарник": "רפת חזירים",
+"Свиньи": "חזירים",
+"Колбасный цех": "מפעל נקניקים",
+"Закусочная": "בר חטיפים",
+"Конный двор": "אורווה",
+"Лошади": "סוסים",
+"Мельница овса": "מטחנת שיבולת שועל",
+"Мюсли-бар": "חנות חטיפי מוזלי",
+"Свинина": "חזיר",
+"Колбаса": "נקניק",
+"Хот-доги": "נקניקיות",
+"Овёс": "שיבולת שועל",
+"Хлопья": "פתיתים",
+"Мюсли": "מוזלי",
+"Свиньи находят трюфели и мясо: собирай и неси дальше": "החזירים מספקים בשר: אספו והעבירו הלאה",
+"Лошади едят и дают овёс: собирай и неси дальше": "הסוסים מספקים שיבולת שועל: אספו והעבירו הלאה",
+"Летний луг": "אחו קיצי",
+"Зимняя ферма": "חווה חורפית",
+"Оазис в пустыне": "נווה מדבר",
+"Дождливые холмы": "גבעות גשומות",
+"Новая область!": "אזור חדש!",
+"Испытание: открой «": "אתגר: פתחו את «"
 },
 };
 
 /* >>> 02_config.js */
 /* ===== 02 config: world, items, production chains, boosts ===== */
-const WORLD = { x0: -1500, y0: -960, x1: 1500, y1: 760 };   /* west and east wings hold the animal districts */
+const WORLD = { x0: -1500, y0: -1250, x1: 1500, y1: 1250 };   /* west and east wings hold the animal districts; horses in the north-east, pigs in the south */
 const TILE = 44, COLS = 8, ROWS = 6;
 const FONT = '"Nunito","Rubik",ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,-apple-system,Roboto,sans-serif';
 
@@ -1262,6 +1306,12 @@ const ITEMS = {
   fish:      { n: L('Рыба'),       v: 345000000000 },
   smoked:    { n: L('Копчёная рыба'), v: 1200000000000 },
   canned:    { n: L('Консервы'),   v: 4250000000000 },
+  pork:      { n: L('Свинина'),   v: 16000000000000 },
+  sausage:   { n: L('Колбаса'),    v: 55000000000000 },
+  hotdog:    { n: L('Хот-доги'),   v: 240000000000000 },
+  oat:       { n: L('Овёс'),       v: 150000000000000 },
+  flakes:    { n: L('Хлопья'),     v: 500000000000000 },
+  granola:   { n: L('Мюсли'),      v: 2000000000000000 },
   sufgan:    { n: L('Пончики'),   v: 60 },   /* Hanukkah event only; price follows progress (44_event.js) */
 };
 
@@ -1393,6 +1443,32 @@ const CHAINS = [
     pads: { h: [930, 450], c1: [1385, 224], c2: [930, 224], unlock: [820, 224] },
     cover: { x0: 950, y0: 60, x1: 1400, y1: 640 }, col: '#4aa3df', vest: '#2bb5a0',
   },
+  {
+    id: 'pigs', name: L('Свинарник'), short: L('Свиньи'), ic: '🐖', animal: 'pig',
+    crop: 'pork', it1: 'sausage', it2: 'hotdog',
+    n1: L('Колбасный цех'), n2: L('Закусочная'), s1: 'barn', s2: 'house', barn: '#8e4f3e',
+    ex2: 'bread',   /* a hot dog = sausage + bread from the bakery */
+    hs: { wall: '#ffe9e4', roof: '#b5513f', trim: '#6e2f23' },
+    grow: 50, r1: 1.3, r2: 1.0, unlock: 250000000000000, cost1: 400000000000000, cost2: 1500000000000000, cs: 20000000000000,
+    field: { cx: 0, cy: 1000, ent: 'n' },
+    b1: { x: -150, y: 745, w: 110, h: 48, zx: -150, zy: 821 },
+    b2: { x: 150, y: 750, w: 120, h: 50, zx: 150, zy: 826 },
+    pads: { h: [-250, 1000], c1: [-268, 821], c2: [268, 826], unlock: [0, 1160] },
+    cover: { x0: -330, y0: 690, x1: 330, y1: 1130 }, col: '#f2a0a0', vest: '#c2572f',
+  },
+  {
+    id: 'horses', name: L('Конный двор'), short: L('Лошади'), ic: '🐴', animal: 'horse',
+    crop: 'oat', it1: 'flakes', it2: 'granola',
+    n1: L('Мельница овса'), n2: L('Мюсли-бар'), s1: 'windmill', s2: 'press', press: '#c98b4a',
+    ex2: 'honey',   /* muesli bars sweetened with honey */
+    hs: { wall: '#f6eadb', roof: '#8b5a2b', trim: '#5a3a1a' },
+    grow: 56, r1: 1.3, r2: 1.0, unlock: 1500000000000000, cost1: 4000000000000000, cost2: 15000000000000000, cs: 160000000000000,
+    field: { cx: 1180, cy: -1000, ent: 'w' },
+    b1: { x: 1270, y: -734, w: 110, h: 48, zx: 1270, zy: -660 },
+    b2: { x: 1040, y: -734, w: 120, h: 50, zx: 1040, zy: -660 },
+    pads: { h: [930, -1000], c1: [1385, -660], c2: [930, -660], unlock: [820, -660] },
+    cover: { x0: 950, y0: -1132, x1: 1400, y1: -620 }, col: '#c9a06b', vest: '#7a4a22',
+  },
 ];
 
 /* decorative dirt paths (world coords) */
@@ -1421,6 +1497,11 @@ const PATHS = [
   [[-880, -60], [-1385, -60]],
   [[-880, -60], [-880, 224]],
   [[-880, 224], [-1385, 224]],
+  /* the south pigsty and the north-east horse paddock */
+  [[0, 368], [0, 700]],
+  [[-300, 700], [300, 700]],
+  [[880, -60], [880, -660]],
+  [[880, -660], [930, -660]],
   /* east wing: sheep and fish */
   [[300, -144], [600, -150], [880, -60]],
   [[880, -60], [1385, -60]],
@@ -1641,8 +1722,10 @@ function makeField(c, i) {
   const f = c.field, w = COLS * TILE, h = ROWS * TILE;
   const x0 = f.cx - w / 2, y0 = f.cy - h / 2, x1 = x0 + w, y1 = y0 + h;
   const tiles = [];
-  for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++)
-    tiles.push({ x: x0 + q * TILE + TILE / 2, y: y0 + r * TILE + TILE / 2, g: 1, active: false, ph: rnd(TAU), res: null, pop: 0, shake: 0 });
+  for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++) {
+    const hx = x0 + q * TILE + TILE / 2, hy = y0 + r * TILE + TILE / 2;
+    tiles.push({ x: hx, y: hy, hx, hy, g: 1, active: false, ph: rnd(TAU), res: null, pop: 0, shake: 0, an: null });   /* hx, hy: home slot; x, y follow an animal that wanders */
+  }
   const ex = f.ent === 'e' ? x1 : f.ent === 'w' ? x0 : f.cx;
   const ey = f.ent === 'n' ? y0 : f.ent === 's' ? y1 : f.cy;
   const order = tiles.map((_, k) => k).sort((a, b) => dist(tiles[a].x, tiles[a].y, ex, ey) - dist(tiles[b].x, tiles[b].y, ex, ey));
@@ -2625,6 +2708,7 @@ function update(dt) {
   updateZones(dt);
   updatePads(dt);
   updateFields(dt);
+  updateAnimals(dt);
   updateProcs(dt);
   updateWorkers(dt);
   updateMarket(dt);
@@ -2660,7 +2744,7 @@ function doPrestige() {
   S.name = old.name || '';
   S.seen = old.seen || {};
   S.appBuild = old.appBuild || 0;
-  S.lv = old.lv || 1; S.xp = old.xp || 0; S.ltn = old.ltn | 0;
+  S.lv = old.lv || 1; S.xp = old.xp || 0; S.ltn = old.ltn | 0; S.rg = old.rg | 0;   /* the region (farm look) is kept on a new farm too */
   S.ev = old.ev || null;
   S.life = old.life || {}; S.ach = old.ach || {}; S.vib = old.vib !== false; S.music = old.music !== false; S.notif = old.notif !== false; S.notifAsked = !!old.notifAsked;
   S.money = pval('pstart');
@@ -2842,11 +2926,13 @@ function ltCur(t) {
     case 'orders': return S.stats.orders | 0;
     case 'upg': return upgSum();
     case 'crates': return S.stats.crates | 0;
+    case 'region': return S.runEarned;
   }
   return 0;
 }
 function ltMake() {
   const n = S.ltn | 0, l = S.lv || 1;
+  if (n > 0 && n % RG_EVERY === 0) return { kind: 'region', n: regionGoal(), base: S.runEarned };   /* a region challenge (06_regions.js) */
   for (let k = 0; k < LT_KINDS.length; k++) {
     const kind = LT_KINDS[(n + k) % LT_KINDS.length];
     if (kind === 'orders' && !ordersOn()) continue;
@@ -2872,6 +2958,7 @@ function ltInfo(t) {
     case 'orders': return { text: L('Выполни заказы покупателей'), prog, tg: W.orders.length ? { x: W.orders[0].x, y: W.orders[0].y } : zoneOf(W.market) };
     case 'upg': return { text: L('Купи уровни улучшений'), prog, tg: null, ui: 'shop' };
     case 'crates': return { text: L('Подбери бонус-ящики'), prog, tg: W.crates.length ? { x: W.crates[0].x, y: W.crates[0].y } : null };
+    case 'region': return { text: L('Испытание: открой «') + regionNext().name + '»', prog, tg: null };
   }
   return { text: '', prog, tg: null };
 }
@@ -2879,6 +2966,7 @@ function ltTick() {
   if (!S.lt) S.lt = ltMake();
   const t = S.lt;
   if (ltCur(t) - t.base < t.n) return false;
+  if (t.kind === 'region') { S.ltn = (S.ltn | 0) + 1; S.lt = null; regionDone(); Sfx.play('goal'); fxConfetti(P.x, P.y - 30, 30); addXP(ltXp() * 2); return true; }
   const r = Math.round(Math.max(100 * (S.lv || 1), inc.rate * 20));
   giftMoney(r);
   S.ltn = (S.ltn | 0) + 1; S.lt = null;
@@ -2944,6 +3032,170 @@ function openLevel() {
     '<div class="lvrow"><b>🏆</b><span>' + L('Достижения: ') + '+' + XP_ACH + ' XP</span></div>' +
     (l < LV_MAX ? '<h3 class="lvh">' + L('Награды впереди') + '</h3>' + ahead : ''),
     [{ label: L('Отлично!'), cls: 'main' }]);
+}
+
+/* >>> 06_regions.js */
+/* ===== 06 regions: farm levels. After every few endless tasks comes a region challenge. Finishing it opens the next
+   region: a new look for the whole farm (ground tint and weather) and a bigger challenge each time. ===== */
+const REGIONS = [
+  { id: 'meadow', name: L('Летний луг'),        tint: null,                       weather: null,   ic: '🌻' },
+  { id: 'snow',   name: L('Зимняя ферма'),      tint: 'rgba(190,220,255,.26)',    weather: 'snow',  ic: '❄️' },
+  { id: 'desert', name: L('Оазис в пустыне'),   tint: 'rgba(255,184,90,.24)',     weather: 'sand',  ic: '🏜️' },
+  { id: 'rain',   name: L('Дождливые холмы'),   tint: 'rgba(60,84,120,.22)',      weather: 'rain',  ic: '🌧️' },
+];
+const RG_EVERY = 6;   /* one region challenge after every 6 endless tasks */
+const regionNow = () => REGIONS[(S.rg | 0) % REGIONS.length];
+const regionNext = () => REGIONS[((S.rg | 0) + 1) % REGIONS.length];
+/* earnings target: grows with income and with every region opened, so each region asks more */
+const regionGoal = () => ltRound(Math.max(1000, inc.rate * 240) * (1 + 0.5 * (S.rg | 0)));
+
+/* the region task is a normal endless task that pays more and opens the next region */
+function regionDone() {
+  S.rg = (S.rg | 0) + 1;
+  const r = Math.round(Math.max(500 * (S.lv || 1), inc.rate * 60));
+  giftMoney(r * 2);
+  const nx = regionNow();
+  setTimeout(() => banner(L('Новая область!'), nx.ic + ' ' + nx.name), 600);
+  if (typeof saveGame === 'function') saveGame();
+}
+
+/* the weather is drawn in screen space, from the clock alone: a few hundred cheap particles per frame at most */
+function drawWeather(c, t) {
+  const r = regionNow();
+  if (!r.weather || !vw || !vh) return;
+  const N = r.weather === 'rain' ? 46 : 60;
+  c.save();
+  if (r.weather === 'snow') {
+    c.fillStyle = 'rgba(255,255,255,.85)';
+    for (let i = 0; i < N; i++) {
+      const x = (hash2(i, 3, 17) * vw + Math.sin(t * 0.8 + i) * 14 + vw * 4) % vw;
+      const y = (hash2(i, 4, 18) * vh + t * (28 + hash2(i, 5, 19) * 22)) % vh;
+      c.beginPath(); c.arc(x, y, 1.6 + hash2(i, 6, 20) * 2.2, 0, TAU); c.fill();
+    }
+  } else if (r.weather === 'sand') {
+    c.fillStyle = 'rgba(245,213,154,.32)';
+    for (let i = 0; i < N; i++) {
+      const x = (hash2(i, 7, 21) * vw * 2 - t * (150 + hash2(i, 8, 22) * 90) + vw * 6) % (vw + 60) - 30;
+      const y = hash2(i, 9, 23) * vh;
+      c.fillRect(x, y, 14 + hash2(i, 10, 24) * 10, 2);
+    }
+  } else if (r.weather === 'rain') {
+    c.strokeStyle = 'rgba(190,215,255,.4)'; c.lineWidth = 1.2; c.beginPath();
+    for (let i = 0; i < N; i++) {
+      const x = (hash2(i, 11, 25) * vw + t * 90) % vw, y = (hash2(i, 12, 26) * vh + t * 520) % vh;
+      c.moveTo(x, y); c.lineTo(x - 7, y + 14);
+    }
+    c.stroke();
+  }
+  c.restore();
+}
+/* the tint of the current region, over the whole farm (screen space, under the coins and the joystick) */
+function drawRegionTint(c) {
+  const r = regionNow();
+  if (!r.tint) return;
+  c.fillStyle = r.tint; c.fillRect(0, 0, vw, vh);
+}
+
+/* >>> 07_animals.js */
+/* ===== 07 animals: every animal on a farm district walks its pen on its own ===== */
+/* Each animal keeps its own position and velocity. It picks a spot near its home slot, walks there with smooth
+   acceleration and turning, pauses (cows and hens graze), keeps apart from its neighbours and stays out of the
+   water trough. The tile is still the logical slot for production and pickup: tl.x / tl.y follow the animal,
+   tl.hx / tl.hy stay at home. Nothing here is saved; a reload simply starts the animals at home. */
+const ANIMAL_MOVE = {
+  hen:   { sp: 24, leash: 44, walk: [0.8, 2.4], pause: [0.8, 3.2], turn: 6,   sep: 22 },
+  cow:   { sp: 14, leash: 66, walk: [1.6, 4.2], pause: [2.5, 7],   turn: 2.4, sep: 34 },
+  sheep: { sp: 18, leash: 66, walk: [1.2, 3.4], pause: [1.5, 5],   turn: 3.2, sep: 28 },
+  fish:  { sp: 28, leash: 0,  walk: [1, 3],     pause: [0.3, 1.2], turn: 4,   sep: 26 },
+  pig:   { sp: 15, leash: 58, walk: [1.2, 3.4], pause: [2, 6],       turn: 2.6, sep: 36 },
+  horse: { sp: 30, leash: 110, walk: [1.8, 4.5], pause: [2.5, 7],    turn: 2,   sep: 44 },
+};
+const aRand = (a, b) => a + Math.random() * (b - a);
+
+/* the area an animal may walk in: inside the fence, clear of the field edge */
+function penBox(f) { return { x0: f.x0 + 10, x1: f.x1 - 10, y0: f.y0 + 8, y1: f.y1 - 8 }; }
+/* the water trough sits on the top edge of cow and sheep pens (same spot as paintPen) */
+function troughRect(f) {
+  if (f.c.animal !== 'cow' && f.c.animal !== 'sheep' && f.c.animal !== 'horse') return null;
+  const tx = f.ent === 'e' ? f.x0 + 10 : f.x1 - 50, ty = f.y0 - 4;
+  return { x0: tx - 4, y0: ty - 2, x1: tx + 44, y1: ty + 14 };
+}
+/* the pond is round: fish stay inside an ellipse that sits within the bank */
+function clampPond(f, a) {
+  const rx = (f.x1 - f.x0) / 2 - 20, ry = (f.y1 - f.y0) / 2 - 18;
+  const dx = (a.x - f.cx) / rx, dy = (a.y - f.cy) / ry, d = Math.hypot(dx, dy);
+  if (d > 1) { a.x = f.cx + dx / d * rx; a.y = f.cy + dy / d * ry; }
+}
+
+function animalInit(tl, mv) {
+  tl.an = { x: tl.hx, y: tl.hy, vx: 0, vy: 0, face: Math.random() < 0.5 ? 1 : -1, st: 'pause', t: aRand(0, mv.pause[1]),
+    tx: tl.hx, ty: tl.hy, gz: 0, wk: Math.random() * TAU, moving: false };
+  return tl.an;
+}
+function pickTarget(f, tl, a, mv) {
+  if (f.c.animal === 'fish') {
+    const rx = (f.x1 - f.x0) / 2 - 22, ry = (f.y1 - f.y0) / 2 - 20, ang = Math.random() * TAU, r = Math.sqrt(Math.random());
+    a.tx = f.cx + Math.cos(ang) * rx * r; a.ty = f.cy + Math.sin(ang) * ry * r;
+    return;
+  }
+  const ang = Math.random() * TAU, r = Math.sqrt(Math.random()) * mv.leash;
+  const box = penBox(f);
+  a.tx = clamp(tl.hx + Math.cos(ang) * r, box.x0, box.x1);
+  a.ty = clamp(tl.hy + Math.sin(ang) * r * 0.8, box.y0, box.y1);
+}
+
+function updateAnimals(dt) {
+  for (const f of W.fields) {
+    const kind = f.c.animal;
+    if (!kind || !S.ch[f.ch].unlocked) continue;
+    const mv = ANIMAL_MOVE[kind], box = penBox(f), tr = troughRect(f), live = f.tiles.filter(t => t.active);
+    for (const tl of live) stepAnimal(f, tl, mv, box, tr, live, dt);
+  }
+}
+
+function stepAnimal(f, tl, mv, box, tr, live, dt) {
+  const a = tl.an || animalInit(tl, mv);
+  a.t -= dt;
+  if (a.t <= 0) {   /* switch between walking and standing still */
+    if (a.st === 'walk') { a.st = 'pause'; a.t = aRand(mv.pause[0], mv.pause[1]); }
+    else { a.st = 'walk'; pickTarget(f, tl, a, mv); a.t = aRand(mv.walk[0], mv.walk[1]); }
+  }
+  let dx = 0, dy = 0;
+  if (a.st === 'walk') {
+    const ex = a.tx - a.x, ey = a.ty - a.y, d = Math.hypot(ex, ey);
+    if (d < 3) { a.st = 'pause'; a.t = aRand(mv.pause[0], mv.pause[1]); }
+    else { const k = mv.sp / d; dx = ex * k; dy = ey * k; }
+  }
+  /* keep apart from the neighbours: a soft push that grows the closer they get */
+  for (const o of live) {
+    if (o === tl) continue;
+    const ox = a.x - o.x, oy = a.y - o.y, d2 = ox * ox + oy * oy;
+    if (d2 < mv.sep * mv.sep && d2 > 1e-4) { const d = Math.sqrt(d2), push = (mv.sep - d) / mv.sep * 60; dx += ox / d * push; dy += oy / d * push; }
+  }
+  /* no two animals may overlap: a hard limit, shared between the pair */
+  const minD = mv.sep * 0.5;
+  for (const o of live) {
+    if (o === tl) continue;
+    const ox = a.x - o.x, oy = a.y - o.y, d = Math.hypot(ox, oy);
+    if (d < minD && d > 1e-3) {
+      const k = (minD - d) / 2 / d, oa = o.an || animalInit(o, mv);
+      a.x += ox * k; a.y += oy * k; oa.x -= ox * k; oa.y -= oy * k;
+      oa.x = clamp(oa.x, box.x0, box.x1); oa.y = clamp(oa.y, box.y0, box.y1); o.x = oa.x; o.y = oa.y;
+    }
+  }
+  /* smooth acceleration: the animal turns and speeds up gradually instead of snapping */
+  const k = Math.min(1, dt * mv.turn);
+  a.vx += (dx - a.vx) * k; a.vy += (dy - a.vy) * k;
+  a.x += a.vx * dt; a.y += a.vy * dt;
+  if (tr) collideCircle(a, 9, [tr]);
+  if (f.c.animal === 'fish') clampPond(f, a);
+  a.x = clamp(a.x, box.x0, box.x1); a.y = clamp(a.y, box.y0, box.y1);
+  const sp = Math.hypot(a.vx, a.vy);
+  a.moving = sp > 3;
+  if (a.moving && Math.abs(a.vx) > 2) a.face = a.vx > 0 ? 1 : -1;
+  a.wk += dt * (3 + sp * 0.35);
+  a.gz += ((a.st === 'pause' && !a.moving ? 1 : 0) - a.gz) * Math.min(1, dt * 2);   /* head goes down while grazing */
+  tl.x = a.x; tl.y = a.y;
 }
 
 /* >>> 07_draw.js */
@@ -3150,6 +3402,26 @@ function drawItem(c, t, x, y, s) {
       c.fillStyle = '#fff'; rr(c, -3.6, 0.6, 7.2, 4, 1); c.fill();
       circ(c, 0, 2.6, 1.4, '#ffb81c');
       break;
+    case 'pork':   /* a joint with a bone */
+      c.fillStyle = '#f08c9a'; ell(c, 0, 0, 7.5, 5.2, '#f08c9a'); c.fillStyle = '#fbe7ea'; circ(c, 6.2, -3.8, 2.6, '#fbe7ea'); circ(c, 7.4, -2.2, 1.8, '#fbe7ea');
+      c.fillStyle = '#c95c6e'; ell(c, -2, 1, 2.2, 1.2, '#c95c6e'); break;
+    case 'sausage':   /* a link with two ties */
+      rr(c, -8, -3.8, 16, 7.6, 3.8); c.fillStyle = '#b5523f'; c.fill(); c.fillStyle = 'rgba(255,255,255,.35)'; rr(c, -6, -2.6, 9, 2, 1); c.fill();
+      c.strokeStyle = '#7a3223'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-3, -3.8); c.lineTo(-3, 3.8); c.moveTo(3, -3.8); c.lineTo(3, 3.8); c.stroke(); break;
+    case 'hotdog':   /* a bun with a sausage on top */
+      c.fillStyle = '#e9b46a'; rr(c, -9, -0.5, 18, 7.5, 3.6); c.fill(); c.fillStyle = '#c98d45'; rr(c, -9, 4, 18, 3, 1.5); c.fill();
+      c.fillStyle = '#b5523f'; rr(c, -8, -5, 16, 6.2, 3.1); c.fill(); c.fillStyle = 'rgba(255,255,255,.35)'; rr(c, -5, -4, 7, 1.6, 0.8); c.fill(); break;
+    case 'oat':   /* a stalk of oats */
+      c.strokeStyle = '#b8862e'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(0, 9); c.lineTo(0, -7); c.stroke();
+      for (const [dx, dy] of [[-3, -3], [3, -3], [-3.5, 1], [3.5, 1], [-2.6, -7], [2.6, -7]]) { c.fillStyle = '#e8c15a'; ell(c, dx, dy, 2.2, 3.4, '#e8c15a'); }
+      break;
+    case 'flakes':   /* a box of cereal */
+      rr(c, -8, -7, 16, 14, 2.5); c.fillStyle = '#f5e4b8'; c.fill(); c.fillStyle = '#d9473a'; rr(c, -8, -7, 16, 4, 2); c.fill();
+      c.fillStyle = '#b8862e'; circ(c, 0, 1.5, 3.4, '#e0a84a'); circ(c, 0, 1.5, 1.4, '#fbe1a0'); break;
+    case 'granola':   /* a muesli bar with grains */
+      rr(c, -10, -4.4, 20, 8.8, 3); c.fillStyle = '#d8a04a'; c.fill();
+      for (const [dx, dy] of [[-5, -1], [-1, 1.4], [3, -1.2], [6, 1.6], [-7, 1.8]]) circ(c, dx, dy, 1.1, '#7a4a1e');
+      c.fillStyle = 'rgba(255,255,255,.3)'; rr(c, -8, -3.4, 16, 1.6, 0.8); c.fill(); break;
     case 'honey':
       c.fillStyle = '#f2a516'; rr(c, -6, -4, 12, 11.5, 3.5); c.fill();
       c.fillStyle = 'rgba(255,255,255,.4)'; rr(c, -4.4, -2.4, 2.4, 7.6, 1.2); c.fill();
@@ -3193,15 +3465,17 @@ function drawItem(c, t, x, y, s) {
 
 /* ---------- crops ---------- */
 /* ---------- animals (drawn in place of crops on animal districts) ---------- */
-const ANIMAL_OF = { egg: 'hen', milk: 'cow', wool: 'sheep', fish: 'fish' };
-function drawHen(c, g, t, ph) {
+const ANIMAL_OF = { egg: 'hen', milk: 'cow', wool: 'sheep', fish: 'fish', pork: 'pig', oat: 'horse' };
+function drawHen(c, g, t, ph, a) {
   const brown = (ph * 7) % 1 > 0.55, body = brown ? '#c9773a' : '#fdfaf2', wing = brown ? '#a85d27' : '#e9e2d2';
-  const peck = Math.pow(Math.max(0, Math.sin(t * 1.7 + ph * 3)), 8), bob = Math.sin(t * 3 + ph) * 0.5, f = Math.sin(ph * 13) > 0 ? 1 : -1;
+  const gz = a ? a.gz : 0, mv = !!(a && a.moving), wk = a ? a.wk : 0;
+  const peck = Math.max(Math.pow(Math.max(0, Math.sin(t * 1.7 + ph * 3)), 8), gz * Math.max(0, Math.sin(t * 9 + ph)));
+  const bob = Math.sin(t * 3 + ph) * 0.5, flap = mv ? Math.sin(wk * 4) * 2.5 : 0, f = a ? a.face : (Math.sin(ph * 13) > 0 ? 1 : -1);
   ell(c, 0, 2, 15, 5.5, '#b8873e'); ell(c, 0, 1, 12, 3.8, '#e2bb6a');
   c.strokeStyle = '#c99a4a'; c.lineWidth = 1; for (let k = -2; k <= 2; k++) { c.beginPath(); c.moveTo(k * 5 - 3, 2); c.lineTo(k * 5 + 3, 0); c.stroke(); }
   if (g >= 1) { ell(c, -10.5, -1, 3.3, 4.2, '#fff7ea'); ell(c, -11.3, -2.3, 1, 1.4, 'rgba(255,255,255,.9)'); ell(c, 10.5, 0, 3, 3.9, brown ? '#f3e2c4' : '#efd7b2'); }
   c.save(); c.scale(f, 1);
-  c.fillStyle = wing; c.beginPath(); c.moveTo(-8, -9 + bob); c.lineTo(-14, -18 + bob); c.lineTo(-11, -7 + bob); c.closePath(); c.fill();
+  c.fillStyle = wing; c.beginPath(); c.moveTo(-8, -9 + bob); c.lineTo(-14, -18 + bob + flap); c.lineTo(-11, -7 + bob); c.closePath(); c.fill();
   ell(c, 0, -7 + bob, 10, 7.6, body);
   ell(c, -1, -6.5 + bob, 5.8, 4, wing);
   const hx = 7 + peck * 2, hy = -14 + bob + peck * 7;
@@ -3211,15 +3485,17 @@ function drawHen(c, g, t, ph) {
   circ(c, hx + 4.2, hy + 3, 1.3, '#e2342b'); circ(c, hx + 1.6, hy - 1.2, 0.9, '#2b2420');
   c.restore();
 }
-function drawCow(c, g, t, ph) {
-  const f = Math.sin(ph * 11) > 0 ? 1 : -1, graze = Math.max(0, Math.sin(t * 0.6 + ph * 4)), tail = Math.sin(t * 2.2 + ph) * 3;
+function drawCow(c, g, t, ph, a) {
+  const f = a ? a.face : (Math.sin(ph * 11) > 0 ? 1 : -1), graze = a ? a.gz : Math.max(0, Math.sin(t * 0.6 + ph * 4)), tail = Math.sin(t * 2.2 + ph) * 3;
+  const sw = a && a.moving ? Math.sin(a.wk) : 0;   /* walk cycle: legs swing, opposite pairs together */
   if (g >= 1) {   /* milk can beside the cow */
     c.fillStyle = '#aeb7bf'; rr(c, -f * 15 - 4, -9, 8, 11, 2); c.fill(); c.fillStyle = '#d5dce2'; rr(c, -f * 15 - 4, -9, 3, 11, 1.5); c.fill();
     ell(c, -f * 15, -9.5, 4, 1.6, '#fff'); c.fillStyle = '#8a949d'; c.fillRect(-f * 15 - 2.5, -13, 5, 2.4);
   }
   c.save(); c.scale(f * 0.92, 0.92);
   ell(c, 0, 1, 15, 3.6, 'rgba(0,0,0,.14)');
-  c.fillStyle = '#4a3f3a'; for (const lx of [-9, -5, 5, 9]) c.fillRect(lx - 1.4, -6, 2.8, 7);
+  c.fillStyle = '#4a3f3a';
+  for (const [lx, s] of [[-9, 1], [-5, -1], [5, -1], [9, 1]]) c.fillRect(lx - 1.4, -6 + sw * s * 0.9, 2.8, 7);
   c.strokeStyle = '#4a3f3a'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(-13, -12); c.quadraticCurveTo(-16, -6, -15 + tail * 0.3, -2); c.stroke(); circ(c, -15 + tail * 0.3, -2, 1.5, '#4a3f3a');
   ell(c, 0, -11, 14, 7.6, '#fbfaf7');
   c.save(); c.beginPath(); c.ellipse(0, -11, 14, 7.6, 0, 0, TAU); c.clip();
@@ -3233,8 +3509,8 @@ function drawCow(c, g, t, ph) {
   ell(c, 9.4, hy - 4, 2.6, 1.4, '#2f2a28'); c.fillStyle = '#e8dcc0'; c.fillRect(13, hy - 8, 1.6, 3.4); c.fillRect(17, hy - 8, 1.6, 3.4);
   c.restore();
 }
-function drawSheep(c, g, t, ph) {
-  const f = Math.sin(ph * 9) > 0 ? 1 : -1, fl = 0.62 + 0.38 * g, bob = Math.sin(t * 2 + ph) * 0.5, wc = g >= 1 ? '#ffffff' : '#efebe2', ws = g >= 1 ? '#e7e3f0' : '#dcd6c8';
+function drawSheep(c, g, t, ph, a) {
+  const f = a ? a.face : (Math.sin(ph * 9) > 0 ? 1 : -1), fl = 0.62 + 0.38 * g, bob = Math.sin(t * 2 + ph) * 0.5 + (a && a.moving ? Math.abs(Math.sin(a.wk)) * 1.3 : 0), wc = g >= 1 ? '#ffffff' : '#efebe2', ws = g >= 1 ? '#e7e3f0' : '#dcd6c8';
   c.save(); c.scale(f, 1);
   ell(c, 0, 1, 12, 3.2, 'rgba(0,0,0,.13)');
   c.fillStyle = '#3d3838'; for (const lx of [-6, -3, 3, 6]) c.fillRect(lx - 1.2, -5, 2.4, 6);
@@ -3246,13 +3522,13 @@ function drawSheep(c, g, t, ph) {
   circ(c, hx + 1.4, hy - 1, 0.9, '#fff'); circ(c, hx - 1.4, hy - 4.6, 2.6 * fl, wc);
   c.restore();
 }
-function drawFish(c, g, t, ph) {
-  const a = t * (0.7 + (ph % 1) * 0.5) + ph * 5, fx = Math.cos(a) * 9, fy = Math.sin(a) * 4 - 6, dir = -Math.sin(a) > 0 ? 1 : -1;
+function drawFish(c, g, t, ph, a) {   /* the fish swims where its animal state puts it: only the body and tail move here */
+  const dir = a ? a.face : (Math.sin(ph * 5) > 0 ? 1 : -1), sway = Math.sin(t * 7 + ph) * 1.2;
   const rp = (t * 0.5 + ph) % 1;
   c.strokeStyle = 'rgba(255,255,255,' + (0.35 * (1 - rp)) + ')'; c.lineWidth = 1.2; c.beginPath(); c.ellipse(0, -6, 4 + rp * 12, (4 + rp * 12) * 0.4, 0, 0, TAU); c.stroke();
   const col = (ph * 5) % 1 > 0.5 ? '#ff8a3d' : '#f2c230';
-  c.save(); c.globalAlpha = 0.55; c.translate(fx, fy); c.scale(dir, 1);
-  ell(c, 0, 0, 6, 2.8, col); c.fillStyle = col; c.beginPath(); c.moveTo(-5, 0); c.lineTo(-9.5, -3); c.lineTo(-9.5, 3); c.closePath(); c.fill();
+  c.save(); c.globalAlpha = 0.55; c.translate(0, -6); c.scale(dir, 1); c.rotate(sway * 0.04);
+  ell(c, 0, 0, 6, 2.8, col); c.fillStyle = col; c.beginPath(); c.moveTo(-5, 0); c.lineTo(-9.5, -3 + sway * 0.6); c.lineTo(-9.5, 3 + sway * 0.6); c.closePath(); c.fill();
   c.restore();
   if (g >= 1) {   /* ready: a fish leaps out of the water now and then */
     const j = (t * 0.55 + ph * 0.37) % 1;
@@ -3265,11 +3541,48 @@ function drawFish(c, g, t, ph) {
     } else ell(c, 0, -6, 2.2, 1, 'rgba(255,255,255,.6)');
   }
 }
-function drawAnimal(c, kind, g, t, ph) {
-  if (kind === 'egg') drawHen(c, g, t, ph);
-  else if (kind === 'milk') drawCow(c, g, t, ph);
-  else if (kind === 'wool') drawSheep(c, g, t, ph);
-  else drawFish(c, g, t, ph);
+function drawPig(c, g, t, ph, a) {
+  const f = a ? a.face : (Math.sin(ph * 9) > 0 ? 1 : -1), gz = a ? a.gz : 0, wk = a ? a.wk : 0, mv = !!(a && a.moving);
+  const col = (ph * 3) % 1 > 0.5 ? '#f2a7b5' : '#e8939f', dark = '#c96f7c', sw = mv ? Math.sin(wk) * 1.1 : 0, wig = Math.sin(t * 4 + ph) * 0.7;
+  const hy = -9 + gz * 4;   /* the head goes down to root in the mud */
+  c.save(); c.scale(f, 1);
+  ell(c, 0, 1, 14, 3.4, 'rgba(0,0,0,.14)');
+  c.fillStyle = dark; for (const [lx, s2] of [[-8, 1], [-4, -1], [4, -1], [8, 1]]) c.fillRect(lx - 1.5, -5 + sw * s2 * 0.8, 3, 5);
+  c.strokeStyle = '#d6808f'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(-12, -9); c.quadraticCurveTo(-17, -12, -15 + wig, -7); c.stroke();
+  ell(c, 0, -8, 13, 8, col); ell(c, 0, -5, 9, 3.2, 'rgba(255,255,255,.18)');
+  c.fillStyle = '#d97f8e'; c.beginPath(); c.moveTo(8, hy - 4); c.lineTo(6, hy - 10); c.lineTo(13, hy - 5); c.closePath(); c.fill();
+  ell(c, 11, hy, 6.4, 5.6, col);
+  ell(c, 17, hy + 1.2, 3, 2.6, '#f4b9c3'); circ(c, 16.4, hy + 1, 0.6, '#b0606e'); circ(c, 17.8, hy + 1, 0.6, '#b0606e');
+  circ(c, 12.6, hy - 1.5, 1, '#2b2420');
+  c.restore();
+}
+function drawHorse(c, g, t, ph, a) {
+  const f = a ? a.face : (Math.sin(ph * 7) > 0 ? 1 : -1), gz = a ? a.gz : 0, wk = a ? a.wk : 0, mv = !!(a && a.moving);
+  const body = ['#8b5a2b', '#5b3a1e', '#b9895a'][Math.floor((((ph % TAU) + TAU) % TAU) / TAU * 3) % 3], dark = '#3b2716';
+  const sw = mv ? Math.sin(wk) * 2.2 : 0, tail = Math.sin(t * 2 + ph) * 1.5;
+  const hx = 13, hy = -24 + gz * 9;   /* grazing lowers the head */
+  c.save(); c.scale(f, 1);
+  ell(c, 0, 1, 17, 3.8, 'rgba(0,0,0,.14)');
+  c.fillStyle = dark; for (const [lx, s2] of [[-10, 1], [-5, -1], [6, -1], [11, 1]]) c.fillRect(lx - 1.4, -8 + sw * s2 * 0.8, 2.8, 9);
+  c.strokeStyle = dark; c.lineWidth = 2; c.beginPath(); c.moveTo(-14, -15); c.quadraticCurveTo(-21, -9 + tail, -18, -1); c.stroke();
+  ell(c, 0, -13, 15, 8, body);
+  c.strokeStyle = body; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(8, -18); c.lineTo(hx, hy + 2); c.stroke();
+  c.strokeStyle = dark; c.lineWidth = 2.4; c.beginPath(); c.moveTo(9, -20); c.lineTo(hx - 2, hy - 4); c.stroke();   /* mane */
+  ell(c, hx + 1, hy, 3.8, 6.2, body); ell(c, hx + 3.4, hy + 5.5, 2.8, 2.6, body);
+  c.fillStyle = dark; c.beginPath(); c.moveTo(hx - 2, hy - 6); c.lineTo(hx - 3, hy - 9); c.lineTo(hx + 1, hy - 6.4); c.closePath(); c.fill();
+  circ(c, hx + 1.4, hy - 2, 0.9, '#1d1714');
+  c.restore();
+}
+function drawAnimal(c, kind, g, t, ph, a) {
+  const lift = a && a.moving && kind !== 'fish' ? Math.abs(Math.sin(a.wk)) * (kind === 'egg' ? 1.4 : 0.6) : 0;   /* a little hop on each step */
+  c.save(); c.translate(0, -lift);
+  if (kind === 'egg') drawHen(c, g, t, ph, a);
+  else if (kind === 'milk') drawCow(c, g, t, ph, a);
+  else if (kind === 'wool') drawSheep(c, g, t, ph, a);
+  else if (kind === 'pork') drawPig(c, g, t, ph, a);
+  else if (kind === 'oat') drawHorse(c, g, t, ph, a);
+  else drawFish(c, g, t, ph, a);
+  c.restore();
 }
 /* pen or pond under the animals (baked once, like crop beds) */
 function paintPen(c, f, pad) {
@@ -3281,21 +3594,28 @@ function paintPen(c, f, pad) {
     const gw = c.createLinearGradient(0, f.y0, 0, f.y1); gw.addColorStop(0, '#5ab4ee'); gw.addColorStop(1, '#2f86cf');
     c.fillStyle = gw; rr(c, f.x0 - pad + 6, f.y0 - pad + 6, w + pad * 2 - 12, h + pad * 2 - 12, 22); c.fill();
     c.fillStyle = 'rgba(255,255,255,.14)'; for (let k = 0; k < 14; k++) rr(c, f.x0 + hash2(k, 5, 1) * (w - 40), f.y0 + hash2(k, 6, 2) * h, 26 + hash2(k, 7, 3) * 20, 2.4, 1.2), c.fill();
-    for (const tl of f.tiles) if (!tl.active) { ell(c, tl.x + 4, tl.y + 4, 7, 4.6, '#3f9a45'); ell(c, tl.x + 3, tl.y + 3, 6, 3.6, '#5bbd5e'); }
+    for (const tl of f.tiles) if (!tl.active) { ell(c, tl.hx + 4, tl.hy + 4, 7, 4.6, '#3f9a45'); ell(c, tl.hx + 3, tl.hy + 3, 6, 3.6, '#5bbd5e'); }
     c.strokeStyle = '#3d8a3a'; c.lineWidth = 2; c.lineCap = 'round';
     for (let k = 0; k < 10; k++) { const x = f.x0 + hash2(k, 9, 4) * w, y = f.y1 + pad - 6; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 2, y - 16 - hash2(k, 8, 5) * 8); c.stroke(); }
     return;
   }
-  const hen = an === 'hen';
-  c.fillStyle = hen ? '#b89058' : '#5f9a3c'; rr(c, f.x0 - pad, f.y0 - pad, w + pad * 2, h + pad * 2, 14); c.fill();
-  c.fillStyle = hen ? '#d9b779' : '#86c75a'; rr(c, f.x0 - pad + 3, f.y0 - pad + 2, w + pad * 2 - 6, h + pad * 2 - 7, 12); c.fill();
+  const hen = an === 'hen', pig = an === 'pig';
+  c.fillStyle = hen ? '#b89058' : pig ? '#8a6a4a' : '#5f9a3c'; rr(c, f.x0 - pad, f.y0 - pad, w + pad * 2, h + pad * 2, 14); c.fill();
+  c.fillStyle = hen ? '#d9b779' : pig ? '#a98560' : '#86c75a'; rr(c, f.x0 - pad + 3, f.y0 - pad + 2, w + pad * 2 - 6, h + pad * 2 - 7, 12); c.fill();
   for (let k = 0; k < 140; k++) {   /* straw bits or grass tufts */
     const x = f.x0 - pad + 8 + hash2(k, 11, 7) * (w + pad * 2 - 16), y = f.y0 - pad + 8 + hash2(k, 12, 8) * (h + pad * 2 - 18);
     c.strokeStyle = hen ? (k % 2 ? 'rgba(255,236,170,.75)' : 'rgba(150,110,50,.45)') : (k % 2 ? 'rgba(60,120,40,.5)' : 'rgba(200,240,150,.55)');
     c.lineWidth = 1.4; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (hen ? 6 : 1.5), y - (hen ? 1.5 : 5)); c.stroke();
   }
-  for (const tl of f.tiles) if (!tl.active) { c.fillStyle = hen ? 'rgba(110,80,40,.25)' : 'rgba(40,90,30,.28)'; rr(c, tl.x - TILE / 2 + 4, tl.y - TILE / 2 + 4, TILE - 8, TILE - 8, 8); c.fill(); }
-  if (an !== 'hen') {   /* a water trough in the pen */
+  for (const tl of f.tiles) if (!tl.active) { c.fillStyle = hen ? 'rgba(110,80,40,.25)' : 'rgba(40,90,30,.28)'; rr(c, tl.hx - TILE / 2 + 4, tl.hy - TILE / 2 + 4, TILE - 8, TILE - 8, 8); c.fill(); }
+  const vg = c.createRadialGradient(f.cx, f.cy, Math.min(w, h) * 0.35, f.cx, f.cy, Math.max(w, h) * 0.62);   /* soft shade toward the fence: depth without extra draw calls */
+  vg.addColorStop(0, 'rgba(40,30,10,0)'); vg.addColorStop(1, hen ? 'rgba(60,35,10,.26)' : 'rgba(20,50,10,.22)');
+  c.fillStyle = vg; rr(c, f.x0 - pad, f.y0 - pad, w + pad * 2, h + pad * 2, 14); c.fill();
+  if (pig) for (const [mx, my, mr] of [[-0.45, 0.3, 26], [0.25, -0.3, 22], [0.5, 0.35, 16]]) {   /* mud pools */
+    const x = f.cx + mx * (f.x1 - f.x0) / 2, y = f.cy + my * (f.y1 - f.y0) / 2;
+    ell(c, x + 2, y + 3, mr + 3, mr * 0.55 + 2, 'rgba(60,40,20,.3)'); ell(c, x, y, mr, mr * 0.55, '#5c4128'); ell(c, x - 3, y - 2, mr * 0.6, mr * 0.28, 'rgba(120,90,60,.6)');
+  }
+  if (an === 'cow' || an === 'sheep' || an === 'horse') {   /* a water trough in the pen */
     const tx = f.ent === 'e' ? f.x0 + 10 : f.x1 - 50, ty = f.y0 - 4;
     c.fillStyle = '#7a4d22'; rr(c, tx, ty, 40, 10, 3); c.fill(); c.fillStyle = '#6fc3f0'; rr(c, tx + 3, ty + 2, 34, 4, 2); c.fill();
   }
@@ -3349,14 +3669,14 @@ function drawSmokehouse(c, p) {
   }
 }
 
-function drawCrop(c, kind, x, y, g, t, ph, pop, shake) {
+function drawCrop(c, kind, x, y, g, t, ph, pop, shake, an) {
   const sc = pop > 0 ? easeBack(1 - pop) : 1;
   if (sc <= 0.02) return;
   const sw = Math.sin(t * 2.4 + ph) * (0.5 + 1.5 * g) + (shake > 0 ? Math.sin(shake * 70) * 3 : 0);
   c.save(); c.translate(x, y + 7); c.scale(sc, sc);
   if (ANIMAL_OF[kind]) {
     if (shake > 0) c.translate(Math.sin(shake * 70) * 2, 0);
-    drawAnimal(c, kind, g, t, ph);
+    drawAnimal(c, kind, g, t, ph, an);
     if (g >= 1 && Math.sin(t * 3 + ph * 5) > 0.94) { c.fillStyle = 'rgba(255,255,255,.95)'; star(c, 8 + Math.sin(ph) * 5, -22, 3.6, t * 2); c.fill(); }
     c.restore(); return;
   }
@@ -3470,7 +3790,7 @@ function drawField(f) {
   for (const tl of f.tiles) {
     if (!tl.active) continue;
     if (tl.g >= 1) { c.fillStyle = 'rgba(255,214,150,.13)'; c.fillRect(tl.x - TILE / 2 + 4, tl.y - TILE / 2 + 3, TILE - 8, TILE - 10); }   /* ripe beds look a little lighter */
-    drawCrop(c, kind, tl.x, tl.y, tl.g, t, tl.ph, tl.pop, tl.shake);
+    drawCrop(c, kind, tl.x, tl.y, tl.g, t, tl.ph, tl.pop, tl.shake, tl.an);
   }
 }
 function paintFieldBed(c, f, pad) {
@@ -4054,6 +4374,7 @@ function render() {
 
   /* screen space */
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawRegionTint(c); drawWeather(c, t);   /* the region's look (06_regions.js) */
   for (const k of FX.coins) {
     if (k.age < 0) continue;
     const e = k.age / k.dur, ee = e * e * (3 - 2 * e);
@@ -4991,6 +5312,8 @@ function distCard(i) {
         : ch.animal === 'cow' ? L('Коровы дают молоко: собирай и неси дальше')
         : ch.animal === 'sheep' ? L('Овцы обрастают шерстью: стриги и неси дальше')
         : ch.animal === 'fish' ? L('В пруду подрастает рыба: лови и неси дальше')
+        : ch.animal === 'pig' ? L('Свиньи находят трюфели и мясо: собирай и неси дальше')
+        : ch.animal === 'horse' ? L('Лошади едят и дают овёс: собирай и неси дальше')
         : ITEMS[ch.crop].n + L(' растёт на поле: собирай и неси дальше')],
       ['@' + ch.it1, ch.n1 + ': ' + n(ch.crop) + ARR() + n(ch.it1)],
       ['@' + ch.it2, ch.n2 + ': ' + n(ch.it1) + (ch.ex2 ? ' + ' + n(ch.ex2) : '') + ARR() + n(ch.it2)],
@@ -6133,7 +6456,7 @@ window.addEventListener('pagehide', () => { saveGame(); cloudPush(true); boardPu
 if (/[?&]debug/.test(location.search)) {
   window.__g = {
     get S() { return S; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval, drawItem, drawPerson, syncWorkers, GFX, GB, EV, evTick, openEvent, allProcs, notifPlan, notifSchedule, notifClear, giftTime, notifAsk, Sfx, pSpeed, pCap, cSpeed, cCap, wSpeed, wCap, openAch, achCheck, achCount, achAllDone, buzz, Cloud, Board, cloudInit, openBoard, xferMake, xferAsk, cleanName, openDaily, dailyState, dq, claimDaily, claimQuest, dayKey,
-    update, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
+    update, updateAnimals, troughRect, REGIONS, regionNow, regionGoal, ltMake, ltInfo, ltTick, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
     saveGame, setShop, sinkFor, pCap, wCap, priceMult, applyBoost, spawnCrate, openMenu, openPrestige, applyOffline,
     setPaused: v => { paused = v; }, setRunning: v => { running = v; },
     addXP, xpNeed, lvMult, lvTitle, ltMake, ltInfo, lvSeed, lvCard, openLevel, goalInfo,
