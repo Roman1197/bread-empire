@@ -19,7 +19,9 @@ function readInput() {
 }
 function releaseInput() { joy.id = null; joy.on = false; joy.x = joy.y = 0; for (const k in keys) keys[k] = false; }
 
+const tap = { id: null, x: 0, y: 0, t: 0 };   /* a short press that barely moves is a tap on a building (08_mini.js) */
 cv.addEventListener('pointerdown', e => {
+  tap.id = e.pointerId; tap.x = e.clientX; tap.y = e.clientY; tap.t = Date.now();
   if (joy.id !== null) return;
   joy.id = e.pointerId; joy.on = true; joy.ox = e.clientX; joy.oy = e.clientY; joy.x = joy.y = 0;
   try { cv.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ }
@@ -35,7 +37,10 @@ cv.addEventListener('pointermove', e => {
   joy.x = dx / R; joy.y = dy / R;
 });
 const endPtr = e => { if (e.pointerId === joy.id) { joy.id = null; joy.on = false; joy.x = joy.y = 0; } };
-cv.addEventListener('pointerup', endPtr);
+cv.addEventListener('pointerup', e => {
+  if (tap.id === e.pointerId && Date.now() - tap.t < 400 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 12) onWorldTap(e.clientX, e.clientY);
+  tap.id = null; endPtr(e);
+});
 cv.addEventListener('pointercancel', endPtr);
 cv.addEventListener('contextmenu', e => e.preventDefault());
 window.addEventListener('keydown', e => {
@@ -262,7 +267,7 @@ window.addEventListener('pagehide', () => { saveGame(); cloudPush(true); boardPu
 if (/[?&]debug/.test(location.search)) {
   window.__g = {
     get S() { return S; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval, drawItem, drawPerson, syncWorkers, GFX, GB, EV, evTick, openEvent, allProcs, notifPlan, notifSchedule, notifClear, giftTime, notifAsk, Sfx, pSpeed, pCap, cSpeed, cCap, wSpeed, wCap, openAch, achCheck, achCount, achAllDone, buzz, Cloud, Board, cloudInit, openBoard, xferMake, xferAsk, cleanName, openDaily, dailyState, dq, claimDaily, claimQuest, dayKey,
-    update, updateAnimals, troughRect, REGIONS, regionNow, regionGoal, ltMake, ltInfo, ltTick, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
+    update, updateAnimals, troughRect, cam, worldToScreen, onWorldTap, openMini, miniFinish, miniClose, MINI, MG, REGIONS, regionNow, regionGoal, ltMake, ltInfo, ltTick, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
     saveGame, setShop, sinkFor, pCap, wCap, priceMult, applyBoost, spawnCrate, openMenu, openPrestige, applyOffline,
     setPaused: v => { paused = v; }, setRunning: v => { running = v; },
     addXP, xpNeed, lvMult, lvTitle, ltMake, ltInfo, lvSeed, lvCard, openLevel, goalInfo,

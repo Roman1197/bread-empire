@@ -30,6 +30,7 @@ src/06_goals.js    guided task list
 src/06_level.js    player levels (XP from tasks) and endless tasks
 src/06_regions.js  farm regions: region challenges every 6 endless tasks; weather and ground tint
 src/07_animals.js  animals walk their pens: steering, separation, pauses, grazing
+src/08_mini.js     mini-games: tap a workshop to play timing, catch or whack; pays money and XP
 src/07_draw.js     canvas rendering
 src/08_ui.js       HUD, shop, leaderboard, modals
 src/48_fire.js     Firebase backend for the app (cloud save, leaderboard names, transfer code)
@@ -83,6 +84,7 @@ node board.js      # leaderboard (mocked db)
 node stages.js     # districts, old-save migration
 node animals.js    # animal districts (cows, sheep, hens, fish, pigs, horses): produce and sell
 node wander.js     # animals wander their pens: no overlaps, no trough, no rows, update cost
+node minigame.js  # tap a workshop: timing, catch and whack games, payout, cooldown
 node regions.js    # region challenge: opens the next region, raises the goal, saved
 node intro.js      # intro cards for each new district and upgrade
 node level.js      # player levels from tasks
