@@ -128,7 +128,7 @@ const wSpeed = () => uval('wspd') * pval('pteam') * (BO.work > 0 ? 1.5 : 1);
 const wCap = () => Math.round(uval('wcap'));
 const cSpeed = () => wSpeed() * (hasCarts() ? 1.5 : 1);   /* couriers and porters push carts */
 const cCap = () => Math.round(wCap() * (hasCarts() ? 1.5 : 1));
-const priceMult = () => uval('price') * (1 + PRESTIGE_BONUS * S.gold) * (BO.income > 0 ? 2 : 1) * (BO.ad > 0 ? 2 : 1) * (premX2() ? 2 : 1) * lvMult();
+const priceMult = () => regionMod('price') * uval('price') * (1 + PRESTIGE_BONUS * S.gold) * (BO.income > 0 ? 2 : 1) * (BO.ad > 0 ? 2 : 1) * (premX2() ? 2 : 1) * lvMult();
 const growTime = i => uval('grow' + i) / (BO.grow > 0 ? 3 : 1);
 const nPlots = i => Math.round(uval('plots' + i));
 const procRate = (i, k) => uval((k === 0 ? 'rate1_' : 'rate2_') + i) * pval('pproc');

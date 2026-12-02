@@ -9,14 +9,26 @@ const MG_KIND = { barn: 'timing', vat: 'timing', press: 'timing', smoke: 'timing
 const MG_TITLE = { timing: () => L('Останови в зелёной зоне'), catch: () => L('Лови продукты в корзину'), whack: () => L('Жми на животных, пока не спрятались') };
 const MINI = { open: false, done: false, pr: null, kind: '', st: null, cv: null, c: null, raf: 0, last: 0, box: null };
 
-/* ---------- the three games: each has init, update, draw, tap and move ---------- */
+/* ---------- the three games: each has init, update, draw, tap and move ----------
+   Every game starts gently and speeds up: the first rounds or seconds are easy, the pressure comes later. */
+const mgHint = (c, w, h, s, y) => { c.fillStyle = '#7a4a22'; c.font = 'bold ' + Math.round(h * 0.03) + 'px system-ui'; c.textAlign = 'center'; c.fillText(s, w / 2, y); };
 const MG = {
   timing: {
-    init: () => ({ round: 0, rounds: 5, pos: 0, dir: 1, speed: 0.7, zc: 0.5, zw: 0.16, phase: 'move', t: 0, total: 0, flash: '' }),
-    newRound(st) { st.zc = 0.22 + Math.random() * 0.56; st.zw = Math.max(0.09, 0.18 - st.round * 0.015); st.phase = 'move'; st.speed += 0.14; },
+    /* round r: the marker gets faster on a curve, the zone narrows, and from round 4 the zone itself drifts */
+    init: () => { const st = { round: 0, rounds: 5, pos: 0, dir: 1, speed: 0.55, zc: 0.5, zw: 0.2, zv: 0, phase: 'move', t: 0, total: 0, flash: '' }; return st; },
+    newRound(st) {
+      const r = st.round;
+      st.zc = 0.25 + Math.random() * 0.5; st.zw = Math.max(0.08, 0.2 - 0.03 * r);
+      st.speed = 0.55 + 0.12 * r + 0.06 * r * r;
+      st.zv = r >= 3 ? (Math.random() < 0.5 ? -1 : 1) * 0.1 * (r - 2) : 0;
+      st.phase = 'move';
+    },
     update(st, dt) {
-      if (st.phase === 'move') { st.pos += st.dir * st.speed * dt; if (st.pos >= 1) { st.pos = 1; st.dir = -1; } if (st.pos <= 0) { st.pos = 0; st.dir = 1; } }
-      else { st.t -= dt; if (st.t <= 0) { st.round++; if (st.round >= st.rounds) return true; MG.timing.newRound(st); } }
+      if (st.phase === 'move') {
+        const sp = st.round >= 4 ? st.speed * (0.75 + 0.5 * Math.abs(Math.sin(st.pos * 7))) : st.speed;   /* last round: an uneven pace */
+        st.pos += st.dir * sp * dt; if (st.pos >= 1) { st.pos = 1; st.dir = -1; } if (st.pos <= 0) { st.pos = 0; st.dir = 1; }
+        if (st.zv) { st.zc += st.zv * dt; if (st.zc > 0.85 || st.zc < 0.15) { st.zc = clamp(st.zc, 0.15, 0.85); st.zv = -st.zv; } }
+      } else { st.t -= dt; if (st.t <= 0) { st.round++; if (st.round >= st.rounds) return true; MG.timing.newRound(st); } }
       return false;
     },
     tap(st) {
@@ -37,27 +49,35 @@ const MG = {
       c.fillStyle = '#2b2420'; c.font = 'bold ' + Math.round(h * 0.035) + 'px system-ui'; c.textAlign = 'center';
       c.fillText(st.flash || L('Нажми, чтобы остановить'), w / 2, y + bh + h * 0.05);
       c.fillText((st.round + 1) + ' / ' + st.rounds, w / 2, y - bh - h * 0.06);
+      if (st.round >= 3 && st.phase === 'move') mgHint(c, w, h, L('Зона движется!'), y + bh + h * 0.11);
     },
   },
   catch: {
-    init: () => ({ time: 30, bx: 0.5, items: [], spawnT: 0, score: 0, got: 0, phase: 'play', seen: 0 }),
+    /* calm for the first 10 s; then items fall faster and more often, more stones, golden stars (+3), and a sideways drift at the end */
+    init: () => ({ time: 30, bx: 0.5, items: [], spawnT: 0, score: 0, got: 0, stars: 0, phase: 'play', seen: 0 }),
     update(st, dt) {
       st.time -= dt; if (st.time <= 0) return true;
+      const e = 30 - st.time;
       st.spawnT -= dt;
       if (st.spawnT <= 0) {
-        const bad = Math.random() < 0.25;
-        st.items.push({ x: 0.08 + Math.random() * 0.84, y: -0.05, bad, e: bad ? '🪨' : ['🥚', '🍎', '🌽'][Math.floor(Math.random() * 3)] });
-        st.spawnT = Math.max(0.35, 0.7 - (30 - st.time) * 0.008);
+        const r = Math.random(), bad = r < 0.15 + 0.008 * e, star = !bad && e > 12 && r > 0.92;
+        st.items.push({ x: 0.08 + Math.random() * 0.84, y: -0.05, bad, star, vx: e > 18 ? (Math.random() - 0.5) * 0.3 : 0,
+          e: bad ? '🪨' : star ? '⭐' : ['🥚', '🍎', '🌽'][Math.floor(Math.random() * 3)] });
+        st.spawnT = Math.max(0.3, 0.75 - 0.013 * e);
       }
-      for (const it of st.items) it.y += (0.3 + (30 - st.time) * 0.006) * dt;
+      const v = 0.28 + 0.004 * e + (e > 10 ? 0.012 * (e - 10) : 0);
+      for (const it of st.items) { it.y += v * dt; if (it.vx) { it.x += it.vx * dt; if (it.x < 0.05 || it.x > 0.95) it.vx = -it.vx; } }
       st.items = st.items.filter(it => {
-        if (it.y >= 0.9 && it.y < 1.0 && Math.abs(it.x - st.bx) < 0.1) { if (it.bad) st.score = Math.max(0, st.score - 1); else { st.score++; st.got++; } return false; }
+        if (it.y >= 0.9 && it.y < 1.0 && Math.abs(it.x - st.bx) < 0.1) {
+          if (it.bad) st.score = Math.max(0, st.score - 1); else { st.score += it.star ? 3 : 1; st.got++; if (it.star) st.stars++; }
+          return false;
+        }
         return it.y < 1.05;
       });
       return false;
     },
     move(st, xf) { st.bx = clamp(xf, 0.08, 0.92); },
-    ratio: st => st.score / 22,
+    ratio: st => st.score / 26,
     draw(c, w, h, st) {
       for (const it of st.items) { c.font = Math.round(h * 0.05) + 'px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(it.e, it.x * w, it.y * h); }
       c.textBaseline = 'alphabetic';
@@ -65,36 +85,52 @@ const MG = {
       c.fillStyle = '#9b6a3a'; rr(c, bx - w * 0.1, by - 12, w * 0.2, 24, 8); c.fill();
       c.fillStyle = '#2b2420'; c.font = 'bold ' + Math.round(h * 0.035) + 'px system-ui'; c.textAlign = 'center';
       c.fillText(L('Очки: ') + st.score + '   ' + Math.ceil(st.time) + ' s', w / 2, h * 0.07);
+      const e = 30 - st.time;
+      mgHint(c, w, h, e < 10 ? L('⭐ = +3, камни = −1') : e < 12 ? L('Быстрее!') : '', h * 0.12);
     },
   },
   whack: {
-    init: () => ({ time: 20, hole: -1, hit: 0, shown: 0, pop: 0, next: 0.6, animal: '🐔', holes: 9 }),
+    /* animals stay up a long time at first; later they hide sooner, a fox (do not tap it: −1) shows up, and at the end two pop up at once */
+    init: () => ({ time: 20, ups: [], hit: 0, shown: 0, next: 0.6, foxes: 0 }),
+    up(st, fox) {
+      let h; do { h = Math.floor(Math.random() * 9); } while (st.ups.some(u => u.h === h));
+      const e = 20 - st.time;
+      st.ups.push({ h, fox, pop: Math.max(0.42, 1.15 - 0.035 * e), a: fox ? '🦊' : ['🐔', '🐄', '🐑', '🐖', '🐴', '🐟'][Math.floor(Math.random() * 6)] });
+      if (!fox) st.shown++;
+    },
     update(st, dt) {
       st.time -= dt; if (st.time <= 0) return true;
+      const e = 20 - st.time;
+      for (const u of st.ups) u.pop -= dt;
+      st.ups = st.ups.filter(u => u.pop > 0);
       st.next -= dt;
-      if (st.hole >= 0) { st.pop -= dt; if (st.pop <= 0) st.hole = -1; }
-      if (st.next <= 0 && st.hole < 0) {
-        st.hole = Math.floor(Math.random() * st.holes); st.shown++;
-        st.animal = ['🐔', '🐄', '🐑', '🐖', '🐴', '🐟'][Math.floor(Math.random() * 6)];
-        st.pop = Math.max(0.45, 0.95 - (20 - st.time) * 0.02); st.next = 0.4 + Math.random() * 0.4;
+      const maxUp = e > 13 ? 2 : 1;
+      if (st.next <= 0 && st.ups.length < maxUp) {
+        const fox = e > 6 && Math.random() < 0.15 + 0.02 * (e - 6);
+        MG.whack.up(st, fox);
+        st.next = Math.max(0.22, 0.55 - 0.012 * e) + Math.random() * 0.3;
       }
       return false;
     },
     tap(st, xf, yf) {
-      if (st.hole < 0) return;
-      const col = Math.min(2, Math.floor(xf * 3)), row = Math.min(2, Math.floor(yf * 3));
-      if (row * 3 + col === st.hole) { st.hit++; st.hole = -1; st.next = 0.25; }
+      const col = Math.min(2, Math.floor(xf * 3)), row = Math.min(2, Math.floor(yf * 3)), h = row * 3 + col;
+      const u = st.ups.find(q => q.h === h);
+      if (!u) return;
+      if (u.fox) { st.hit = Math.max(0, st.hit - 1); st.foxes++; } else st.hit++;
+      st.ups = st.ups.filter(q => q !== u); st.next = Math.min(st.next, 0.25);
     },
-    ratio: st => st.hit / 14,
+    ratio: st => st.hit / 16,
     draw(c, w, h, st) {
       const cw = w / 3, ch = h / 3;
       for (let i = 0; i < 9; i++) {
         const cx = (i % 3 + 0.5) * cw, cy = (Math.floor(i / 3) + 0.55) * ch;
         c.fillStyle = '#6b4a2c'; c.beginPath(); c.ellipse(cx, cy, cw * 0.3, cw * 0.14, 0, 0, TAU); c.fill();
-        if (i === st.hole) { c.font = Math.round(cw * 0.42) + 'px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(st.animal, cx, cy - cw * 0.08); c.textBaseline = 'alphabetic'; }
+        const u = st.ups.find(q => q.h === i);
+        if (u) { c.font = Math.round(cw * 0.42) + 'px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(u.a, cx, cy - cw * 0.08); c.textBaseline = 'alphabetic'; }
       }
       c.fillStyle = '#2b2420'; c.font = 'bold ' + Math.round(h * 0.035) + 'px system-ui'; c.textAlign = 'center';
       c.fillText(L('Попаданий: ') + st.hit + '   ' + Math.ceil(st.time) + ' s', w / 2, h * 0.06);
+      if (20 - st.time > 5 && 20 - st.time < 9) mgHint(c, w, h, L('Не трогай лису 🦊'), h * 0.11);
     },
   },
 };

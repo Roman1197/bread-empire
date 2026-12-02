@@ -180,7 +180,7 @@ function harvest(a, f, t) {
 function updateFields(dt) {
   for (const f of W.fields) {
     if (!S.ch[f.ch].unlocked) continue;
-    const k = dt / growTime(f.ch);
+    const k = dt / growTime(f.ch) * regionGrow(f);   /* the region speeds or slows growth (06_regions.js) */
     for (const t of f.tiles) {
       if (!t.active) continue;
       if (t.g < 1) t.g = Math.min(1, t.g + k);
@@ -526,8 +526,24 @@ const ORDER_SPOTS = [[-104, 40], [104, 40], [-164, 74]];
 const ORD = { t: 12 };
 const ordersOn = () => S.ch[0].procs[1].built || S.prestiges > 0;
 const orderMax = () => 1 + (S.ch[1].unlocked ? 1 : 0) + (S.ch[2].unlocked ? 1 : 0);
-function orderFor(t) { for (const o of W.orders) if (o.st === 'wait' && o.t === t && o.got < o.n) return o; return null; }
-function orderTip(o) { return Math.round(Math.max(o.n * ITEMS[o.t].v * priceMult() * 2, inc.rate * 12, 30) * pval('ptip')); }
+/* order kinds: normal; rush - half the patience, double the tip, a small fine if it runs out; bulk - two goods at once, 1.6x tip.
+   Rush and bulk orders start with the second district and grow more common with every district and region. */
+const ORDER_KIND = { normal: { tip: 1, pat: 1 }, rush: { tip: 2, pat: 0.5 }, bulk: { tip: 1.6, pat: 1.3 } };
+const orderDone = o => o.got >= o.n && (!o.t2 || o.got2 >= o.n2);
+function orderFor(t) {
+  for (const o of W.orders) if (o.st === 'wait' && ((o.t === t && o.got < o.n) || (o.t2 === t && o.got2 < o.n2))) return o;
+  return null;
+}
+function orderTip(o) {
+  const val = o.n * ITEMS[o.t].v + (o.t2 ? o.n2 * ITEMS[o.t2].v : 0), k = ORDER_KIND[o.kind || 'normal'];
+  return Math.round(Math.max(val * priceMult() * 2, inc.rate * 12, 30) * pval('ptip') * k.tip * regionMod('tip'));
+}
+function orderKind() {
+  if (!S.ch[1].unlocked) return 'normal';   /* the first field only ever gets plain orders */
+  const n = S.ch.filter(c => c.unlocked).length, rg = S.rg | 0, r = Math.random();
+  const rush = Math.min(0.3, 0.04 * n + 0.04 * rg), bulk = Math.min(0.28, 0.03 * n + 0.04 * rg);
+  return r < rush ? 'rush' : r < rush + bulk ? 'bulk' : 'normal';
+}
 function orderTypes() {
   const out = [];
   CHAINS.forEach((c, i) => {
@@ -538,34 +554,45 @@ function orderTypes() {
     if (S.ch[i].procs[1].built) out.push([c.it2, 3 * w]);
   });
   if (W.ev) out.push(['sufgan', 10]);   /* everyone wants doughnuts at Hanukkah */
-  return out.filter(([t]) => !W.orders.some(o => o.t === t && o.st !== 'out'));
+  return out.filter(([t]) => !W.orders.some(o => (o.t === t || o.t2 === t) && o.st !== 'out'));
 }
-function newOrder() {
+function newOrder(kind) {
   const spot = ORDER_SPOTS.findIndex((s, k) => !W.orders.some(o => o.spot === k));
   const types = orderTypes();
   if (spot < 0 || !types.length) return null;
   let r = Math.random() * types.reduce((a, x) => a + x[1], 0), t = types[0][0];
   for (const [tt, w] of types) { r -= w; if (r <= 0) { t = tt; break; } }
-  const n = clamp(Math.round(pCap() * rnd(0.3, 0.65)), 4, 40);
+  kind = kind || orderKind();
+  let n = clamp(Math.round(pCap() * rnd(0.3, 0.65)), 4, 40), t2 = null, n2 = 0;
+  if (kind === 'bulk') {
+    const rest = types.filter(([tt]) => tt !== t);
+    if (rest.length) { t2 = rest[rndi(0, rest.length - 1)][0]; n = Math.max(3, Math.round(n * 0.6)); n2 = Math.max(3, Math.round(n * 0.8)); }
+    else kind = 'normal';
+  }
   const sx = ORDER_SPOTS[spot][0] < 0 ? -1 : 1, cols = ['#5b8def', '#e0568f', '#38c26b', '#a56cf0', '#ff8a3d', '#2bb5a0'];
   const o = {
     id: nextId++, isP: false, x: sx * rnd(300, 340), y: rnd(110, 160), vx: 0, vy: 0, face: -sx, walk: 0, spawn: 1, swing: 0, carry: [],
-    col: cols[rndi(0, cols.length - 1)], skin: rndi(0, 3), spot, t, n, got: 0, st: 'in', pat: 0, patMax: (75 + n * 2.5) * (1 + 0.2 * plvl('ptip')), side: sx, pop: 0,
+    col: cols[rndi(0, cols.length - 1)], skin: rndi(0, 3), spot, t, n, got: 0, t2, n2, got2: 0, kind, st: 'in', pat: 0,
+    patMax: (75 + (n + n2) * 2.5) * (1 + 0.2 * plvl('ptip')) * ORDER_KIND[kind].pat * regionMod('pat'), side: sx, pop: 0,
   };
   o.pat = o.patMax;
   W.orders.push(o);
-  toast(L('Покупатель ждёт у рынка: ') + n + ' × ' + ITEMS[t].n, 'good');
+  const what = n + ' × ' + ITEMS[t].n + (t2 ? ' + ' + n2 + ' × ' + ITEMS[t2].n : '');
+  toast((kind === 'rush' ? L('⚡ Срочный заказ: ') : kind === 'bulk' ? L('📦 Большой заказ: ') : L('Покупатель ждёт у рынка: ')) + what, 'good');
   Sfx.play('pop');
   return o;
 }
 function orderProgress(t, a) {
   const o = orderFor(t);
   if (!o) return;
-  o.got++; o.pop = 1;
-  if (o.got < o.n) return;
+  if (o.t === t && o.got < o.n) o.got++; else o.got2++;
+  o.pop = 1;
+  if (!orderDone(o)) return;
   const tip = orderTip(o);
   addMoney(tip, a || P);
   S.stats.orders = (S.stats.orders | 0) + 1; dq('order', 1);
+  if (o.kind === 'rush') S.stats.ordRush = (S.stats.ordRush | 0) + 1;
+  if (o.kind === 'bulk') S.stats.ordBulk = (S.stats.ordBulk | 0) + 1;
   o.st = 'out';
   ftext(o.x, o.y - 96, '+$' + fmt(tip) + L(' чаевые'), { color: '#ffe066', size: 20, life: 1.6 });
   coinsToHud(7, o.x, o.y - 50); fxConfetti(o.x, o.y - 60, 16);
@@ -586,7 +613,14 @@ function updateOrders(dt) {
     if (o.st === 'in') { if (moveTo(o, sp[0], sp[1], 95, dt) < 5) { o.st = 'wait'; o.face = sp[0] < 0 ? 1 : -1; } }
     else if (o.st === 'wait') {
       o.vx = 0; o.vy = 0; o.pat -= dt;
-      if (o.pat <= 0) { o.st = 'out'; o.sad = true; ftext(o.x, o.y - 80, L('Не дождался…'), { color: '#ffb3a8', size: 14, life: 1.4 }); }
+      if (o.pat <= 0) {
+        o.st = 'out'; o.sad = true; ftext(o.x, o.y - 80, L('Не дождался…'), { color: '#ffb3a8', size: 14, life: 1.4 });
+        if (o.kind === 'rush') {   /* a missed rush order costs a small fine: never more than 1% of the money */
+          const fine = Math.round(Math.min(orderTip(o) * 0.1, S.money * 0.01));
+          if (fine > 0) { S.money -= fine; ftext(o.x, o.y - 100, L('Штраф −$') + fmt(fine), { color: '#ff8a7a', size: 14, life: 1.6 }); }
+          S.stats.ordMiss = (S.stats.ordMiss | 0) + 1;
+        }
+      }
     } else if (moveTo(o, o.side * 340, 150, 105, dt) < 8 || Math.abs(o.x) > 330) W.orders.splice(i, 1);
   }
 }
@@ -637,7 +671,7 @@ function updateManager(w, dt) {
   let o = w.ord;
   if (o && (o.st !== 'wait' || W.orders.indexOf(o) < 0)) { if (o.mg === w) o.mg = null; o = w.ord = null; w.st = 'idle'; }
   if (!o) {
-    o = W.orders.find(x => x.st === 'wait' && !x.mg && ITEM_CHAIN[x.t] && ITEM_CHAIN[x.t].ch === w.ch);
+    o = W.orders.find(x => x.st === 'wait' && !x.mg && !x.t2 && ITEM_CHAIN[x.t] && ITEM_CHAIN[x.t].ch === w.ch);   /* bulk orders are the player's job */
     if (o) { o.mg = w; w.ord = o; w.st = 'get'; ftext(w.x, w.y - 62, L('Заказ: ') + ITEMS[o.t].n, { color: '#ffe9a8', size: 13, life: 1.3 }); }
   }
   if (!o) {

@@ -1088,7 +1088,24 @@ const I18N = {
 "Подгорело!": "Burnt!",
 "Закупка: ": "Bought in: ",
 "Выносливость": "Stamina",
-"Тяжёлые мешки меньше замедляют, усталость приходит позже": "Heavy sacks slow you less, and you tire later"
+"Тяжёлые мешки меньше замедляют, усталость приходит позже": "Heavy sacks slow you less, and you tire later",
+"Зона движется!": "The zone is moving!",
+"⭐ = +3, камни = −1": "⭐ = +3, stones = −1",
+"Быстрее!": "Faster!",
+"Не трогай лису 🦊": "Don't tap the fox 🦊",
+"Урожай растёт ": "Crops grow ",
+"Животные ": "Animals ",
+"Печи остывают быстрее": "Ovens cool faster",
+"Печи перегреваются быстрее": "Ovens overheat faster",
+"Цены ": "Prices ",
+"Чаевые ": "Tips ",
+"Покупатели терпеливее": "Customers are more patient",
+"Покупатели спешат": "Customers are in a hurry",
+"Скользкие дороги": "Slippery paths",
+"Без особенностей": "No special effects",
+"⚡ Срочный заказ: ": "⚡ Rush order: ",
+"📦 Большой заказ: ": "📦 Big order: ",
+"Штраф −$": "Fine −$"
 },
   he: {
 " ч ": " ש׳ ",
@@ -1635,7 +1652,24 @@ const I18N = {
 "Подгорело!": "נשרף!",
 "Закупка: ": "נרכש: ",
 "Выносливость": "סיבולת",
-"Тяжёлые мешки меньше замедляют, усталость приходит позже": "שקים כבדים מאטים פחות, והעייפות מגיעה מאוחר יותר"
+"Тяжёлые мешки меньше замедляют, усталость приходит позже": "שקים כבדים מאטים פחות, והעייפות מגיעה מאוחר יותר",
+"Зона движется!": "האזור זז!",
+"⭐ = +3, камни = −1": "⭐ = ‎+3, אבנים = ‎−1",
+"Быстрее!": "מהר יותר!",
+"Не трогай лису 🦊": "אל תיגעו בשועל 🦊",
+"Урожай растёт ": "היבול גדל ",
+"Животные ": "בעלי חיים ",
+"Печи остывают быстрее": "התנורים מתקררים מהר יותר",
+"Печи перегреваются быстрее": "התנורים מתחממים מהר יותר",
+"Цены ": "מחירים ",
+"Чаевые ": "טיפים ",
+"Покупатели терпеливее": "הלקוחות סבלניים יותר",
+"Покупатели спешат": "הלקוחות ממהרים",
+"Скользкие дороги": "שבילים חלקלקים",
+"Без особенностей": "ללא השפעות מיוחדות",
+"⚡ Срочный заказ: ": "⚡ הזמנה דחופה: ",
+"📦 Большой заказ: ": "📦 הזמנה גדולה: ",
+"Штраф −$": "קנס ‎−$"
 },
 };
 
@@ -2032,7 +2066,7 @@ const wSpeed = () => uval('wspd') * pval('pteam') * (BO.work > 0 ? 1.5 : 1);
 const wCap = () => Math.round(uval('wcap'));
 const cSpeed = () => wSpeed() * (hasCarts() ? 1.5 : 1);   /* couriers and porters push carts */
 const cCap = () => Math.round(wCap() * (hasCarts() ? 1.5 : 1));
-const priceMult = () => uval('price') * (1 + PRESTIGE_BONUS * S.gold) * (BO.income > 0 ? 2 : 1) * (BO.ad > 0 ? 2 : 1) * (premX2() ? 2 : 1) * lvMult();
+const priceMult = () => regionMod('price') * uval('price') * (1 + PRESTIGE_BONUS * S.gold) * (BO.income > 0 ? 2 : 1) * (BO.ad > 0 ? 2 : 1) * (premX2() ? 2 : 1) * lvMult();
 const growTime = i => uval('grow' + i) / (BO.grow > 0 ? 3 : 1);
 const nPlots = i => Math.round(uval('plots' + i));
 const procRate = (i, k) => uval((k === 0 ? 'rate1_' : 'rate2_') + i) * pval('pproc');
@@ -2348,7 +2382,7 @@ function heatStep(pr, i, dt) {
   if (pr.heat === undefined) pr.heat = 0;
   const steady = mgrOwned(i), courier = (S.upg[hireId(pr.k === 0 ? 'c1' : 'c2', i)] | 0) > 0;
   if (P.zone === pr) pr.heat = Math.max(0, pr.heat - dt * 0.35);   /* tending */
-  else if (pr.working) pr.heat += dt * HEAT_RISE * (courier ? 0.5 : 1);
+  else if (pr.working) pr.heat += dt * HEAT_RISE * (courier ? 0.5 : 1) * regionMod('heat');
   else pr.heat = Math.max(0, pr.heat - dt / 25);
   if (steady) pr.heat = Math.min(pr.heat, 0.6);   /* a manager never lets it burn */
   if (pr.heat >= 0.75 && !pr.hotShown) { pr.hotShown = true; ftext(pr.zx, pr.zy - 60, L('Перегрев! Загляни в цех'), { color: '#ffb36b', size: 14, life: 1.8 }); }
@@ -2570,7 +2604,7 @@ function harvest(a, f, t) {
 function updateFields(dt) {
   for (const f of W.fields) {
     if (!S.ch[f.ch].unlocked) continue;
-    const k = dt / growTime(f.ch);
+    const k = dt / growTime(f.ch) * regionGrow(f);   /* the region speeds or slows growth (06_regions.js) */
     for (const t of f.tiles) {
       if (!t.active) continue;
       if (t.g < 1) t.g = Math.min(1, t.g + k);
@@ -2916,8 +2950,24 @@ const ORDER_SPOTS = [[-104, 40], [104, 40], [-164, 74]];
 const ORD = { t: 12 };
 const ordersOn = () => S.ch[0].procs[1].built || S.prestiges > 0;
 const orderMax = () => 1 + (S.ch[1].unlocked ? 1 : 0) + (S.ch[2].unlocked ? 1 : 0);
-function orderFor(t) { for (const o of W.orders) if (o.st === 'wait' && o.t === t && o.got < o.n) return o; return null; }
-function orderTip(o) { return Math.round(Math.max(o.n * ITEMS[o.t].v * priceMult() * 2, inc.rate * 12, 30) * pval('ptip')); }
+/* order kinds: normal; rush - half the patience, double the tip, a small fine if it runs out; bulk - two goods at once, 1.6x tip.
+   Rush and bulk orders start with the second district and grow more common with every district and region. */
+const ORDER_KIND = { normal: { tip: 1, pat: 1 }, rush: { tip: 2, pat: 0.5 }, bulk: { tip: 1.6, pat: 1.3 } };
+const orderDone = o => o.got >= o.n && (!o.t2 || o.got2 >= o.n2);
+function orderFor(t) {
+  for (const o of W.orders) if (o.st === 'wait' && ((o.t === t && o.got < o.n) || (o.t2 === t && o.got2 < o.n2))) return o;
+  return null;
+}
+function orderTip(o) {
+  const val = o.n * ITEMS[o.t].v + (o.t2 ? o.n2 * ITEMS[o.t2].v : 0), k = ORDER_KIND[o.kind || 'normal'];
+  return Math.round(Math.max(val * priceMult() * 2, inc.rate * 12, 30) * pval('ptip') * k.tip * regionMod('tip'));
+}
+function orderKind() {
+  if (!S.ch[1].unlocked) return 'normal';   /* the first field only ever gets plain orders */
+  const n = S.ch.filter(c => c.unlocked).length, rg = S.rg | 0, r = Math.random();
+  const rush = Math.min(0.3, 0.04 * n + 0.04 * rg), bulk = Math.min(0.28, 0.03 * n + 0.04 * rg);
+  return r < rush ? 'rush' : r < rush + bulk ? 'bulk' : 'normal';
+}
 function orderTypes() {
   const out = [];
   CHAINS.forEach((c, i) => {
@@ -2928,34 +2978,45 @@ function orderTypes() {
     if (S.ch[i].procs[1].built) out.push([c.it2, 3 * w]);
   });
   if (W.ev) out.push(['sufgan', 10]);   /* everyone wants doughnuts at Hanukkah */
-  return out.filter(([t]) => !W.orders.some(o => o.t === t && o.st !== 'out'));
+  return out.filter(([t]) => !W.orders.some(o => (o.t === t || o.t2 === t) && o.st !== 'out'));
 }
-function newOrder() {
+function newOrder(kind) {
   const spot = ORDER_SPOTS.findIndex((s, k) => !W.orders.some(o => o.spot === k));
   const types = orderTypes();
   if (spot < 0 || !types.length) return null;
   let r = Math.random() * types.reduce((a, x) => a + x[1], 0), t = types[0][0];
   for (const [tt, w] of types) { r -= w; if (r <= 0) { t = tt; break; } }
-  const n = clamp(Math.round(pCap() * rnd(0.3, 0.65)), 4, 40);
+  kind = kind || orderKind();
+  let n = clamp(Math.round(pCap() * rnd(0.3, 0.65)), 4, 40), t2 = null, n2 = 0;
+  if (kind === 'bulk') {
+    const rest = types.filter(([tt]) => tt !== t);
+    if (rest.length) { t2 = rest[rndi(0, rest.length - 1)][0]; n = Math.max(3, Math.round(n * 0.6)); n2 = Math.max(3, Math.round(n * 0.8)); }
+    else kind = 'normal';
+  }
   const sx = ORDER_SPOTS[spot][0] < 0 ? -1 : 1, cols = ['#5b8def', '#e0568f', '#38c26b', '#a56cf0', '#ff8a3d', '#2bb5a0'];
   const o = {
     id: nextId++, isP: false, x: sx * rnd(300, 340), y: rnd(110, 160), vx: 0, vy: 0, face: -sx, walk: 0, spawn: 1, swing: 0, carry: [],
-    col: cols[rndi(0, cols.length - 1)], skin: rndi(0, 3), spot, t, n, got: 0, st: 'in', pat: 0, patMax: (75 + n * 2.5) * (1 + 0.2 * plvl('ptip')), side: sx, pop: 0,
+    col: cols[rndi(0, cols.length - 1)], skin: rndi(0, 3), spot, t, n, got: 0, t2, n2, got2: 0, kind, st: 'in', pat: 0,
+    patMax: (75 + (n + n2) * 2.5) * (1 + 0.2 * plvl('ptip')) * ORDER_KIND[kind].pat * regionMod('pat'), side: sx, pop: 0,
   };
   o.pat = o.patMax;
   W.orders.push(o);
-  toast(L('Покупатель ждёт у рынка: ') + n + ' × ' + ITEMS[t].n, 'good');
+  const what = n + ' × ' + ITEMS[t].n + (t2 ? ' + ' + n2 + ' × ' + ITEMS[t2].n : '');
+  toast((kind === 'rush' ? L('⚡ Срочный заказ: ') : kind === 'bulk' ? L('📦 Большой заказ: ') : L('Покупатель ждёт у рынка: ')) + what, 'good');
   Sfx.play('pop');
   return o;
 }
 function orderProgress(t, a) {
   const o = orderFor(t);
   if (!o) return;
-  o.got++; o.pop = 1;
-  if (o.got < o.n) return;
+  if (o.t === t && o.got < o.n) o.got++; else o.got2++;
+  o.pop = 1;
+  if (!orderDone(o)) return;
   const tip = orderTip(o);
   addMoney(tip, a || P);
   S.stats.orders = (S.stats.orders | 0) + 1; dq('order', 1);
+  if (o.kind === 'rush') S.stats.ordRush = (S.stats.ordRush | 0) + 1;
+  if (o.kind === 'bulk') S.stats.ordBulk = (S.stats.ordBulk | 0) + 1;
   o.st = 'out';
   ftext(o.x, o.y - 96, '+$' + fmt(tip) + L(' чаевые'), { color: '#ffe066', size: 20, life: 1.6 });
   coinsToHud(7, o.x, o.y - 50); fxConfetti(o.x, o.y - 60, 16);
@@ -2976,7 +3037,14 @@ function updateOrders(dt) {
     if (o.st === 'in') { if (moveTo(o, sp[0], sp[1], 95, dt) < 5) { o.st = 'wait'; o.face = sp[0] < 0 ? 1 : -1; } }
     else if (o.st === 'wait') {
       o.vx = 0; o.vy = 0; o.pat -= dt;
-      if (o.pat <= 0) { o.st = 'out'; o.sad = true; ftext(o.x, o.y - 80, L('Не дождался…'), { color: '#ffb3a8', size: 14, life: 1.4 }); }
+      if (o.pat <= 0) {
+        o.st = 'out'; o.sad = true; ftext(o.x, o.y - 80, L('Не дождался…'), { color: '#ffb3a8', size: 14, life: 1.4 });
+        if (o.kind === 'rush') {   /* a missed rush order costs a small fine: never more than 1% of the money */
+          const fine = Math.round(Math.min(orderTip(o) * 0.1, S.money * 0.01));
+          if (fine > 0) { S.money -= fine; ftext(o.x, o.y - 100, L('Штраф −$') + fmt(fine), { color: '#ff8a7a', size: 14, life: 1.6 }); }
+          S.stats.ordMiss = (S.stats.ordMiss | 0) + 1;
+        }
+      }
     } else if (moveTo(o, o.side * 340, 150, 105, dt) < 8 || Math.abs(o.x) > 330) W.orders.splice(i, 1);
   }
 }
@@ -3027,7 +3095,7 @@ function updateManager(w, dt) {
   let o = w.ord;
   if (o && (o.st !== 'wait' || W.orders.indexOf(o) < 0)) { if (o.mg === w) o.mg = null; o = w.ord = null; w.st = 'idle'; }
   if (!o) {
-    o = W.orders.find(x => x.st === 'wait' && !x.mg && ITEM_CHAIN[x.t] && ITEM_CHAIN[x.t].ch === w.ch);
+    o = W.orders.find(x => x.st === 'wait' && !x.mg && !x.t2 && ITEM_CHAIN[x.t] && ITEM_CHAIN[x.t].ch === w.ch);   /* bulk orders are the player's job */
     if (o) { o.mg = w; w.ord = o; w.st = 'get'; ftext(w.x, w.y - 62, L('Заказ: ') + ITEMS[o.t].n, { color: '#ffe9a8', size: 13, life: 1.3 }); }
   }
   if (!o) {
@@ -3244,6 +3312,7 @@ function doPrestige() {
 const SURF = {
   grass: { id: 'grass', sp: 1,    acc: 13, dec: 10 },
   path:  { id: 'path',  sp: 1.1,  acc: 15, dec: 12 },   /* packed earth: firm and quick */
+  wet:   { id: 'wet',   sp: 1.02, acc: 9,  dec: 5 },    /* rain-soaked path: slippery, you slide on */
   field: { id: 'field', sp: 0.94, acc: 12, dec: 11 },   /* soft crop beds */
   straw: { id: 'straw', sp: 0.96, acc: 12, dec: 11 },
   water: { id: 'water', sp: 0.7,  acc: 6,  dec: 4 },    /* wading: slow to start, drifts on */
@@ -3270,7 +3339,7 @@ function surfaceAt(x, y) {
     return SURF.field;
   }
   if (inPond(x, y, -6)) return SURF.water;
-  for (const p of PATHS) for (let j = 0; j < p.length - 1; j++) if (distSeg(x, y, p[j], p[j + 1]) < 18) return SURF.path;
+  for (const p of PATHS) for (let j = 0; j < p.length - 1; j++) if (distSeg(x, y, p[j], p[j + 1]) < 18) return regionNow().mods.wet ? SURF.wet : SURF.path;
   return SURF.grass;
 }
 
@@ -3598,12 +3667,30 @@ function openLevel() {
 /* >>> 06_regions.js */
 /* ===== 06 regions: farm levels. After every few endless tasks comes a region challenge. Finishing it opens the next
    region: a new look for the whole farm (ground tint and weather) and a bigger challenge each time. ===== */
+/* mods: plant / animal growth speed, workshop heat build-up, market prices, order tips, customer patience, wet paths.
+   Each region helps something and hurts something else, so the player shifts priorities instead of waiting. */
 const REGIONS = [
-  { id: 'meadow', name: L('Летний луг'),        tint: null,                       weather: null,   ic: '🌻' },
-  { id: 'snow',   name: L('Зимняя ферма'),      tint: 'rgba(190,220,255,.26)',    weather: 'snow',  ic: '❄️' },
-  { id: 'desert', name: L('Оазис в пустыне'),   tint: 'rgba(255,184,90,.24)',     weather: 'sand',  ic: '🏜️' },
-  { id: 'rain',   name: L('Дождливые холмы'),   tint: 'rgba(60,84,120,.22)',      weather: 'rain',  ic: '🌧️' },
+  { id: 'meadow', name: L('Летний луг'),        tint: null,                       weather: null,   ic: '🌻', mods: {} },
+  { id: 'snow',   name: L('Зимняя ферма'),      tint: 'rgba(190,220,255,.26)',    weather: 'snow',  ic: '❄️', mods: { plant: 0.8, heat: 0.6, tip: 1.25, pat: 1.1 } },
+  { id: 'desert', name: L('Оазис в пустыне'),   tint: 'rgba(255,184,90,.24)',     weather: 'sand',  ic: '🏜️', mods: { plant: 0.75, animal: 0.85, heat: 1.4, price: 1.15 } },
+  { id: 'rain',   name: L('Дождливые холмы'),   tint: 'rgba(60,84,120,.22)',      weather: 'rain',  ic: '🌧️', mods: { plant: 1.25, heat: 0.7, pat: 0.85, wet: true } },
 ];
+const regionMod = k => { const v = regionNow().mods[k]; return v === undefined ? 1 : v; };
+/* growth speed factor for a field: plants and animals react differently */
+const regionGrow = f => regionMod(f.c.animal ? 'animal' : 'plant');
+const pct = v => (v > 1 ? '+' : '−') + Math.round(Math.abs(v - 1) * 100) + '%';
+/* a short line describing what the region changes, for the banner, the challenge and the menu */
+function regionModText(r) {
+  const m = (r || regionNow()).mods, out = [];
+  if (m.plant) out.push(L('Урожай растёт ') + pct(m.plant));
+  if (m.animal) out.push(L('Животные ') + pct(m.animal));
+  if (m.heat) out.push(m.heat < 1 ? L('Печи остывают быстрее') : L('Печи перегреваются быстрее'));
+  if (m.price) out.push(L('Цены ') + pct(m.price));
+  if (m.tip) out.push(L('Чаевые ') + pct(m.tip));
+  if (m.pat) out.push(m.pat > 1 ? L('Покупатели терпеливее') : L('Покупатели спешат'));
+  if (m.wet) out.push(L('Скользкие дороги'));
+  return out.length ? out.join(' · ') : L('Без особенностей');
+}
 const RG_EVERY = 6;   /* one region challenge after every 6 endless tasks */
 const regionNow = () => REGIONS[(S.rg | 0) % REGIONS.length];
 const regionNext = () => REGIONS[((S.rg | 0) + 1) % REGIONS.length];
@@ -3616,7 +3703,7 @@ function regionDone() {
   const r = Math.round(Math.max(500 * (S.lv || 1), inc.rate * 60));
   giftMoney(r * 2);
   const nx = regionNow();
-  setTimeout(() => banner(L('Новая область!'), nx.ic + ' ' + nx.name), 600);
+  setTimeout(() => banner(L('Новая область!'), nx.ic + ' ' + nx.name + ' — ' + regionModText(nx)), 600);
   if (typeof saveGame === 'function') saveGame();
 }
 
@@ -4969,12 +5056,13 @@ function drawMgrTag(c, w) {   /* gold tie badge, plus the product he is working 
   }
 }
 function drawOrderBubble(c, o) {
-  if (o.st === 'out' && !o.sad && o.got < o.n) return;
+  const done = orderDone(o);
+  if (o.st === 'out' && !o.sad && !done) return;
   const s = 1 + o.pop * 0.18, x = o.x, y = o.y - 66;
-  const done = o.got >= o.n, label = done ? '' : o.got + '/' + o.n;
+  const label = done ? '' : o.got + '/' + o.n, label2 = o.t2 && !done ? o.got2 + '/' + o.n2 : '';
   c.save(); c.translate(x, y); c.scale(s, s);
   c.font = '900 13px ' + FONT;
-  const w = done ? 34 : 40 + c.measureText(label).width, h = 30;
+  const w1 = 40 + c.measureText(label).width, w = done ? 34 : w1 + (label2 ? 30 + c.measureText(label2).width : 0), h = 30;
   c.fillStyle = 'rgba(0,0,0,.18)'; rr(c, -w / 2, -h / 2 + 2, w, h, 12); c.fill();
   c.fillStyle = o.sad ? '#ffe1dc' : '#fff'; rr(c, -w / 2, -h / 2, w, h, 12); c.fill();
   c.beginPath(); c.moveTo(-6, h / 2 - 1); c.lineTo(6, h / 2 - 1); c.lineTo(0, h / 2 + 8); c.closePath(); c.fill();
@@ -4982,7 +5070,14 @@ function drawOrderBubble(c, o) {
   if (done) txt(c, '♥', 0, 1, 18, '#ff5b7a', null);
   else {
     drawItem(c, o.t, -w / 2 + 16, 0, 1.05);
-    txt(c, label, -w / 2 + 30 + (w - 36) / 2, 1, 13, '#26352b', null);
+    txt(c, label, -w / 2 + 30 + (w1 - 36) / 2, 1, 13, o.got >= o.n ? '#38c26b' : '#26352b', null);
+    if (label2) { drawItem(c, o.t2, -w / 2 + w1 + 12, 0, 1.05); txt(c, label2, -w / 2 + w1 + 26 + (w - w1 - 30) / 2, 1, 13, o.got2 >= o.n2 ? '#38c26b' : '#26352b', null); }
+  }
+  if (!done && o.kind && o.kind !== 'normal') {   /* rush: a lightning tag that pulses when time runs short; bulk: a box tag */
+    const urgent = o.kind === 'rush' && o.st === 'wait' && o.pat / o.patMax < 0.35, k = urgent ? 1 + Math.abs(Math.sin(T.t * 8)) * 0.2 : 1;
+    c.save(); c.translate(-w / 2 + 2, -h / 2 - 2); c.scale(k, k);
+    circ(c, 0, 0, 10, o.kind === 'rush' ? '#ffb02e' : '#7a8cff'); txt(c, o.kind === 'rush' ? '⚡' : '📦', 0, 1, 11, '#fff', null);
+    c.restore();
   }
   if (o.st === 'wait') {
     const f = clamp(o.pat / o.patMax, 0, 1);
@@ -5111,7 +5206,7 @@ function render() {
     c.restore();
   }
   if (UI.tg) drawArrow(c, UI.tg.x, UI.tg.y, 58, '#ffd23f');
-  else if (P.zone !== W.market && W.orders.some(o => o.st === 'wait' && P.carry.some(it => it.t === o.t))) drawArrow(c, W.market.zx, W.market.zy, 64, '#7ad7ff');
+  else if (P.zone !== W.market && W.orders.some(o => o.st === 'wait' && P.carry.some(it => it.t === o.t || it.t === o.t2))) drawArrow(c, W.market.zx, W.market.zy, 64, '#7ad7ff');
   if (W.crates.length) drawArrow(c, W.crates[0].x, W.crates[0].y, 76, '#ff7ab8');
   drawFx(c);
 
@@ -5283,14 +5378,26 @@ const MG_KIND = { barn: 'timing', vat: 'timing', press: 'timing', smoke: 'timing
 const MG_TITLE = { timing: () => L('Останови в зелёной зоне'), catch: () => L('Лови продукты в корзину'), whack: () => L('Жми на животных, пока не спрятались') };
 const MINI = { open: false, done: false, pr: null, kind: '', st: null, cv: null, c: null, raf: 0, last: 0, box: null };
 
-/* ---------- the three games: each has init, update, draw, tap and move ---------- */
+/* ---------- the three games: each has init, update, draw, tap and move ----------
+   Every game starts gently and speeds up: the first rounds or seconds are easy, the pressure comes later. */
+const mgHint = (c, w, h, s, y) => { c.fillStyle = '#7a4a22'; c.font = 'bold ' + Math.round(h * 0.03) + 'px system-ui'; c.textAlign = 'center'; c.fillText(s, w / 2, y); };
 const MG = {
   timing: {
-    init: () => ({ round: 0, rounds: 5, pos: 0, dir: 1, speed: 0.7, zc: 0.5, zw: 0.16, phase: 'move', t: 0, total: 0, flash: '' }),
-    newRound(st) { st.zc = 0.22 + Math.random() * 0.56; st.zw = Math.max(0.09, 0.18 - st.round * 0.015); st.phase = 'move'; st.speed += 0.14; },
+    /* round r: the marker gets faster on a curve, the zone narrows, and from round 4 the zone itself drifts */
+    init: () => { const st = { round: 0, rounds: 5, pos: 0, dir: 1, speed: 0.55, zc: 0.5, zw: 0.2, zv: 0, phase: 'move', t: 0, total: 0, flash: '' }; return st; },
+    newRound(st) {
+      const r = st.round;
+      st.zc = 0.25 + Math.random() * 0.5; st.zw = Math.max(0.08, 0.2 - 0.03 * r);
+      st.speed = 0.55 + 0.12 * r + 0.06 * r * r;
+      st.zv = r >= 3 ? (Math.random() < 0.5 ? -1 : 1) * 0.1 * (r - 2) : 0;
+      st.phase = 'move';
+    },
     update(st, dt) {
-      if (st.phase === 'move') { st.pos += st.dir * st.speed * dt; if (st.pos >= 1) { st.pos = 1; st.dir = -1; } if (st.pos <= 0) { st.pos = 0; st.dir = 1; } }
-      else { st.t -= dt; if (st.t <= 0) { st.round++; if (st.round >= st.rounds) return true; MG.timing.newRound(st); } }
+      if (st.phase === 'move') {
+        const sp = st.round >= 4 ? st.speed * (0.75 + 0.5 * Math.abs(Math.sin(st.pos * 7))) : st.speed;   /* last round: an uneven pace */
+        st.pos += st.dir * sp * dt; if (st.pos >= 1) { st.pos = 1; st.dir = -1; } if (st.pos <= 0) { st.pos = 0; st.dir = 1; }
+        if (st.zv) { st.zc += st.zv * dt; if (st.zc > 0.85 || st.zc < 0.15) { st.zc = clamp(st.zc, 0.15, 0.85); st.zv = -st.zv; } }
+      } else { st.t -= dt; if (st.t <= 0) { st.round++; if (st.round >= st.rounds) return true; MG.timing.newRound(st); } }
       return false;
     },
     tap(st) {
@@ -5311,27 +5418,35 @@ const MG = {
       c.fillStyle = '#2b2420'; c.font = 'bold ' + Math.round(h * 0.035) + 'px system-ui'; c.textAlign = 'center';
       c.fillText(st.flash || L('Нажми, чтобы остановить'), w / 2, y + bh + h * 0.05);
       c.fillText((st.round + 1) + ' / ' + st.rounds, w / 2, y - bh - h * 0.06);
+      if (st.round >= 3 && st.phase === 'move') mgHint(c, w, h, L('Зона движется!'), y + bh + h * 0.11);
     },
   },
   catch: {
-    init: () => ({ time: 30, bx: 0.5, items: [], spawnT: 0, score: 0, got: 0, phase: 'play', seen: 0 }),
+    /* calm for the first 10 s; then items fall faster and more often, more stones, golden stars (+3), and a sideways drift at the end */
+    init: () => ({ time: 30, bx: 0.5, items: [], spawnT: 0, score: 0, got: 0, stars: 0, phase: 'play', seen: 0 }),
     update(st, dt) {
       st.time -= dt; if (st.time <= 0) return true;
+      const e = 30 - st.time;
       st.spawnT -= dt;
       if (st.spawnT <= 0) {
-        const bad = Math.random() < 0.25;
-        st.items.push({ x: 0.08 + Math.random() * 0.84, y: -0.05, bad, e: bad ? '🪨' : ['🥚', '🍎', '🌽'][Math.floor(Math.random() * 3)] });
-        st.spawnT = Math.max(0.35, 0.7 - (30 - st.time) * 0.008);
+        const r = Math.random(), bad = r < 0.15 + 0.008 * e, star = !bad && e > 12 && r > 0.92;
+        st.items.push({ x: 0.08 + Math.random() * 0.84, y: -0.05, bad, star, vx: e > 18 ? (Math.random() - 0.5) * 0.3 : 0,
+          e: bad ? '🪨' : star ? '⭐' : ['🥚', '🍎', '🌽'][Math.floor(Math.random() * 3)] });
+        st.spawnT = Math.max(0.3, 0.75 - 0.013 * e);
       }
-      for (const it of st.items) it.y += (0.3 + (30 - st.time) * 0.006) * dt;
+      const v = 0.28 + 0.004 * e + (e > 10 ? 0.012 * (e - 10) : 0);
+      for (const it of st.items) { it.y += v * dt; if (it.vx) { it.x += it.vx * dt; if (it.x < 0.05 || it.x > 0.95) it.vx = -it.vx; } }
       st.items = st.items.filter(it => {
-        if (it.y >= 0.9 && it.y < 1.0 && Math.abs(it.x - st.bx) < 0.1) { if (it.bad) st.score = Math.max(0, st.score - 1); else { st.score++; st.got++; } return false; }
+        if (it.y >= 0.9 && it.y < 1.0 && Math.abs(it.x - st.bx) < 0.1) {
+          if (it.bad) st.score = Math.max(0, st.score - 1); else { st.score += it.star ? 3 : 1; st.got++; if (it.star) st.stars++; }
+          return false;
+        }
         return it.y < 1.05;
       });
       return false;
     },
     move(st, xf) { st.bx = clamp(xf, 0.08, 0.92); },
-    ratio: st => st.score / 22,
+    ratio: st => st.score / 26,
     draw(c, w, h, st) {
       for (const it of st.items) { c.font = Math.round(h * 0.05) + 'px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(it.e, it.x * w, it.y * h); }
       c.textBaseline = 'alphabetic';
@@ -5339,36 +5454,52 @@ const MG = {
       c.fillStyle = '#9b6a3a'; rr(c, bx - w * 0.1, by - 12, w * 0.2, 24, 8); c.fill();
       c.fillStyle = '#2b2420'; c.font = 'bold ' + Math.round(h * 0.035) + 'px system-ui'; c.textAlign = 'center';
       c.fillText(L('Очки: ') + st.score + '   ' + Math.ceil(st.time) + ' s', w / 2, h * 0.07);
+      const e = 30 - st.time;
+      mgHint(c, w, h, e < 10 ? L('⭐ = +3, камни = −1') : e < 12 ? L('Быстрее!') : '', h * 0.12);
     },
   },
   whack: {
-    init: () => ({ time: 20, hole: -1, hit: 0, shown: 0, pop: 0, next: 0.6, animal: '🐔', holes: 9 }),
+    /* animals stay up a long time at first; later they hide sooner, a fox (do not tap it: −1) shows up, and at the end two pop up at once */
+    init: () => ({ time: 20, ups: [], hit: 0, shown: 0, next: 0.6, foxes: 0 }),
+    up(st, fox) {
+      let h; do { h = Math.floor(Math.random() * 9); } while (st.ups.some(u => u.h === h));
+      const e = 20 - st.time;
+      st.ups.push({ h, fox, pop: Math.max(0.42, 1.15 - 0.035 * e), a: fox ? '🦊' : ['🐔', '🐄', '🐑', '🐖', '🐴', '🐟'][Math.floor(Math.random() * 6)] });
+      if (!fox) st.shown++;
+    },
     update(st, dt) {
       st.time -= dt; if (st.time <= 0) return true;
+      const e = 20 - st.time;
+      for (const u of st.ups) u.pop -= dt;
+      st.ups = st.ups.filter(u => u.pop > 0);
       st.next -= dt;
-      if (st.hole >= 0) { st.pop -= dt; if (st.pop <= 0) st.hole = -1; }
-      if (st.next <= 0 && st.hole < 0) {
-        st.hole = Math.floor(Math.random() * st.holes); st.shown++;
-        st.animal = ['🐔', '🐄', '🐑', '🐖', '🐴', '🐟'][Math.floor(Math.random() * 6)];
-        st.pop = Math.max(0.45, 0.95 - (20 - st.time) * 0.02); st.next = 0.4 + Math.random() * 0.4;
+      const maxUp = e > 13 ? 2 : 1;
+      if (st.next <= 0 && st.ups.length < maxUp) {
+        const fox = e > 6 && Math.random() < 0.15 + 0.02 * (e - 6);
+        MG.whack.up(st, fox);
+        st.next = Math.max(0.22, 0.55 - 0.012 * e) + Math.random() * 0.3;
       }
       return false;
     },
     tap(st, xf, yf) {
-      if (st.hole < 0) return;
-      const col = Math.min(2, Math.floor(xf * 3)), row = Math.min(2, Math.floor(yf * 3));
-      if (row * 3 + col === st.hole) { st.hit++; st.hole = -1; st.next = 0.25; }
+      const col = Math.min(2, Math.floor(xf * 3)), row = Math.min(2, Math.floor(yf * 3)), h = row * 3 + col;
+      const u = st.ups.find(q => q.h === h);
+      if (!u) return;
+      if (u.fox) { st.hit = Math.max(0, st.hit - 1); st.foxes++; } else st.hit++;
+      st.ups = st.ups.filter(q => q !== u); st.next = Math.min(st.next, 0.25);
     },
-    ratio: st => st.hit / 14,
+    ratio: st => st.hit / 16,
     draw(c, w, h, st) {
       const cw = w / 3, ch = h / 3;
       for (let i = 0; i < 9; i++) {
         const cx = (i % 3 + 0.5) * cw, cy = (Math.floor(i / 3) + 0.55) * ch;
         c.fillStyle = '#6b4a2c'; c.beginPath(); c.ellipse(cx, cy, cw * 0.3, cw * 0.14, 0, 0, TAU); c.fill();
-        if (i === st.hole) { c.font = Math.round(cw * 0.42) + 'px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(st.animal, cx, cy - cw * 0.08); c.textBaseline = 'alphabetic'; }
+        const u = st.ups.find(q => q.h === i);
+        if (u) { c.font = Math.round(cw * 0.42) + 'px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(u.a, cx, cy - cw * 0.08); c.textBaseline = 'alphabetic'; }
       }
       c.fillStyle = '#2b2420'; c.font = 'bold ' + Math.round(h * 0.035) + 'px system-ui'; c.textAlign = 'center';
       c.fillText(L('Попаданий: ') + st.hit + '   ' + Math.ceil(st.time) + ' s', w / 2, h * 0.06);
+      if (20 - st.time > 5 && 20 - st.time < 9) mgHint(c, w, h, L('Не трогай лису 🦊'), h * 0.11);
     },
   },
 };
@@ -5527,6 +5658,7 @@ function openMenu() {
     langButtons() +
     L('<p class="how"><b>Как играть.</b> Беги по полю: коса срезает спелый урожай. Неси его на рынок. Копи монеты и вставай на светящиеся плиты, чтобы строить, нанимать помощников и открывать районы. В «Улучшениях» всё качается за монеты.</p>') +
     L('<p class="how">Стой на плите, пока она наполнится. Бонус-ящики дают ускорения. Прогресс сохраняется сам.</p>') +
+    '<p class="stat">' + regionNow().ic + ' <b>' + regionNow().name + '</b>: ' + regionModText() + '</p>' +
     L('<p class="stat">Уровень: <b>') + (S.lv || 1) + ' · ' + lvTitle(S.lv || 1) + L('</b><br>Всего заработано: <b>$') + fmt(S.totalEarned) + L('</b><br>Время в игре: <b>') + fmtDur(S.time) + L('</b><br>Золотых колосьев: <b>') + S.gold + L('</b><br>Сохранение: <b>') + cloudLine() + '</b>' + appVer() + '</p>',
     [
       ...(Monet.mode === 'demo' ? [{ label: EV.preview ? L('Выключить предпросмотр Хануки') : '🕎 ' + L('Предпросмотр Хануки (видишь только ты)'), fn: () => { EV.preview = !EV.preview; EV.shown = false; evTick(); } }] : []),
@@ -7396,7 +7528,7 @@ window.addEventListener('pagehide', () => { saveGame(); cloudPush(true); boardPu
 if (/[?&]debug/.test(location.search)) {
   window.__g = {
     get S() { return S; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval, drawItem, drawPerson, syncWorkers, GFX, GB, EV, evTick, openEvent, allProcs, notifPlan, notifSchedule, notifClear, giftTime, notifAsk, Sfx, pSpeed, pCap, cSpeed, cCap, wSpeed, wCap, openAch, achCheck, achCount, achAllDone, buzz, Cloud, Board, cloudInit, openBoard, xferMake, xferAsk, cleanName, openDaily, dailyState, dq, claimDaily, claimQuest, dayKey,
-    update, updateAnimals, troughRect, surfaceAt, slideCollide, mudPools, SPECIES, spawnCrate, loadHeavy, loadSpeedMult, heatStep, burn, tend, supplyStep, exSource, itemW, cam, worldToScreen, onWorldTap, openMini, miniFinish, miniClose, MINI, MG, REGIONS, regionNow, regionGoal, ltMake, ltInfo, ltTick, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
+    update, updateAnimals, troughRect, surfaceAt, slideCollide, mudPools, SPECIES, spawnCrate, loadHeavy, loadSpeedMult, orderKind, orderTip, orderFor, orderDone, regionMod, regionGrow, regionModText, heatStep, burn, tend, supplyStep, exSource, itemW, cam, worldToScreen, onWorldTap, openMini, miniFinish, miniClose, MINI, MG, REGIONS, regionNow, regionGoal, ltMake, ltInfo, ltTick, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
     saveGame, setShop, sinkFor, pCap, wCap, priceMult, applyBoost, spawnCrate, openMenu, openPrestige, applyOffline,
     setPaused: v => { paused = v; }, setRunning: v => { running = v; },
     addXP, xpNeed, lvMult, lvTitle, ltMake, ltInfo, lvSeed, lvCard, openLevel, goalInfo,

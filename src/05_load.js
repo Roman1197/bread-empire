@@ -50,7 +50,7 @@ function heatStep(pr, i, dt) {
   if (pr.heat === undefined) pr.heat = 0;
   const steady = mgrOwned(i), courier = (S.upg[hireId(pr.k === 0 ? 'c1' : 'c2', i)] | 0) > 0;
   if (P.zone === pr) pr.heat = Math.max(0, pr.heat - dt * 0.35);   /* tending */
-  else if (pr.working) pr.heat += dt * HEAT_RISE * (courier ? 0.5 : 1);
+  else if (pr.working) pr.heat += dt * HEAT_RISE * (courier ? 0.5 : 1) * regionMod('heat');
   else pr.heat = Math.max(0, pr.heat - dt / 25);
   if (steady) pr.heat = Math.min(pr.heat, 0.6);   /* a manager never lets it burn */
   if (pr.heat >= 0.75 && !pr.hotShown) { pr.hotShown = true; ftext(pr.zx, pr.zy - 60, L('Перегрев! Загляни в цех'), { color: '#ffb36b', size: 14, life: 1.8 }); }

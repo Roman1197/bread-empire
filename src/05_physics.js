@@ -5,6 +5,7 @@
 const SURF = {
   grass: { id: 'grass', sp: 1,    acc: 13, dec: 10 },
   path:  { id: 'path',  sp: 1.1,  acc: 15, dec: 12 },   /* packed earth: firm and quick */
+  wet:   { id: 'wet',   sp: 1.02, acc: 9,  dec: 5 },    /* rain-soaked path: slippery, you slide on */
   field: { id: 'field', sp: 0.94, acc: 12, dec: 11 },   /* soft crop beds */
   straw: { id: 'straw', sp: 0.96, acc: 12, dec: 11 },
   water: { id: 'water', sp: 0.7,  acc: 6,  dec: 4 },    /* wading: slow to start, drifts on */
@@ -31,7 +32,7 @@ function surfaceAt(x, y) {
     return SURF.field;
   }
   if (inPond(x, y, -6)) return SURF.water;
-  for (const p of PATHS) for (let j = 0; j < p.length - 1; j++) if (distSeg(x, y, p[j], p[j + 1]) < 18) return SURF.path;
+  for (const p of PATHS) for (let j = 0; j < p.length - 1; j++) if (distSeg(x, y, p[j], p[j + 1]) < 18) return regionNow().mods.wet ? SURF.wet : SURF.path;
   return SURF.grass;
 }
 

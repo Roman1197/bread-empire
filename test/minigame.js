@@ -59,7 +59,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   /* the whack game: tapping the popped animal scores */
   await g(() => { __g.openMini(Object.assign({}, __g.W.procs[1][1], { style: 'windmill' })); });
   await p.waitForTimeout(150);
-  await g(() => { const st = __g.MINI.st; st.hole = 4; st.pop = 5; });
+  await g(() => { const st = __g.MINI.st; st.ups = [{ h: 4, pop: 5, a: '🐔', fox: false }]; st.next = 99; });
   await p.evaluate(() => { const cv = document.querySelector('#mini canvas'); const r = cv.getBoundingClientRect(); cv.dispatchEvent(new PointerEvent('pointerdown', { clientX: r.left + r.width * 0.5, clientY: r.top + r.height * 0.5, bubbles: true })); });
   const hits = await g(() => __g.MINI.st.hit);
   ok(hits === 1, 'tapping the popped animal scores (' + hits + ')');

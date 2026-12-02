@@ -1083,12 +1083,13 @@ function drawMgrTag(c, w) {   /* gold tie badge, plus the product he is working 
   }
 }
 function drawOrderBubble(c, o) {
-  if (o.st === 'out' && !o.sad && o.got < o.n) return;
+  const done = orderDone(o);
+  if (o.st === 'out' && !o.sad && !done) return;
   const s = 1 + o.pop * 0.18, x = o.x, y = o.y - 66;
-  const done = o.got >= o.n, label = done ? '' : o.got + '/' + o.n;
+  const label = done ? '' : o.got + '/' + o.n, label2 = o.t2 && !done ? o.got2 + '/' + o.n2 : '';
   c.save(); c.translate(x, y); c.scale(s, s);
   c.font = '900 13px ' + FONT;
-  const w = done ? 34 : 40 + c.measureText(label).width, h = 30;
+  const w1 = 40 + c.measureText(label).width, w = done ? 34 : w1 + (label2 ? 30 + c.measureText(label2).width : 0), h = 30;
   c.fillStyle = 'rgba(0,0,0,.18)'; rr(c, -w / 2, -h / 2 + 2, w, h, 12); c.fill();
   c.fillStyle = o.sad ? '#ffe1dc' : '#fff'; rr(c, -w / 2, -h / 2, w, h, 12); c.fill();
   c.beginPath(); c.moveTo(-6, h / 2 - 1); c.lineTo(6, h / 2 - 1); c.lineTo(0, h / 2 + 8); c.closePath(); c.fill();
@@ -1096,7 +1097,14 @@ function drawOrderBubble(c, o) {
   if (done) txt(c, '♥', 0, 1, 18, '#ff5b7a', null);
   else {
     drawItem(c, o.t, -w / 2 + 16, 0, 1.05);
-    txt(c, label, -w / 2 + 30 + (w - 36) / 2, 1, 13, '#26352b', null);
+    txt(c, label, -w / 2 + 30 + (w1 - 36) / 2, 1, 13, o.got >= o.n ? '#38c26b' : '#26352b', null);
+    if (label2) { drawItem(c, o.t2, -w / 2 + w1 + 12, 0, 1.05); txt(c, label2, -w / 2 + w1 + 26 + (w - w1 - 30) / 2, 1, 13, o.got2 >= o.n2 ? '#38c26b' : '#26352b', null); }
+  }
+  if (!done && o.kind && o.kind !== 'normal') {   /* rush: a lightning tag that pulses when time runs short; bulk: a box tag */
+    const urgent = o.kind === 'rush' && o.st === 'wait' && o.pat / o.patMax < 0.35, k = urgent ? 1 + Math.abs(Math.sin(T.t * 8)) * 0.2 : 1;
+    c.save(); c.translate(-w / 2 + 2, -h / 2 - 2); c.scale(k, k);
+    circ(c, 0, 0, 10, o.kind === 'rush' ? '#ffb02e' : '#7a8cff'); txt(c, o.kind === 'rush' ? '⚡' : '📦', 0, 1, 11, '#fff', null);
+    c.restore();
   }
   if (o.st === 'wait') {
     const f = clamp(o.pat / o.patMax, 0, 1);
@@ -1225,7 +1233,7 @@ function render() {
     c.restore();
   }
   if (UI.tg) drawArrow(c, UI.tg.x, UI.tg.y, 58, '#ffd23f');
-  else if (P.zone !== W.market && W.orders.some(o => o.st === 'wait' && P.carry.some(it => it.t === o.t))) drawArrow(c, W.market.zx, W.market.zy, 64, '#7ad7ff');
+  else if (P.zone !== W.market && W.orders.some(o => o.st === 'wait' && P.carry.some(it => it.t === o.t || it.t === o.t2))) drawArrow(c, W.market.zx, W.market.zy, 64, '#7ad7ff');
   if (W.crates.length) drawArrow(c, W.crates[0].x, W.crates[0].y, 76, '#ff7ab8');
   drawFx(c);
 

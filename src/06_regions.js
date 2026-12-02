@@ -1,11 +1,29 @@
 /* ===== 06 regions: farm levels. After every few endless tasks comes a region challenge. Finishing it opens the next
    region: a new look for the whole farm (ground tint and weather) and a bigger challenge each time. ===== */
+/* mods: plant / animal growth speed, workshop heat build-up, market prices, order tips, customer patience, wet paths.
+   Each region helps something and hurts something else, so the player shifts priorities instead of waiting. */
 const REGIONS = [
-  { id: 'meadow', name: L('Летний луг'),        tint: null,                       weather: null,   ic: '🌻' },
-  { id: 'snow',   name: L('Зимняя ферма'),      tint: 'rgba(190,220,255,.26)',    weather: 'snow',  ic: '❄️' },
-  { id: 'desert', name: L('Оазис в пустыне'),   tint: 'rgba(255,184,90,.24)',     weather: 'sand',  ic: '🏜️' },
-  { id: 'rain',   name: L('Дождливые холмы'),   tint: 'rgba(60,84,120,.22)',      weather: 'rain',  ic: '🌧️' },
+  { id: 'meadow', name: L('Летний луг'),        tint: null,                       weather: null,   ic: '🌻', mods: {} },
+  { id: 'snow',   name: L('Зимняя ферма'),      tint: 'rgba(190,220,255,.26)',    weather: 'snow',  ic: '❄️', mods: { plant: 0.8, heat: 0.6, tip: 1.25, pat: 1.1 } },
+  { id: 'desert', name: L('Оазис в пустыне'),   tint: 'rgba(255,184,90,.24)',     weather: 'sand',  ic: '🏜️', mods: { plant: 0.75, animal: 0.85, heat: 1.4, price: 1.15 } },
+  { id: 'rain',   name: L('Дождливые холмы'),   tint: 'rgba(60,84,120,.22)',      weather: 'rain',  ic: '🌧️', mods: { plant: 1.25, heat: 0.7, pat: 0.85, wet: true } },
 ];
+const regionMod = k => { const v = regionNow().mods[k]; return v === undefined ? 1 : v; };
+/* growth speed factor for a field: plants and animals react differently */
+const regionGrow = f => regionMod(f.c.animal ? 'animal' : 'plant');
+const pct = v => (v > 1 ? '+' : '−') + Math.round(Math.abs(v - 1) * 100) + '%';
+/* a short line describing what the region changes, for the banner, the challenge and the menu */
+function regionModText(r) {
+  const m = (r || regionNow()).mods, out = [];
+  if (m.plant) out.push(L('Урожай растёт ') + pct(m.plant));
+  if (m.animal) out.push(L('Животные ') + pct(m.animal));
+  if (m.heat) out.push(m.heat < 1 ? L('Печи остывают быстрее') : L('Печи перегреваются быстрее'));
+  if (m.price) out.push(L('Цены ') + pct(m.price));
+  if (m.tip) out.push(L('Чаевые ') + pct(m.tip));
+  if (m.pat) out.push(m.pat > 1 ? L('Покупатели терпеливее') : L('Покупатели спешат'));
+  if (m.wet) out.push(L('Скользкие дороги'));
+  return out.length ? out.join(' · ') : L('Без особенностей');
+}
 const RG_EVERY = 6;   /* one region challenge after every 6 endless tasks */
 const regionNow = () => REGIONS[(S.rg | 0) % REGIONS.length];
 const regionNext = () => REGIONS[((S.rg | 0) + 1) % REGIONS.length];
@@ -18,7 +36,7 @@ function regionDone() {
   const r = Math.round(Math.max(500 * (S.lv || 1), inc.rate * 60));
   giftMoney(r * 2);
   const nx = regionNow();
-  setTimeout(() => banner(L('Новая область!'), nx.ic + ' ' + nx.name), 600);
+  setTimeout(() => banner(L('Новая область!'), nx.ic + ' ' + nx.name + ' — ' + regionModText(nx)), 600);
   if (typeof saveGame === 'function') saveGame();
 }
 
