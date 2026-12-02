@@ -2294,7 +2294,7 @@ const GAME = { crateT: 45, goalT: 0 };
 /* ---------- effects ---------- */
 function part(x, y, o) {
   if (FX.parts.length > 700) return;
-  const p = { x, y, vx: 0, vy: 0, g: 0, life: 0.6, age: 0, size: 3, color: '#fff', kind: 'dot', rot: 0, vr: 0, grow: 0 };
+  const p = { x, y, vx: 0, vy: 0, g: 0, life: 0.6, age: 0, size: 3, color: '#fff', kind: 'dot', rot: 0, vr: 0, grow: 0, gy: 1e9, bn: 0 };   /* gy, bn: ground line and bounce (05_physics.js) */
   for (const k in o) p[k] = o[k];
   FX.parts.push(p);
 }
@@ -2457,7 +2457,9 @@ function harvest(a, f, t) {
   t.g = 0; t.shake = 0.25;
   S.stats.harvested++; dq('harvest', 1);
   giveItem(a, f.c.crop, t.x, t.y);
-  for (let i = 0; i < 4; i++) part(t.x, t.y, { vx: rnd(-55, 55), vy: rnd(-95, -35), g: 280, life: rnd(0.35, 0.6), size: rnd(2, 3.6), color: i % 2 ? f.c.col : '#fff6c0' });
+  if (f.c.animal) { for (let i = 0; i < 4; i++) part(t.x, t.y - 6, { vx: rnd(-55, 55), vy: rnd(-95, -35), g: 280, life: rnd(0.35, 0.6), size: rnd(2, 3.6), color: i % 2 ? f.c.col : '#fff6c0' }); return; }
+  /* cut stalks fly up, land and bounce on the bed */
+  for (let i = 0; i < 5; i++) part(t.x + rnd(-4, 4), t.y, { kind: 'stalk', vx: rnd(-60, 60), vy: rnd(-130, -60), g: 420, life: rnd(0.7, 1), size: rnd(3, 5), rot: rnd(TAU), vr: rnd(-14, 14), color: i % 2 ? f.c.col : '#d9b44a', gy: t.y + 6 + rnd(-3, 3), bn: 0.42 });
 }
 
 function updateFields(dt) {
@@ -2593,19 +2595,26 @@ function walkTo(a, tx, ty, spd, dt) {
 }
 
 function updatePlayer(dt) {
-  const spd = pSpeed(), acc = 1 - Math.exp(-dt * 14);
-  P.vx += (inp.x * spd - P.vx) * acc;
-  P.vy += (inp.y * spd - P.vy) * acc;
+  /* inertia and friction depend on the ground (05_physics.js); turning round is always quick so the controls stay crisp */
+  const sf = surfaceAt(P.x, P.y), spd = pSpeed() * sf.sp, tx = inp.x * spd, ty = inp.y * spd, has = inp.x !== 0 || inp.y !== 0;
+  let rate = has ? sf.acc : sf.dec;
+  if (has && P.vx * tx + P.vy * ty < 0) rate *= 1.8;
+  const acc = 1 - Math.exp(-dt * rate);
+  P.vx += (tx - P.vx) * acc;
+  P.vy += (ty - P.vy) * acc;
+  if (!has && P.vx * P.vx + P.vy * P.vy < 4) { P.vx = 0; P.vy = 0; }
   P.x += P.vx * dt; P.y += P.vy * dt;
-  collideCircle(P, 11, OBST);
-  P.x = clamp(P.x, WORLD.x0 + 14, WORLD.x1 - 14);
-  P.y = clamp(P.y, WORLD.y0 + 14, WORLD.y1 - 14);
+  slideCollide(P, 11, OBST);
+  if (P.x < WORLD.x0 + 14 || P.x > WORLD.x1 - 14) { P.x = clamp(P.x, WORLD.x0 + 14, WORLD.x1 - 14); P.vx = 0; }
+  if (P.y < WORLD.y0 + 14 || P.y > WORLD.y1 - 14) { P.y = clamp(P.y, WORLD.y0 + 14, WORLD.y1 - 14); P.vy = 0; }
+  P.surf = sf.id;
   const sp = Math.hypot(P.vx, P.vy);
+  if ((sf.id === 'water' || sf.id === 'mud') && sp > 20) { P.rip = (P.rip || 0) - dt; if (P.rip <= 0) { P.rip = sf.id === 'mud' ? 0.22 : 0.16; fxRipple(P.x, P.y + 2, sf.id === 'mud', false); } }
   if (sp > 10) {
     P.walk += dt * sp * 0.055;
     if (Math.abs(P.vx) > 8) P.face = P.vx > 0 ? 1 : -1;
     P.dust -= dt;
-    if (P.dust <= 0 && sp > 60) {
+    if (P.dust <= 0 && sp > 60 && sf.id !== 'water' && sf.id !== 'mud') {
       P.dust = 0.11;
       part(P.x - P.vx * 0.04, P.y, { vx: rnd(-10, 10), vy: rnd(-12, -4), life: 0.4, size: rnd(2.5, 4.5), color: 'rgba(120,90,50,.4)', kind: 'smoke', grow: 8 });
     }
@@ -2618,6 +2627,7 @@ function updatePlayer(dt) {
     const hit = findRipe(P.x, P.y, pHRad(), null);
     if (hit) {
       harvest(P, hit.f, hit.t);
+      P.sdir = Math.atan2(hit.t.y - P.y, hit.t.x - P.x);   /* the scythe sweeps toward what it cut */
       P.hcd = pHInt(); P.swing = 1; P.comboT = 0.7; P.combo = Math.min(P.combo + 1, 12);
       Sfx.play('pop', 1 + P.combo * 0.04);
     }
@@ -2975,7 +2985,7 @@ function spawnCrate() {
     const a = rnd(TAU), d = rnd(130, 280);
     const x = clamp(P.x + Math.cos(a) * d, WORLD.x0 + 40, WORLD.x1 - 40), y = clamp(P.y + Math.sin(a) * d, WORLD.y0 + 40, WORLD.y1 - 40);
     if (insideRects(x, y, rects, 34) || nearPads(x, y)) continue;
-    W.crates.push({ id: nextId++, x, y, life: 30, type: types[rndi(0, types.length - 1)], t: 0 });
+    const cr = { id: nextId++, x, y, life: 30, type: types[rndi(0, types.length - 1)], t: 0 }; crateDrop(cr); W.crates.push(cr);
     toast(L('Упал бонус-ящик! Беги за ним'), 'bonus');
     Sfx.play('whoosh');
     return;
@@ -3008,6 +3018,7 @@ function updateCrates(dt) {
   }
   for (let i = W.crates.length - 1; i >= 0; i--) {
     const c = W.crates[i];
+    updateCrateFall(c, dt);
     c.t += dt; c.life -= dt;
     if (dist(P.x, P.y, c.x, c.y) < 30) { applyBoost(c.type); W.crates.splice(i, 1); continue; }
     if (c.life <= 0) W.crates.splice(i, 1);
@@ -3032,6 +3043,7 @@ function updateFx(dt) {
     p.age += dt;
     if (p.age >= p.life) { FX.parts[i] = FX.parts[FX.parts.length - 1]; FX.parts.pop(); continue; }
     p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; p.size += p.grow * dt;
+    if (p.y > p.gy && p.vy > 0) { p.y = p.gy; p.vy *= -p.bn; p.vx *= 0.55; p.vr *= 0.5; if (p.vy > -12) { p.vy = 0; p.g = 0; p.vx = 0; p.vr = 0; } }   /* lands and bounces */
   }
   for (let i = FX.texts.length - 1; i >= 0; i--) {
     const t = FX.texts[i];
@@ -3114,6 +3126,88 @@ function doPrestige() {
   saveGame();
   boardPush(true);
   return gain;
+}
+
+/* >>> 05_physics.js */
+/* ===== 05 physics: surfaces under the feet, friction and inertia, sliding along walls, small physical juice =====
+   One surface lookup per frame for the player; nothing here allocates in the hot path. */
+
+/* how each ground type feels: sp = top speed factor, acc = how fast you speed up, dec = how fast you stop */
+const SURF = {
+  grass: { id: 'grass', sp: 1,    acc: 13, dec: 10 },
+  path:  { id: 'path',  sp: 1.1,  acc: 15, dec: 12 },   /* packed earth: firm and quick */
+  field: { id: 'field', sp: 0.94, acc: 12, dec: 11 },   /* soft crop beds */
+  straw: { id: 'straw', sp: 0.96, acc: 12, dec: 11 },
+  water: { id: 'water', sp: 0.7,  acc: 6,  dec: 4 },    /* wading: slow to start, drifts on */
+  mud:   { id: 'mud',   sp: 0.58, acc: 5,  dec: 14 },   /* sticky: slow to start, stops at once */
+};
+
+/* the three mud pools of a pigsty: the same spots paintPen paints, worked out once */
+function mudPools(f) {
+  if (f._mud) return f._mud;
+  const w = f.x1 - f.x0, h = f.y1 - f.y0;
+  f._mud = [[-0.45, 0.3, 26], [0.25, -0.3, 22], [0.5, 0.35, 16]].map(([mx, my, mr]) => ({ x: f.cx + mx * w / 2, y: f.cy + my * h / 2, rx: mr, ry: mr * 0.55 }));
+  return f._mud;
+}
+const inEll = (x, y, e, pad) => ((x - e.x) / (e.rx + pad)) ** 2 + ((y - e.y) / (e.ry + pad)) ** 2 < 1;
+
+function surfaceAt(x, y) {
+  for (const f of W.fields) {
+    if (x < f.x0 || x > f.x1 || y < f.y0 || y > f.y1 || !S.ch[f.ch].unlocked) continue;
+    const an = f.c.animal;
+    if (an === 'fish') { const rx = (f.x1 - f.x0) / 2, ry = (f.y1 - f.y0) / 2; if (((x - f.cx) / rx) ** 2 + ((y - f.cy) / ry) ** 2 < 1) return SURF.water; return SURF.grass; }
+    if (an === 'pig') { for (const m of mudPools(f)) if (inEll(x, y, m, 0)) return SURF.mud; return SURF.field; }
+    if (an === 'hen') return SURF.straw;
+    if (an) return SURF.grass;
+    return SURF.field;
+  }
+  if (inPond(x, y, -6)) return SURF.water;
+  for (const p of PATHS) for (let j = 0; j < p.length - 1; j++) if (distSeg(x, y, p[j], p[j + 1]) < 18) return SURF.path;
+  return SURF.grass;
+}
+
+/* push a moving circle out of rectangles and cancel only the part of its velocity that goes into the wall,
+   so it slides along walls and rounds corners instead of sticking. Two passes settle corners. */
+function slideCollide(a, rad, rects) {
+  for (let pass = 0; pass < 2; pass++) {
+    let hit = false;
+    for (const r of rects) {
+      const cx = clamp(a.x, r.x0, r.x1), cy = clamp(a.y, r.y0, r.y1);
+      let nx = a.x - cx, ny = a.y - cy;
+      const d2 = nx * nx + ny * ny;
+      if (d2 >= rad * rad) continue;
+      hit = true;
+      if (d2 > 1e-6) { const d = Math.sqrt(d2); nx /= d; ny /= d; a.x = cx + nx * rad; a.y = cy + ny * rad; }
+      else {   /* centre inside the box: leave by the nearest side */
+        const l = a.x - r.x0, rr = r.x1 - a.x, t = a.y - r.y0, b = r.y1 - a.y, m = Math.min(l, rr, t, b);
+        nx = m === l ? -1 : m === rr ? 1 : 0; ny = nx ? 0 : m === t ? -1 : 1;
+        if (nx) a.x = nx < 0 ? r.x0 - rad : r.x1 + rad; else a.y = ny < 0 ? r.y0 - rad : r.y1 + rad;
+      }
+      const vn = a.vx * nx + a.vy * ny;
+      if (vn < 0) { a.vx -= vn * nx; a.vy -= vn * ny; }
+    }
+    if (!hit) break;
+  }
+}
+
+/* rings on water and mud, splashes of mud; rate-limited by the caller */
+function fxRipple(x, y, mud, big) {
+  part(x, y, { kind: 'ring', life: big ? 0.9 : 0.7, size: big ? 5 : 3, grow: big ? 26 : 18, color: mud ? 'rgba(70,45,25,.55)' : 'rgba(255,255,255,.7)' });
+  if (mud) for (let i = 0; i < (big ? 4 : 2); i++) part(x, y - 2, { vx: rnd(-40, 40), vy: rnd(-70, -30), g: 300, life: rnd(0.35, 0.6), size: rnd(1.6, 2.8), color: '#5c4128', gy: y + rnd(-2, 4), bn: 0.2 });
+}
+
+/* crates fall from the sky and settle with a couple of soft bounces */
+function crateDrop(c) { c.z = 70; c.vz = 0; c.sq = 0; }
+function updateCrateFall(c, dt) {
+  if (!(c.z > 0) && !c.vz) { c.sq = Math.max(0, (c.sq || 0) - dt * 4); return; }
+  c.vz -= 900 * dt; c.z += c.vz * dt;
+  if (c.z <= 0) {
+    c.z = 0;
+    const imp = -c.vz;
+    if (imp > 60) { c.vz = imp * 0.36; c.sq = Math.min(1, imp / 380); fxPoof(c.x, c.y, imp > 200 ? 4 : 2); }
+    else c.vz = 0;
+  }
+  c.sq = Math.max(0, (c.sq || 0) - dt * 4);
 }
 
 /* >>> 06_goals.js */
@@ -3456,104 +3550,228 @@ function drawRegionTint(c) {
 }
 
 /* >>> 07_animals.js */
-/* ===== 07 animals: every animal on a farm district walks its pen on its own ===== */
-/* Each animal keeps its own position and velocity. It picks a spot near its home slot, walks there with smooth
-   acceleration and turning, pauses (cows and hens graze), keeps apart from its neighbours and stays out of the
-   water trough. The tile is still the logical slot for production and pickup: tl.x / tl.y follow the animal,
-   tl.hx / tl.hy stay at home. Nothing here is saved; a reload simply starts the animals at home. */
-const ANIMAL_MOVE = {
-  hen:   { sp: 24, leash: 44, walk: [0.8, 2.4], pause: [0.8, 3.2], turn: 6,   sep: 22 },
-  cow:   { sp: 14, leash: 66, walk: [1.6, 4.2], pause: [2.5, 7],   turn: 2.4, sep: 34 },
-  sheep: { sp: 18, leash: 66, walk: [1.2, 3.4], pause: [1.5, 5],   turn: 3.2, sep: 28 },
-  fish:  { sp: 28, leash: 0,  walk: [1, 3],     pause: [0.3, 1.2], turn: 4,   sep: 26 },
-  pig:   { sp: 15, leash: 58, walk: [1.2, 3.4], pause: [2, 6],       turn: 2.6, sep: 36 },
-  horse: { sp: 30, leash: 110, walk: [1.8, 4.5], pause: [2.5, 7],    turn: 2,   sep: 44 },
+/* ===== 07 animals: lifelike animals in their pens =====
+   Every animal has a heading and a speed. It steers toward what it wants (a grazing spot, a mud pool, the herd)
+   and away from what it must not touch (neighbours, the fence, the trough), and it can only turn so fast, so
+   heavy animals swing round in wide, slow arcs and hens dart about. Each species has its own behaviour states:
+     idle   - stands and looks around (horses toss their heads)
+     graze  - head down: cows and sheep crop the grass and creep forward, hens peck and scratch, pigs root
+     walk   - to a new spot; trot - horses (and hens) break into a faster gait
+     rest   - lies down (sits, for hens) and dozes
+     wallow - pigs roll in a mud pool and come out muddy
+   Fish swim on smooth curves with a turning radius and drift between strokes.
+   tl.x / tl.y follow the animal; tl.hx / tl.hy stay the home slot. Nothing here is saved. */
+
+const SPECIES = {
+  hen:   { sp: 22, fast: 44, turn: 7,   acc: 9,   space: 16, coh: 0,    amax: 110, rad: 6,
+           st: { idle: 0.2, graze: 0.45, walk: 0.27, trot: 0.04, rest: 0.04 }, dur: { idle: [0.6, 2], graze: [1.5, 4], walk: [0.6, 1.8], trot: [0.4, 0.9], rest: [4, 9] }, reach: 45 },
+  cow:   { sp: 12, fast: 12, turn: 1.6, acc: 2.2, space: 30, coh: 0.35, amax: 30, rad: 12,
+           st: { idle: 0.2, graze: 0.47, walk: 0.24, rest: 0.09 }, dur: { idle: [2, 5], graze: [4, 10], walk: [2, 5], rest: [8, 16] }, reach: 90 },
+  sheep: { sp: 15, fast: 15, turn: 2.4, acc: 3,   space: 24, coh: 0.5,  amax: 40, rad: 10,
+           st: { idle: 0.2, graze: 0.47, walk: 0.26, rest: 0.07 }, dur: { idle: [1.5, 4], graze: [3, 8], walk: [1.5, 4], rest: [6, 12] }, reach: 70 },
+  pig:   { sp: 13, fast: 13, turn: 2.6, acc: 3,   space: 26, coh: 0,    amax: 35, rad: 11,
+           st: { idle: 0.18, graze: 0.34, walk: 0.24, wallow: 0.17, rest: 0.07 }, dur: { idle: [1.5, 4], graze: [3, 7], walk: [1.5, 4], wallow: [5, 10], rest: [6, 12] }, reach: 90 },
+  horse: { sp: 24, fast: 58, turn: 1.7, acc: 2.4, space: 40, coh: 0.15, amax: 100, rad: 14,
+           st: { idle: 0.25, graze: 0.33, walk: 0.26, trot: 0.13, rest: 0.03 }, dur: { idle: [2, 5], graze: [3, 8], walk: [2, 5], trot: [2, 4], rest: [6, 12] }, reach: 200 },
+  fish:  { sp: 22, fast: 40, turn: 1.8, acc: 2,   space: 18, coh: 0,    amax: 60, rad: 5 },
 };
 const aRand = (a, b) => a + Math.random() * (b - a);
+const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; return d; };
+let animalFx = 0;   /* particles the animals may still start this frame */
 
-/* the area an animal may walk in: inside the fence, clear of the field edge */
-function penBox(f) { return { x0: f.x0 + 10, x1: f.x1 - 10, y0: f.y0 + 8, y1: f.y1 - 8 }; }
-/* the water trough sits on the top edge of cow and sheep pens (same spot as paintPen) */
+/* the area an animal may walk in: inside the fence */
+function penBox(f) { return f._box || (f._box = { x0: f.x0 + 10, x1: f.x1 - 10, y0: f.y0 + 8, y1: f.y1 - 8 }); }
+/* the water trough sits on the top edge of cow, sheep and horse pens (same spot as paintPen) */
 function troughRect(f) {
-  if (f.c.animal !== 'cow' && f.c.animal !== 'sheep' && f.c.animal !== 'horse') return null;
+  if (f._tr !== undefined) return f._tr;
+  const an = f.c.animal;
+  if (an !== 'cow' && an !== 'sheep' && an !== 'horse') return (f._tr = null);
   const tx = f.ent === 'e' ? f.x0 + 10 : f.x1 - 50, ty = f.y0 - 4;
-  return { x0: tx - 4, y0: ty - 2, x1: tx + 44, y1: ty + 14 };
+  return (f._tr = { x0: tx - 4, y0: ty - 2, x1: tx + 44, y1: ty + 14 });
 }
-/* the pond is round: fish stay inside an ellipse that sits within the bank */
+/* a few lush spots per pasture where the herd likes to graze; fixed per pen */
+function grazePatches(f) {
+  if (f._gp) return f._gp;
+  const b = penBox(f), out = [];
+  for (let i = 0; i < 3; i++) out.push({ x: lerp(b.x0 + 30, b.x1 - 30, hash2(f.ch, i, 31)), y: lerp(b.y0 + 30, b.y1 - 20, hash2(f.ch, i, 47)) });
+  return (f._gp = out);
+}
+const pondR = f => f._pr || (f._pr = { rx: (f.x1 - f.x0) / 2 - 20, ry: (f.y1 - f.y0) / 2 - 18 });
 function clampPond(f, a) {
-  const rx = (f.x1 - f.x0) / 2 - 20, ry = (f.y1 - f.y0) / 2 - 18;
-  const dx = (a.x - f.cx) / rx, dy = (a.y - f.cy) / ry, d = Math.hypot(dx, dy);
-  if (d > 1) { a.x = f.cx + dx / d * rx; a.y = f.cy + dy / d * ry; }
+  const r = pondR(f), dx = (a.x - f.cx) / r.rx, dy = (a.y - f.cy) / r.ry, d = Math.hypot(dx, dy);
+  if (d > 1) { a.x = f.cx + dx / d * r.rx; a.y = f.cy + dy / d * r.ry; }
 }
 
-function animalInit(tl, mv) {
-  tl.an = { x: tl.hx, y: tl.hy, vx: 0, vy: 0, face: Math.random() < 0.5 ? 1 : -1, st: 'pause', t: aRand(0, mv.pause[1]),
-    tx: tl.hx, ty: tl.hy, gz: 0, wk: Math.random() * TAU, moving: false };
+function animalInit(tl, kind) {
+  const h = Math.random() * TAU;
+  tl.an = { x: tl.hx, y: tl.hy, h, s: 0, vx: 0, vy: 0, face: Math.cos(h) >= 0 ? 1 : -1, st: 'idle', t: Math.random() * 2,
+    tx: tl.hx, ty: tl.hy, gz: 0, lie: 0, mud: 0, toss: 0, look: 0, lookT: 0, scr: 0, wn: 0, wk: Math.random() * TAU, moving: false, kind };
   return tl.an;
 }
-function pickTarget(f, tl, a, mv) {
-  if (f.c.animal === 'fish') {
-    const rx = (f.x1 - f.x0) / 2 - 22, ry = (f.y1 - f.y0) / 2 - 20, ang = Math.random() * TAU, r = Math.sqrt(Math.random());
-    a.tx = f.cx + Math.cos(ang) * rx * r; a.ty = f.cy + Math.sin(ang) * ry * r;
-    return;
+
+function pickState(sp) {
+  let r = Math.random();
+  for (const k in sp.st) { r -= sp.st[k]; if (r <= 0) return k; }
+  return 'idle';
+}
+/* where the next walk goes: depends on the species and on what the animal is about to do */
+function pickTarget(f, a, sp, herd) {
+  const b = penBox(f);
+  if (a.st === 'wallow') { const m = mudPools(f), p = m[Math.floor(Math.random() * m.length)]; a.tx = p.x + aRand(-p.rx, p.rx) * 0.4; a.ty = p.y + aRand(-p.ry, p.ry) * 0.4; return; }
+  let cx = a.x, cy = a.y, r = sp.reach;
+  if (a.kind === 'cow' || a.kind === 'sheep') {   /* herds drift between grazing patches, staying near each other */
+    const gp = grazePatches(f), p = gp[Math.floor(Math.random() * gp.length)];
+    cx = herd.n > 1 ? lerp(p.x, herd.x, 0.5) : p.x; cy = herd.n > 1 ? lerp(p.y, herd.y, 0.5) : p.y; r = 40;
+  } else if (a.st === 'trot') r = sp.reach * 1.4;
+  for (let k = 0; k < 4; k++) {   /* horses that trot want somewhere well away from where they stand */
+    const ang = Math.random() * TAU, d = Math.sqrt(Math.random()) * r;
+    a.tx = clamp(cx + Math.cos(ang) * d, b.x0 + 6, b.x1 - 6); a.ty = clamp(cy + Math.sin(ang) * d * 0.8, b.y0 + 6, b.y1 - 6);
+    if (a.st !== 'trot' || Math.hypot(a.tx - a.x, a.ty - a.y) > 100) break;
   }
-  const ang = Math.random() * TAU, r = Math.sqrt(Math.random()) * mv.leash;
-  const box = penBox(f);
-  a.tx = clamp(tl.hx + Math.cos(ang) * r, box.x0, box.x1);
-  a.ty = clamp(tl.hy + Math.sin(ang) * r * 0.8, box.y0, box.y1);
 }
 
 function updateAnimals(dt) {
+  animalFx = 6;
   for (const f of W.fields) {
     const kind = f.c.animal;
     if (!kind || !S.ch[f.ch].unlocked) continue;
-    const mv = ANIMAL_MOVE[kind], box = penBox(f), tr = troughRect(f), live = f.tiles.filter(t => t.active);
-    for (const tl of live) stepAnimal(f, tl, mv, box, tr, live, dt);
+    const sp = SPECIES[kind], live = f._live || (f._live = []);
+    live.length = 0;
+    for (const t of f.tiles) if (t.active) live.push(t);
+    if (!live.length) continue;
+    const herd = f._herd || (f._herd = { x: 0, y: 0, n: 0 });   /* the herd's centre, for cohesion */
+    herd.x = 0; herd.y = 0; herd.n = live.length;
+    for (const t of live) { const a = t.an || animalInit(t, kind); herd.x += a.x; herd.y += a.y; }
+    herd.x /= herd.n; herd.y /= herd.n;
+    if (kind === 'fish') for (const t of live) stepFish(f, t, sp, live, dt);
+    else { const box = penBox(f), tr = troughRect(f); for (const t of live) stepAnimal(f, t, sp, box, tr, live, herd, dt); }
   }
 }
 
-function stepAnimal(f, tl, mv, box, tr, live, dt) {
-  const a = tl.an || animalInit(tl, mv);
+function stepAnimal(f, tl, sp, box, tr, live, herd, dt) {
+  const a = tl.an;
   a.t -= dt;
-  if (a.t <= 0) {   /* switch between walking and standing still */
-    if (a.st === 'walk') { a.st = 'pause'; a.t = aRand(mv.pause[0], mv.pause[1]); }
-    else { a.st = 'walk'; pickTarget(f, tl, a, mv); a.t = aRand(mv.walk[0], mv.walk[1]); }
+  if (a.t <= 0) {   /* the next thing to do */
+    a.st = pickState(sp); a.t = aRand(sp.dur[a.st][0], sp.dur[a.st][1]);
+    if (a.st === 'walk' || a.st === 'trot' || a.st === 'wallow') pickTarget(f, a, sp, herd);
+    else { a.tx = a.x; a.ty = a.y; }
   }
-  let dx = 0, dy = 0;
-  if (a.st === 'walk') {
+  const st = a.st, kind = a.kind;
+  /* --- where it wants to go, and how fast --- */
+  let dx = 0, dy = 0, want = 0;
+  if (st === 'walk' || st === 'trot' || (st === 'wallow' && a.lie < 0.5)) {
     const ex = a.tx - a.x, ey = a.ty - a.y, d = Math.hypot(ex, ey);
-    if (d < 3) { a.st = 'pause'; a.t = aRand(mv.pause[0], mv.pause[1]); }
-    else { const k = mv.sp / d; dx = ex * k; dy = ey * k; }
-  }
-  /* keep apart from the neighbours: a soft push that grows the closer they get */
+    if (d > 4) { dx = ex / d; dy = ey / d; want = (st === 'trot' ? sp.fast : sp.sp) * Math.min(1, d / 30 + 0.25); }   /* slows down on arrival */
+    else if (st !== 'wallow') { a.st = 'graze'; a.t = aRand(sp.dur.graze[0], sp.dur.graze[1]); }
+  } else if (st === 'graze' && (kind === 'cow' || kind === 'sheep' || kind === 'horse')) { dx = Math.cos(a.h); dy = Math.sin(a.h); want = sp.sp * 0.12; }   /* crops grass and creeps forward */
+  /* personal space: a push away from close neighbours, stronger the closer they are */
   for (const o of live) {
     if (o === tl) continue;
-    const ox = a.x - o.x, oy = a.y - o.y, d2 = ox * ox + oy * oy;
-    if (d2 < mv.sep * mv.sep && d2 > 1e-4) { const d = Math.sqrt(d2), push = (mv.sep - d) / mv.sep * 60; dx += ox / d * push; dy += oy / d * push; }
+    const ox = a.x - o.x, oy = a.y - o.y, d2 = ox * ox + oy * oy, r = sp.space;
+    if (d2 < r * r && d2 > 1e-4) { const d = Math.sqrt(d2), k = (r - d) / r; dx += ox / d * k * 1.6; dy += oy / d * k * 1.6; if (want < sp.sp * 0.5) want = Math.max(want, sp.sp * 0.5 * k); }
   }
-  /* no two animals may overlap: a hard limit, shared between the pair */
-  const minD = mv.sep * 0.5;
+  /* herd cohesion: cows and sheep drift back toward the herd when they stray */
+  if (sp.coh && herd.n > 2) {
+    const hx = herd.x - a.x, hy = herd.y - a.y, d = Math.hypot(hx, hy), far = 50 + herd.n * 4;
+    if (d > far) { dx += hx / d * sp.coh * Math.min(1, (d - far) / 60); dy += hy / d * sp.coh * Math.min(1, (d - far) / 60); if (want < sp.sp * 0.6 && st !== 'rest') want = sp.sp * 0.6; }
+  }
+  /* the fence: steer away before reaching it */
+  const m = 18;
+  if (a.x < box.x0 + m) dx += (box.x0 + m - a.x) / m * 1.5;
+  if (a.x > box.x1 - m) dx -= (a.x - box.x1 + m) / m * 1.5;
+  if (a.y < box.y0 + m) dy += (box.y0 + m - a.y) / m * 1.5;
+  if (a.y > box.y1 - m) dy -= (a.y - box.y1 + m) / m * 1.5;
+  /* the trough: steer round it */
+  if (tr) {
+    const cx = clamp(a.x, tr.x0, tr.x1), cy = clamp(a.y, tr.y0, tr.y1), ox = a.x - cx, oy = a.y - cy, d = Math.hypot(ox, oy), r = sp.rad + 14;
+    if (d < r && d > 1e-3) { dx += ox / d * (r - d) / r * 2; dy += oy / d * (r - d) / r * 2; }
+  }
+  /* --- turn toward the wish, only so fast; big turns are made almost on the spot --- */
+  const wl = Math.hypot(dx, dy);
+  if (wl > 0.05 && want > 0.5) {
+    const err = angDiff(Math.atan2(dy, dx), a.h), mx = sp.turn * dt;
+    a.h += clamp(err, -mx, mx);
+    want *= Math.max(0.25, Math.cos(Math.min(Math.abs(err), Math.PI / 2)));
+  } else want = 0;
+  if (a.lie > 0.3) want = 0;   /* gets up before walking */
+  /* mud slows everything; pigs love it and get muddy */
+  let inMud = false;
+  if (kind === 'pig') { for (const p of mudPools(f)) if (inEll(a.x, a.y, p, 0)) { inMud = true; break; } }
+  if (inMud) want *= 0.5;
+  /* hens move in quick hops: their speed pulses with each step */
+  if (kind === 'hen' && want > 0) want *= 0.45 + 1.1 * Math.max(0, Math.sin(a.wk * 1.3));
+  a.s += clamp((want - a.s) * Math.min(1, dt * sp.acc), -sp.amax * dt, sp.amax * dt);   /* body mass: no sudden jumps in speed */
+  a.vx = Math.cos(a.h) * a.s; a.vy = Math.sin(a.h) * a.s;
+  a.x += a.vx * dt; a.y += a.vy * dt;
+  /* --- hard limits: no overlap, never through the trough or the fence --- */
+  const minD = sp.space * 0.5;
   for (const o of live) {
     if (o === tl) continue;
     const ox = a.x - o.x, oy = a.y - o.y, d = Math.hypot(ox, oy);
     if (d < minD && d > 1e-3) {
-      const k = (minD - d) / 2 / d, oa = o.an || animalInit(o, mv);
+      const k = (minD - d) / 2 / d, oa = o.an;
       a.x += ox * k; a.y += oy * k; oa.x -= ox * k; oa.y -= oy * k;
       oa.x = clamp(oa.x, box.x0, box.x1); oa.y = clamp(oa.y, box.y0, box.y1); o.x = oa.x; o.y = oa.y;
     }
   }
-  /* smooth acceleration: the animal turns and speeds up gradually instead of snapping */
-  const k = Math.min(1, dt * mv.turn);
-  a.vx += (dx - a.vx) * k; a.vy += (dy - a.vy) * k;
-  a.x += a.vx * dt; a.y += a.vy * dt;
   if (tr) collideCircle(a, 9, [tr]);
-  if (f.c.animal === 'fish') clampPond(f, a);
   a.x = clamp(a.x, box.x0, box.x1); a.y = clamp(a.y, box.y0, box.y1);
-  const sp = Math.hypot(a.vx, a.vy);
-  a.moving = sp > 3;
-  if (a.moving && Math.abs(a.vx) > 2) a.face = a.vx > 0 ? 1 : -1;
-  a.wk += dt * (3 + sp * 0.35);
-  a.gz += ((a.st === 'pause' && !a.moving ? 1 : 0) - a.gz) * Math.min(1, dt * 2);   /* head goes down while grazing */
+  /* --- body language --- */
+  a.moving = a.s > 2.5;
+  const c = Math.cos(a.h);
+  if (Math.abs(c) > 0.25 && (a.moving || a.s > 0.5)) a.face = c > 0 ? 1 : -1;   /* no flicker when walking up or down */
+  a.wk += dt * (2.5 + a.s * (kind === 'horse' ? 0.22 : 0.35));
+  const down = st === 'graze' || (st === 'wallow' && inMud) ? 1 : 0;
+  a.gz += (down - a.gz) * Math.min(1, dt * 2.5);
+  const lie = st === 'rest' || (st === 'wallow' && inMud) ? 1 : 0;
+  a.lie += (lie - a.lie) * Math.min(1, dt * 1.6);
+  if (st === 'idle') { a.lookT -= dt; if (a.lookT <= 0) { a.lookT = aRand(0.8, 2.2); a.look = aRand(-1, 1); } } else a.look *= Math.max(0, 1 - dt * 3);
+  if (kind === 'horse') { if (st === 'idle' && a.toss <= 0 && Math.random() < dt * 0.25) a.toss = 1; a.toss = Math.max(0, a.toss - dt * 1.6); }
+  if (kind === 'hen') {   /* scratch the straw now and then while pecking */
+    if (st === 'graze' && a.scr <= 0 && Math.random() < dt * 0.4) a.scr = 1;
+    if (a.scr > 0) { a.scr = Math.max(0, a.scr - dt * 1.8); if (a.scr > 0.9 && animalFx > 0 && Math.random() < 0.3) { animalFx--; part(a.x - a.face * 6, a.y + 5, { vx: -a.face * rnd(20, 50), vy: rnd(-50, -20), g: 260, life: 0.4, size: 1.4, color: '#c99a4a', gy: a.y + 7, bn: 0.3 }); } }
+  }
+  if (kind === 'pig') {
+    if (inMud) { a.mud = Math.min(1, a.mud + dt * 0.5); if (animalFx > 0 && Math.random() < dt * (a.lie > 0.5 ? 0.9 : 1.8)) { animalFx--; fxRipple(a.x, a.y + 3, true, a.lie > 0.5); } }
+    else a.mud = Math.max(0, a.mud - dt * 0.015);   /* dries off slowly */
+    if (st === 'graze' && animalFx > 0 && Math.random() < dt * 0.5) { animalFx--; part(a.x + a.face * 15, a.y + 3, { vx: a.face * rnd(5, 30), vy: rnd(-40, -15), g: 240, life: 0.4, size: 1.6, color: '#7a5a3a', gy: a.y + 5, bn: 0.2 }); }
+  }
+  tl.x = a.x; tl.y = a.y;
+}
+
+/* fish: always swimming; the heading wanders smoothly, the pond edge bends the path back inside */
+function stepFish(f, tl, sp, live, dt) {
+  const a = tl.an, r = pondR(f);
+  a.wn = clamp(a.wn + (Math.random() - 0.5) * dt * 4, -0.9, 0.9);   /* a slowly changing wish to curve */
+  let turn = a.wn;
+  /* look ahead: if the path would leave the pond, bend toward the middle */
+  const lx = a.x + Math.cos(a.h) * 34, ly = a.y + Math.sin(a.h) * 34, q = Math.hypot((lx - f.cx) / r.rx, (ly - f.cy) / r.ry);
+  if (q > 0.82) { const err = angDiff(Math.atan2(f.cy - a.y, f.cx - a.x), a.h); turn = Math.sign(err) * Math.min(1, (q - 0.82) * 4 + 0.5); }
+  /* keep a little space from the other fish */
+  for (const o of live) {
+    if (o === tl) continue;
+    const ox = a.x - o.x, oy = a.y - o.y, d2 = ox * ox + oy * oy;
+    if (d2 < sp.space * sp.space && d2 > 1e-4) turn += angDiff(Math.atan2(oy, ox), a.h) > 0 ? 0.4 : -0.4;
+  }
+  a.h += clamp(turn, -1, 1) * sp.turn * dt;
+  /* strokes and glides: speed swells and fades */
+  a.t -= dt;
+  if (a.t <= 0) { a.t = aRand(1, 3); a.st = Math.random() < 0.25 ? 'dart' : 'swim'; }
+  const want = a.st === 'dart' ? sp.fast : sp.sp * (0.45 + 0.55 * Math.max(0, Math.sin(a.wk * 0.5)));
+  a.s += clamp((want - a.s) * Math.min(1, dt * sp.acc), -sp.amax * dt, sp.amax * dt);
+  a.vx = Math.cos(a.h) * a.s; a.vy = Math.sin(a.h) * a.s;
+  a.x += a.vx * dt; a.y += a.vy * dt;
+  const minD = sp.space * 0.5;   /* never on top of each other */
+  for (const o of live) {
+    if (o === tl) continue;
+    const ox = a.x - o.x, oy = a.y - o.y, d = Math.hypot(ox, oy);
+    if (d < minD && d > 1e-3) { const k = (minD - d) / 2 / d, oa = o.an; a.x += ox * k; a.y += oy * k; oa.x -= ox * k; oa.y -= oy * k; clampPond(f, oa); o.x = oa.x; o.y = oa.y; }
+    else if (d <= 1e-3) { a.x += minD * 0.5; }
+  }
+  clampPond(f, a);
+  a.wk += dt * (3 + a.s * 0.2); a.moving = true;
+  a.face = Math.cos(a.h) >= 0 ? 1 : -1;
+  if (animalFx > 0 && a.st === 'dart' && Math.random() < dt * 0.8) { animalFx--; fxRipple(a.x, a.y - 4, false, false); }
   tl.x = a.x; tl.y = a.y;
 }
 
@@ -3833,11 +4051,17 @@ function drawHen(c, g, t, ph, a) {
   ell(c, 0, 2, 15, 5.5, '#b8873e'); ell(c, 0, 1, 12, 3.8, '#e2bb6a');
   c.strokeStyle = '#c99a4a'; c.lineWidth = 1; for (let k = -2; k <= 2; k++) { c.beginPath(); c.moveTo(k * 5 - 3, 2); c.lineTo(k * 5 + 3, 0); c.stroke(); }
   if (g >= 1) { ell(c, -10.5, -1, 3.3, 4.2, '#fff7ea'); ell(c, -11.3, -2.3, 1, 1.4, 'rgba(255,255,255,.9)'); ell(c, 10.5, 0, 3, 3.9, brown ? '#f3e2c4' : '#efd7b2'); }
-  c.save(); c.scale(f, 1);
+  const lie = a ? a.lie : 0, scr = a ? a.scr : 0;
+  c.save(); c.scale(f, 1); c.translate(0, lie * 3);
+  if (lie < 0.8) {   /* thin legs; one kicks back while scratching */
+    c.strokeStyle = '#e0952a'; c.lineWidth = 1.3; c.beginPath();
+    const kick = Math.sin(scr * Math.PI) * 5, lh = 4 * (1 - lie);
+    c.moveTo(-2, -2); c.lineTo(-2 - kick, -2 + lh); c.moveTo(2, -2); c.lineTo(2 + (mv ? Math.sin(wk * 2) * 1.5 : 0), -2 + lh); c.stroke();
+  }
   c.fillStyle = wing; c.beginPath(); c.moveTo(-8, -9 + bob); c.lineTo(-14, -18 + bob + flap); c.lineTo(-11, -7 + bob); c.closePath(); c.fill();
   ell(c, 0, -7 + bob, 10, 7.6, body);
   ell(c, -1, -6.5 + bob, 5.8, 4, wing);
-  const hx = 7 + peck * 2, hy = -14 + bob + peck * 7;
+  const hx = 7 + peck * 2 + (a ? a.look : 0) * 1.5, hy = -14 + bob + peck * 7;
   circ(c, hx, hy, 4.6, body);
   circ(c, hx - 1, hy - 5, 1.8, '#e2342b'); circ(c, hx + 1.4, hy - 5.3, 1.6, '#e2342b');
   c.fillStyle = '#f2a516'; c.beginPath(); c.moveTo(hx + 4, hy - 1); c.lineTo(hx + 8, hy + 0.5); c.lineTo(hx + 4, hy + 1.6); c.closePath(); c.fill();
@@ -3851,17 +4075,20 @@ function drawCow(c, g, t, ph, a) {
     c.fillStyle = '#aeb7bf'; rr(c, -f * 15 - 4, -9, 8, 11, 2); c.fill(); c.fillStyle = '#d5dce2'; rr(c, -f * 15 - 4, -9, 3, 11, 1.5); c.fill();
     ell(c, -f * 15, -9.5, 4, 1.6, '#fff'); c.fillStyle = '#8a949d'; c.fillRect(-f * 15 - 2.5, -13, 5, 2.4);
   }
+  const lie = a ? a.lie : 0, look = a ? a.look : 0;
   c.save(); c.scale(f * 0.92, 0.92);
-  ell(c, 0, 1, 15, 3.6, 'rgba(0,0,0,.14)');
+  ell(c, 0, 1, 15 + lie * 3, 3.6, 'rgba(0,0,0,.14)');
+  c.translate(0, lie * 5);   /* lying down: the body sinks and the legs fold under */
   c.fillStyle = '#4a3f3a';
-  for (const [lx, s] of [[-9, 1], [-5, -1], [5, -1], [9, 1]]) c.fillRect(lx - 1.4, -6 + sw * s * 0.9, 2.8, 7);
+  if (lie < 0.9) for (const [lx, s] of [[-9, 1], [-5, -1], [5, -1], [9, 1]]) c.fillRect(lx - 1.4, -6 + sw * s * 0.9, 2.8, 7 * (1 - lie));
   c.strokeStyle = '#4a3f3a'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(-13, -12); c.quadraticCurveTo(-16, -6, -15 + tail * 0.3, -2); c.stroke(); circ(c, -15 + tail * 0.3, -2, 1.5, '#4a3f3a');
   ell(c, 0, -11, 14, 7.6, '#fbfaf7');
   c.save(); c.beginPath(); c.ellipse(0, -11, 14, 7.6, 0, 0, TAU); c.clip();
   ell(c, -6, -14, 4.6, 3.6, '#2f2a28'); ell(c, 4, -8, 3.8, 3, '#2f2a28'); ell(c, 9, -15, 2.6, 2.2, '#2f2a28');
   c.restore();
   ell(c, 2, -4.6, 3, 1.8, '#f4a6b6');
-  const hy = -14 + graze * 8;
+  const hy = -14 + graze * 8 - look * 1.2;
+  c.translate(look * 1.5, 0);
   c.fillStyle = '#fbfaf7'; rr(c, 10, hy - 5, 9, 10, 4); c.fill();
   ell(c, 18, hy + 3.5, 4.2, 3.2, '#f4a6b6'); circ(c, 17, hy + 3.3, 0.7, '#a85a6a'); circ(c, 19.6, hy + 3.3, 0.7, '#a85a6a');
   circ(c, 15, hy - 0.8, 1, '#2b2420');
@@ -3870,13 +4097,15 @@ function drawCow(c, g, t, ph, a) {
 }
 function drawSheep(c, g, t, ph, a) {
   const f = a ? a.face : (Math.sin(ph * 9) > 0 ? 1 : -1), fl = 0.62 + 0.38 * g, bob = Math.sin(t * 2 + ph) * 0.5 + (a && a.moving ? Math.abs(Math.sin(a.wk)) * 1.3 : 0), wc = g >= 1 ? '#ffffff' : '#efebe2', ws = g >= 1 ? '#e7e3f0' : '#dcd6c8';
+  const lie = a ? a.lie : 0, sw = a && a.moving ? Math.sin(a.wk) : 0;
   c.save(); c.scale(f, 1);
-  ell(c, 0, 1, 12, 3.2, 'rgba(0,0,0,.13)');
-  c.fillStyle = '#3d3838'; for (const lx of [-6, -3, 3, 6]) c.fillRect(lx - 1.2, -5, 2.4, 6);
+  ell(c, 0, 1, 12 + lie * 2, 3.2, 'rgba(0,0,0,.13)');
+  c.translate(0, lie * 4);
+  c.fillStyle = '#3d3838'; if (lie < 0.9) for (const [lx, s2] of [[-6, 1], [-3, -1], [3, -1], [6, 1]]) c.fillRect(lx - 1.2, -5 + sw * s2 * 0.7, 2.4, 6 * (1 - lie));
   const puffs = [[-8, -9], [-4, -14], [2, -15], [7, -11], [5, -6], [-2, -5], [-8, -5], [0, -10]];
   for (const [px, py] of puffs) circ(c, px * fl, py * fl - 1 + bob, 5.4 * fl, ws);
   for (const [px, py] of puffs) circ(c, px * fl - 0.6, py * fl - 2 + bob, 4.6 * fl, wc);
-  const hx = 10 * fl + 2, hy = -11 * fl + bob;
+  const hx = 10 * fl + 2 + (a ? a.look : 0) * 1.2, hy = -11 * fl + bob + (a ? a.gz : 0) * 4;
   ell(c, hx, hy, 4, 4.8, '#3d3838'); ell(c, hx - 3.4, hy - 2.6, 2.6, 1.4, '#3d3838');
   circ(c, hx + 1.4, hy - 1, 0.9, '#fff'); circ(c, hx - 1.4, hy - 4.6, 2.6 * fl, wc);
   c.restore();
@@ -3886,7 +4115,8 @@ function drawFish(c, g, t, ph, a) {   /* the fish swims where its animal state p
   const rp = (t * 0.5 + ph) % 1;
   c.strokeStyle = 'rgba(255,255,255,' + (0.35 * (1 - rp)) + ')'; c.lineWidth = 1.2; c.beginPath(); c.ellipse(0, -6, 4 + rp * 12, (4 + rp * 12) * 0.4, 0, 0, TAU); c.stroke();
   const col = (ph * 5) % 1 > 0.5 ? '#ff8a3d' : '#f2c230';
-  c.save(); c.globalAlpha = 0.55; c.translate(0, -6); c.scale(dir, 1); c.rotate(sway * 0.04);
+  c.save(); c.globalAlpha = 0.55; c.translate(0, -6);
+  if (a) { c.scale(1, 0.7); c.rotate(a.h + sway * 0.06); } else { c.scale(dir, 1); c.rotate(sway * 0.04); }   /* swims along its heading, seen from above */
   ell(c, 0, 0, 6, 2.8, col); c.fillStyle = col; c.beginPath(); c.moveTo(-5, 0); c.lineTo(-9.5, -3 + sway * 0.6); c.lineTo(-9.5, 3 + sway * 0.6); c.closePath(); c.fill();
   c.restore();
   if (g >= 1) {   /* ready: a fish leaps out of the water now and then */
@@ -3904,11 +4134,19 @@ function drawPig(c, g, t, ph, a) {
   const f = a ? a.face : (Math.sin(ph * 9) > 0 ? 1 : -1), gz = a ? a.gz : 0, wk = a ? a.wk : 0, mv = !!(a && a.moving);
   const col = (ph * 3) % 1 > 0.5 ? '#f2a7b5' : '#e8939f', dark = '#c96f7c', sw = mv ? Math.sin(wk) * 1.1 : 0, wig = Math.sin(t * 4 + ph) * 0.7;
   const hy = -9 + gz * 4;   /* the head goes down to root in the mud */
+  const lie = a ? a.lie : 0, mud = a ? a.mud : 0;
   c.save(); c.scale(f, 1);
-  ell(c, 0, 1, 14, 3.4, 'rgba(0,0,0,.14)');
-  c.fillStyle = dark; for (const [lx, s2] of [[-8, 1], [-4, -1], [4, -1], [8, 1]]) c.fillRect(lx - 1.5, -5 + sw * s2 * 0.8, 3, 5);
+  ell(c, 0, 1, 14 + lie * 2, 3.4, 'rgba(0,0,0,.14)');
+  c.translate(0, lie * 4);
+  if (lie > 0.5 && gz > 0.5) c.rotate(Math.sin(t * 1.6 + ph) * 0.18 * lie);   /* rolls in the mud */
+  c.fillStyle = dark; if (lie < 0.9) for (const [lx, s2] of [[-8, 1], [-4, -1], [4, -1], [8, 1]]) c.fillRect(lx - 1.5, -5 + sw * s2 * 0.8, 3, 5 * (1 - lie));
   c.strokeStyle = '#d6808f'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(-12, -9); c.quadraticCurveTo(-17, -12, -15 + wig, -7); c.stroke();
   ell(c, 0, -8, 13, 8, col); ell(c, 0, -5, 9, 3.2, 'rgba(255,255,255,.18)');
+  if (mud > 0.05) {   /* mud patches that dry off over time */
+    c.globalAlpha = mud * 0.85;
+    ell(c, -5, -4, 7, 3.6, '#6b4a2c'); ell(c, 5, -7, 4, 3, '#6b4a2c'); ell(c, -2, -11, 3, 2, '#7a5634');
+    c.globalAlpha = 1;
+  }
   c.fillStyle = '#d97f8e'; c.beginPath(); c.moveTo(8, hy - 4); c.lineTo(6, hy - 10); c.lineTo(13, hy - 5); c.closePath(); c.fill();
   ell(c, 11, hy, 6.4, 5.6, col);
   ell(c, 17, hy + 1.2, 3, 2.6, '#f4b9c3'); circ(c, 16.4, hy + 1, 0.6, '#b0606e'); circ(c, 17.8, hy + 1, 0.6, '#b0606e');
@@ -3918,22 +4156,28 @@ function drawPig(c, g, t, ph, a) {
 function drawHorse(c, g, t, ph, a) {
   const f = a ? a.face : (Math.sin(ph * 7) > 0 ? 1 : -1), gz = a ? a.gz : 0, wk = a ? a.wk : 0, mv = !!(a && a.moving);
   const body = ['#8b5a2b', '#5b3a1e', '#b9895a'][Math.floor((((ph % TAU) + TAU) % TAU) / TAU * 3) % 3], dark = '#3b2716';
-  const sw = mv ? Math.sin(wk) * 2.2 : 0, tail = Math.sin(t * 2 + ph) * 1.5;
-  const hx = 13, hy = -24 + gz * 9;   /* grazing lowers the head */
+  const lie = a ? a.lie : 0, toss = a ? Math.sin((a.toss || 0) * Math.PI) : 0, fast = a ? Math.min(1, a.s / 40) : 0;
+  const sw = mv ? Math.sin(wk) * (2.2 + fast * 2.6) : 0, tail = Math.sin(t * 2 + ph) * 1.5 + fast * 3;   /* trotting: longer strides, tail streams out */
+  const hx = 13 + (a ? a.look : 0) * 1.5, hy = -24 + gz * 9 - toss * 6 + fast * 2;   /* grazing lowers the head; a toss flicks it up */
   c.save(); c.scale(f, 1);
-  ell(c, 0, 1, 17, 3.8, 'rgba(0,0,0,.14)');
-  c.fillStyle = dark; for (const [lx, s2] of [[-10, 1], [-5, -1], [6, -1], [11, 1]]) c.fillRect(lx - 1.4, -8 + sw * s2 * 0.8, 2.8, 9);
-  c.strokeStyle = dark; c.lineWidth = 2; c.beginPath(); c.moveTo(-14, -15); c.quadraticCurveTo(-21, -9 + tail, -18, -1); c.stroke();
+  ell(c, 0, 1, 17 + lie * 3, 3.8, 'rgba(0,0,0,.14)');
+  c.translate(0, lie * 7 - (mv ? Math.abs(Math.sin(wk)) * fast * 2 : 0));
+  c.fillStyle = dark; if (lie < 0.9) for (const [lx, s2] of [[-10, 1], [-5, -1], [6, -1], [11, 1]]) c.fillRect(lx - 1.4 + sw * s2 * 0.5, -8 + sw * s2 * 0.4, 2.8, 9 * (1 - lie));
+  c.strokeStyle = dark; c.lineWidth = 2; c.beginPath(); c.moveTo(-14, -15); c.quadraticCurveTo(-21 - fast * 3, -9 + tail * 0.6 - fast * 4, -18 - fast * 5, -1 - fast * 6); c.stroke();
   ell(c, 0, -13, 15, 8, body);
   c.strokeStyle = body; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(8, -18); c.lineTo(hx, hy + 2); c.stroke();
-  c.strokeStyle = dark; c.lineWidth = 2.4; c.beginPath(); c.moveTo(9, -20); c.lineTo(hx - 2, hy - 4); c.stroke();   /* mane */
+  c.strokeStyle = dark; c.lineWidth = 2.4; c.beginPath(); c.moveTo(9, -20); c.quadraticCurveTo((9 + hx) / 2 - 2 - toss * 3, (hy - 20) / 2 - 3 - toss * 2, hx - 2, hy - 4); c.stroke();   /* mane */
   ell(c, hx + 1, hy, 3.8, 6.2, body); ell(c, hx + 3.4, hy + 5.5, 2.8, 2.6, body);
   c.fillStyle = dark; c.beginPath(); c.moveTo(hx - 2, hy - 6); c.lineTo(hx - 3, hy - 9); c.lineTo(hx + 1, hy - 6.4); c.closePath(); c.fill();
   circ(c, hx + 1.4, hy - 2, 0.9, '#1d1714');
   c.restore();
 }
 function drawAnimal(c, kind, g, t, ph, a) {
-  const lift = a && a.moving && kind !== 'fish' ? Math.abs(Math.sin(a.wk)) * (kind === 'egg' ? 1.4 : 0.6) : 0;   /* a little hop on each step */
+  const lift = a && a.moving && kind !== 'fish' ? Math.abs(Math.sin(a.wk)) * (kind === 'egg' ? 2.2 : 0.6) : 0;   /* a little hop on each step; hens really hop */
+  if (a && a.st === 'rest' && a.lie > 0.85) {   /* dozing */
+    const k = (t * 0.6 + ph) % 1; c.save(); c.globalAlpha = 1 - k; c.fillStyle = '#fff'; c.font = 'bold ' + (7 + k * 4) + 'px system-ui'; c.textAlign = 'center';
+    c.fillText('z', 6 + k * 6, -20 - k * 12); c.restore();
+  }
   c.save(); c.translate(0, -lift);
   if (kind === 'egg') drawHen(c, g, t, ph, a);
   else if (kind === 'milk') drawCow(c, g, t, ph, a);
@@ -3970,8 +4214,8 @@ function paintPen(c, f, pad) {
   const vg = c.createRadialGradient(f.cx, f.cy, Math.min(w, h) * 0.35, f.cx, f.cy, Math.max(w, h) * 0.62);   /* soft shade toward the fence: depth without extra draw calls */
   vg.addColorStop(0, 'rgba(40,30,10,0)'); vg.addColorStop(1, hen ? 'rgba(60,35,10,.26)' : 'rgba(20,50,10,.22)');
   c.fillStyle = vg; rr(c, f.x0 - pad, f.y0 - pad, w + pad * 2, h + pad * 2, 14); c.fill();
-  if (pig) for (const [mx, my, mr] of [[-0.45, 0.3, 26], [0.25, -0.3, 22], [0.5, 0.35, 16]]) {   /* mud pools */
-    const x = f.cx + mx * (f.x1 - f.x0) / 2, y = f.cy + my * (f.y1 - f.y0) / 2;
+  if (pig) for (const m of mudPools(f)) {   /* mud pools (05_physics.js knows where they are) */
+    const x = m.x, y = m.y, mr = m.rx;
     ell(c, x + 2, y + 3, mr + 3, mr * 0.55 + 2, 'rgba(60,40,20,.3)'); ell(c, x, y, mr, mr * 0.55, '#5c4128'); ell(c, x - 3, y - 2, mr * 0.6, mr * 0.28, 'rgba(120,90,60,.6)');
   }
   if (an === 'cow' || an === 'sheep' || an === 'horse') {   /* a water trough in the pen */
@@ -4039,6 +4283,7 @@ function drawCrop(c, kind, x, y, g, t, ph, pop, shake, an) {
     if (g >= 1 && Math.sin(t * 3 + ph * 5) > 0.94) { c.fillStyle = 'rgba(255,255,255,.95)'; star(c, 8 + Math.sin(ph) * 5, -22, 3.6, t * 2); c.fill(); }
     c.restore(); return;
   }
+  if (shake > 0) { const k = shake / 0.25, sq = Math.sin((1 - k) * 22) * k * 0.32; c.scale(1 - sq * 0.5, 1 + sq); }   /* the cut stump springs back */
   if (g < 0.12) {
     circ(c, -5, -1, 2.1, '#6dc24b'); circ(c, 0, -2, 2.4, '#7ad352'); circ(c, 5, -1, 2.1, '#6dc24b');
   } else if (kind === 'wheat') {
@@ -4397,10 +4642,15 @@ function drawPerson(c, a, o) {
 }
 function drawSlash(c, a) {
   if (a.swing <= 0.03) return;
-  const R = Math.min(pHRad() * 0.75, 70) + 8, ang = (1 - a.swing) * 7 + a.walk;
-  c.save(); c.globalAlpha = a.swing * 0.75; c.strokeStyle = '#fff'; c.lineWidth = 3.5; c.lineCap = 'round';
-  c.beginPath(); c.arc(a.x, a.y - 8, R, ang, ang + 1.5); c.stroke();
-  c.globalAlpha = a.swing * 0.35; c.beginPath(); c.arc(a.x, a.y - 8, R * 0.8, ang + 0.5, ang + 1.7); c.stroke();
+  /* a crescent swept from behind to in front of what was cut: fast at first, easing out */
+  const R = Math.min(pHRad() * 0.75, 70) + 8, base = a.sdir !== undefined ? a.sdir : (a.face > 0 ? 0 : Math.PI);
+  const e = 1 - a.swing * a.swing * a.swing, a0 = base - 1.3, tip = a0 + e * 2.6, tail = Math.max(a0, tip - 1.3);
+  const cx = a.x, cy = a.y - 8;
+  c.save(); c.globalAlpha = a.swing * 0.55; c.fillStyle = '#fff';
+  c.beginPath(); c.arc(cx, cy, R, tail, tip); c.arc(cx, cy, R * 0.72, tip, tail, true); c.closePath(); c.fill();
+  c.globalAlpha = a.swing; c.strokeStyle = '#fff'; c.lineWidth = 2.5; c.lineCap = 'round';
+  c.beginPath(); c.arc(cx, cy, R, Math.max(a0, tip - 0.5), tip); c.stroke();
+  circ(c, cx + Math.cos(tip) * R, cy + Math.sin(tip) * R, 2.6, 'rgba(255,255,230,.95)');   /* the blade tip */
   c.restore();
 }
 
@@ -4421,10 +4671,11 @@ function drawTree(c, tr) {
 }
 const CRATE_COL = { speed: '#47a7ff', income: '#ffc72c', grow: '#38c26b', work: '#a56cf0', cash: '#ff8a3d' };
 function drawCrate(c, cr) {
-  const bob = Math.sin(cr.t * 3) * 4, pulse = 1 + Math.sin(cr.t * 6) * 0.05, col = CRATE_COL[cr.type] || '#ffc72c';
-  const blink = cr.life < 6 && Math.floor(cr.t * 6) % 2 === 0;
-  shadow(c, cr.x, cr.y + 2, 15, 5, 0.25);
-  c.save(); c.translate(cr.x, cr.y - 16 + bob); c.scale(pulse, pulse);
+  const z = cr.z || 0, sq = cr.sq || 0, landed = z <= 0 && !cr.vz;
+  const bob = landed ? Math.sin(cr.t * 3) * 4 : 0, pulse = 1 + Math.sin(cr.t * 6) * 0.05, col = CRATE_COL[cr.type] || '#ffc72c';
+  const blink = cr.life < 6 && Math.floor(cr.t * 6) % 2 === 0, ss = 1 / (1 + z / 70);
+  shadow(c, cr.x, cr.y + 2, 15 * ss, 5 * ss, 0.25 * ss);   /* the shadow shrinks while the crate is up in the air */
+  c.save(); c.translate(cr.x, cr.y - 16 + bob - z); c.scale(pulse * (1 + sq * 0.28), pulse * (1 - sq * 0.28));
   if (blink) c.globalAlpha = 0.45;
   c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 3; c.beginPath(); c.arc(0, 4, 22 + Math.sin(cr.t * 4) * 2, 0, TAU); c.stroke();
   c.fillStyle = col; rr(c, -13, -10, 26, 24, 5); c.fill();
@@ -4638,6 +4889,8 @@ function drawFx(c) {
     c.globalAlpha = Math.max(0, al);
     if (p.kind === 'conf') { c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.fillStyle = p.color; c.fillRect(-p.size, -p.size * 0.5, p.size * 2, p.size); c.restore(); }
     else if (p.kind === 'heart') { c.fillStyle = p.color; const s = p.size; c.beginPath(); c.moveTo(p.x, p.y + s * 0.9); c.bezierCurveTo(p.x - s * 1.6, p.y - s * 0.2, p.x - s * 0.8, p.y - s * 1.3, p.x, p.y - s * 0.4); c.bezierCurveTo(p.x + s * 0.8, p.y - s * 1.3, p.x + s * 1.6, p.y - s * 0.2, p.x, p.y + s * 0.9); c.fill(); }
+    else if (p.kind === 'ring') { c.strokeStyle = p.color; c.lineWidth = 1.4; c.beginPath(); c.ellipse(p.x, p.y, p.size, p.size * 0.42, 0, 0, TAU); c.stroke(); }
+    else if (p.kind === 'stalk') { c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.fillStyle = p.color; c.fillRect(-p.size, -0.9, p.size * 2, 1.8); c.restore(); }
     else { circ(c, p.x, p.y, p.size, p.color); }
   }
   c.globalAlpha = 1;
@@ -7011,7 +7264,7 @@ window.addEventListener('pagehide', () => { saveGame(); cloudPush(true); boardPu
 if (/[?&]debug/.test(location.search)) {
   window.__g = {
     get S() { return S; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval, drawItem, drawPerson, syncWorkers, GFX, GB, EV, evTick, openEvent, allProcs, notifPlan, notifSchedule, notifClear, giftTime, notifAsk, Sfx, pSpeed, pCap, cSpeed, cCap, wSpeed, wCap, openAch, achCheck, achCount, achAllDone, buzz, Cloud, Board, cloudInit, openBoard, xferMake, xferAsk, cleanName, openDaily, dailyState, dq, claimDaily, claimQuest, dayKey,
-    update, updateAnimals, troughRect, cam, worldToScreen, onWorldTap, openMini, miniFinish, miniClose, MINI, MG, REGIONS, regionNow, regionGoal, ltMake, ltInfo, ltTick, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
+    update, updateAnimals, troughRect, surfaceAt, slideCollide, mudPools, SPECIES, spawnCrate, cam, worldToScreen, onWorldTap, openMini, miniFinish, miniClose, MINI, MG, REGIONS, regionNow, regionGoal, ltMake, ltInfo, ltTick, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
     saveGame, setShop, sinkFor, pCap, wCap, priceMult, applyBoost, spawnCrate, openMenu, openPrestige, applyOffline,
     setPaused: v => { paused = v; }, setRunning: v => { running = v; },
     addXP, xpNeed, lvMult, lvTitle, ltMake, ltInfo, lvSeed, lvCard, openLevel, goalInfo,

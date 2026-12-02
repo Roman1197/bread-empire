@@ -9,7 +9,7 @@ const GAME = { crateT: 45, goalT: 0 };
 /* ---------- effects ---------- */
 function part(x, y, o) {
   if (FX.parts.length > 700) return;
-  const p = { x, y, vx: 0, vy: 0, g: 0, life: 0.6, age: 0, size: 3, color: '#fff', kind: 'dot', rot: 0, vr: 0, grow: 0 };
+  const p = { x, y, vx: 0, vy: 0, g: 0, life: 0.6, age: 0, size: 3, color: '#fff', kind: 'dot', rot: 0, vr: 0, grow: 0, gy: 1e9, bn: 0 };   /* gy, bn: ground line and bounce (05_physics.js) */
   for (const k in o) p[k] = o[k];
   FX.parts.push(p);
 }
@@ -172,7 +172,9 @@ function harvest(a, f, t) {
   t.g = 0; t.shake = 0.25;
   S.stats.harvested++; dq('harvest', 1);
   giveItem(a, f.c.crop, t.x, t.y);
-  for (let i = 0; i < 4; i++) part(t.x, t.y, { vx: rnd(-55, 55), vy: rnd(-95, -35), g: 280, life: rnd(0.35, 0.6), size: rnd(2, 3.6), color: i % 2 ? f.c.col : '#fff6c0' });
+  if (f.c.animal) { for (let i = 0; i < 4; i++) part(t.x, t.y - 6, { vx: rnd(-55, 55), vy: rnd(-95, -35), g: 280, life: rnd(0.35, 0.6), size: rnd(2, 3.6), color: i % 2 ? f.c.col : '#fff6c0' }); return; }
+  /* cut stalks fly up, land and bounce on the bed */
+  for (let i = 0; i < 5; i++) part(t.x + rnd(-4, 4), t.y, { kind: 'stalk', vx: rnd(-60, 60), vy: rnd(-130, -60), g: 420, life: rnd(0.7, 1), size: rnd(3, 5), rot: rnd(TAU), vr: rnd(-14, 14), color: i % 2 ? f.c.col : '#d9b44a', gy: t.y + 6 + rnd(-3, 3), bn: 0.42 });
 }
 
 function updateFields(dt) {
@@ -308,19 +310,26 @@ function walkTo(a, tx, ty, spd, dt) {
 }
 
 function updatePlayer(dt) {
-  const spd = pSpeed(), acc = 1 - Math.exp(-dt * 14);
-  P.vx += (inp.x * spd - P.vx) * acc;
-  P.vy += (inp.y * spd - P.vy) * acc;
+  /* inertia and friction depend on the ground (05_physics.js); turning round is always quick so the controls stay crisp */
+  const sf = surfaceAt(P.x, P.y), spd = pSpeed() * sf.sp, tx = inp.x * spd, ty = inp.y * spd, has = inp.x !== 0 || inp.y !== 0;
+  let rate = has ? sf.acc : sf.dec;
+  if (has && P.vx * tx + P.vy * ty < 0) rate *= 1.8;
+  const acc = 1 - Math.exp(-dt * rate);
+  P.vx += (tx - P.vx) * acc;
+  P.vy += (ty - P.vy) * acc;
+  if (!has && P.vx * P.vx + P.vy * P.vy < 4) { P.vx = 0; P.vy = 0; }
   P.x += P.vx * dt; P.y += P.vy * dt;
-  collideCircle(P, 11, OBST);
-  P.x = clamp(P.x, WORLD.x0 + 14, WORLD.x1 - 14);
-  P.y = clamp(P.y, WORLD.y0 + 14, WORLD.y1 - 14);
+  slideCollide(P, 11, OBST);
+  if (P.x < WORLD.x0 + 14 || P.x > WORLD.x1 - 14) { P.x = clamp(P.x, WORLD.x0 + 14, WORLD.x1 - 14); P.vx = 0; }
+  if (P.y < WORLD.y0 + 14 || P.y > WORLD.y1 - 14) { P.y = clamp(P.y, WORLD.y0 + 14, WORLD.y1 - 14); P.vy = 0; }
+  P.surf = sf.id;
   const sp = Math.hypot(P.vx, P.vy);
+  if ((sf.id === 'water' || sf.id === 'mud') && sp > 20) { P.rip = (P.rip || 0) - dt; if (P.rip <= 0) { P.rip = sf.id === 'mud' ? 0.22 : 0.16; fxRipple(P.x, P.y + 2, sf.id === 'mud', false); } }
   if (sp > 10) {
     P.walk += dt * sp * 0.055;
     if (Math.abs(P.vx) > 8) P.face = P.vx > 0 ? 1 : -1;
     P.dust -= dt;
-    if (P.dust <= 0 && sp > 60) {
+    if (P.dust <= 0 && sp > 60 && sf.id !== 'water' && sf.id !== 'mud') {
       P.dust = 0.11;
       part(P.x - P.vx * 0.04, P.y, { vx: rnd(-10, 10), vy: rnd(-12, -4), life: 0.4, size: rnd(2.5, 4.5), color: 'rgba(120,90,50,.4)', kind: 'smoke', grow: 8 });
     }
@@ -333,6 +342,7 @@ function updatePlayer(dt) {
     const hit = findRipe(P.x, P.y, pHRad(), null);
     if (hit) {
       harvest(P, hit.f, hit.t);
+      P.sdir = Math.atan2(hit.t.y - P.y, hit.t.x - P.x);   /* the scythe sweeps toward what it cut */
       P.hcd = pHInt(); P.swing = 1; P.comboT = 0.7; P.combo = Math.min(P.combo + 1, 12);
       Sfx.play('pop', 1 + P.combo * 0.04);
     }
@@ -690,7 +700,7 @@ function spawnCrate() {
     const a = rnd(TAU), d = rnd(130, 280);
     const x = clamp(P.x + Math.cos(a) * d, WORLD.x0 + 40, WORLD.x1 - 40), y = clamp(P.y + Math.sin(a) * d, WORLD.y0 + 40, WORLD.y1 - 40);
     if (insideRects(x, y, rects, 34) || nearPads(x, y)) continue;
-    W.crates.push({ id: nextId++, x, y, life: 30, type: types[rndi(0, types.length - 1)], t: 0 });
+    const cr = { id: nextId++, x, y, life: 30, type: types[rndi(0, types.length - 1)], t: 0 }; crateDrop(cr); W.crates.push(cr);
     toast(L('Упал бонус-ящик! Беги за ним'), 'bonus');
     Sfx.play('whoosh');
     return;
@@ -723,6 +733,7 @@ function updateCrates(dt) {
   }
   for (let i = W.crates.length - 1; i >= 0; i--) {
     const c = W.crates[i];
+    updateCrateFall(c, dt);
     c.t += dt; c.life -= dt;
     if (dist(P.x, P.y, c.x, c.y) < 30) { applyBoost(c.type); W.crates.splice(i, 1); continue; }
     if (c.life <= 0) W.crates.splice(i, 1);
@@ -747,6 +758,7 @@ function updateFx(dt) {
     p.age += dt;
     if (p.age >= p.life) { FX.parts[i] = FX.parts[FX.parts.length - 1]; FX.parts.pop(); continue; }
     p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; p.size += p.grow * dt;
+    if (p.y > p.gy && p.vy > 0) { p.y = p.gy; p.vy *= -p.bn; p.vx *= 0.55; p.vr *= 0.5; if (p.vy > -12) { p.vy = 0; p.g = 0; p.vx = 0; p.vr = 0; } }   /* lands and bounces */
   }
   for (let i = FX.texts.length - 1; i >= 0; i--) {
     const t = FX.texts[i];

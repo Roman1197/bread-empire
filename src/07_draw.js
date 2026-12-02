@@ -273,11 +273,17 @@ function drawHen(c, g, t, ph, a) {
   ell(c, 0, 2, 15, 5.5, '#b8873e'); ell(c, 0, 1, 12, 3.8, '#e2bb6a');
   c.strokeStyle = '#c99a4a'; c.lineWidth = 1; for (let k = -2; k <= 2; k++) { c.beginPath(); c.moveTo(k * 5 - 3, 2); c.lineTo(k * 5 + 3, 0); c.stroke(); }
   if (g >= 1) { ell(c, -10.5, -1, 3.3, 4.2, '#fff7ea'); ell(c, -11.3, -2.3, 1, 1.4, 'rgba(255,255,255,.9)'); ell(c, 10.5, 0, 3, 3.9, brown ? '#f3e2c4' : '#efd7b2'); }
-  c.save(); c.scale(f, 1);
+  const lie = a ? a.lie : 0, scr = a ? a.scr : 0;
+  c.save(); c.scale(f, 1); c.translate(0, lie * 3);
+  if (lie < 0.8) {   /* thin legs; one kicks back while scratching */
+    c.strokeStyle = '#e0952a'; c.lineWidth = 1.3; c.beginPath();
+    const kick = Math.sin(scr * Math.PI) * 5, lh = 4 * (1 - lie);
+    c.moveTo(-2, -2); c.lineTo(-2 - kick, -2 + lh); c.moveTo(2, -2); c.lineTo(2 + (mv ? Math.sin(wk * 2) * 1.5 : 0), -2 + lh); c.stroke();
+  }
   c.fillStyle = wing; c.beginPath(); c.moveTo(-8, -9 + bob); c.lineTo(-14, -18 + bob + flap); c.lineTo(-11, -7 + bob); c.closePath(); c.fill();
   ell(c, 0, -7 + bob, 10, 7.6, body);
   ell(c, -1, -6.5 + bob, 5.8, 4, wing);
-  const hx = 7 + peck * 2, hy = -14 + bob + peck * 7;
+  const hx = 7 + peck * 2 + (a ? a.look : 0) * 1.5, hy = -14 + bob + peck * 7;
   circ(c, hx, hy, 4.6, body);
   circ(c, hx - 1, hy - 5, 1.8, '#e2342b'); circ(c, hx + 1.4, hy - 5.3, 1.6, '#e2342b');
   c.fillStyle = '#f2a516'; c.beginPath(); c.moveTo(hx + 4, hy - 1); c.lineTo(hx + 8, hy + 0.5); c.lineTo(hx + 4, hy + 1.6); c.closePath(); c.fill();
@@ -291,17 +297,20 @@ function drawCow(c, g, t, ph, a) {
     c.fillStyle = '#aeb7bf'; rr(c, -f * 15 - 4, -9, 8, 11, 2); c.fill(); c.fillStyle = '#d5dce2'; rr(c, -f * 15 - 4, -9, 3, 11, 1.5); c.fill();
     ell(c, -f * 15, -9.5, 4, 1.6, '#fff'); c.fillStyle = '#8a949d'; c.fillRect(-f * 15 - 2.5, -13, 5, 2.4);
   }
+  const lie = a ? a.lie : 0, look = a ? a.look : 0;
   c.save(); c.scale(f * 0.92, 0.92);
-  ell(c, 0, 1, 15, 3.6, 'rgba(0,0,0,.14)');
+  ell(c, 0, 1, 15 + lie * 3, 3.6, 'rgba(0,0,0,.14)');
+  c.translate(0, lie * 5);   /* lying down: the body sinks and the legs fold under */
   c.fillStyle = '#4a3f3a';
-  for (const [lx, s] of [[-9, 1], [-5, -1], [5, -1], [9, 1]]) c.fillRect(lx - 1.4, -6 + sw * s * 0.9, 2.8, 7);
+  if (lie < 0.9) for (const [lx, s] of [[-9, 1], [-5, -1], [5, -1], [9, 1]]) c.fillRect(lx - 1.4, -6 + sw * s * 0.9, 2.8, 7 * (1 - lie));
   c.strokeStyle = '#4a3f3a'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(-13, -12); c.quadraticCurveTo(-16, -6, -15 + tail * 0.3, -2); c.stroke(); circ(c, -15 + tail * 0.3, -2, 1.5, '#4a3f3a');
   ell(c, 0, -11, 14, 7.6, '#fbfaf7');
   c.save(); c.beginPath(); c.ellipse(0, -11, 14, 7.6, 0, 0, TAU); c.clip();
   ell(c, -6, -14, 4.6, 3.6, '#2f2a28'); ell(c, 4, -8, 3.8, 3, '#2f2a28'); ell(c, 9, -15, 2.6, 2.2, '#2f2a28');
   c.restore();
   ell(c, 2, -4.6, 3, 1.8, '#f4a6b6');
-  const hy = -14 + graze * 8;
+  const hy = -14 + graze * 8 - look * 1.2;
+  c.translate(look * 1.5, 0);
   c.fillStyle = '#fbfaf7'; rr(c, 10, hy - 5, 9, 10, 4); c.fill();
   ell(c, 18, hy + 3.5, 4.2, 3.2, '#f4a6b6'); circ(c, 17, hy + 3.3, 0.7, '#a85a6a'); circ(c, 19.6, hy + 3.3, 0.7, '#a85a6a');
   circ(c, 15, hy - 0.8, 1, '#2b2420');
@@ -310,13 +319,15 @@ function drawCow(c, g, t, ph, a) {
 }
 function drawSheep(c, g, t, ph, a) {
   const f = a ? a.face : (Math.sin(ph * 9) > 0 ? 1 : -1), fl = 0.62 + 0.38 * g, bob = Math.sin(t * 2 + ph) * 0.5 + (a && a.moving ? Math.abs(Math.sin(a.wk)) * 1.3 : 0), wc = g >= 1 ? '#ffffff' : '#efebe2', ws = g >= 1 ? '#e7e3f0' : '#dcd6c8';
+  const lie = a ? a.lie : 0, sw = a && a.moving ? Math.sin(a.wk) : 0;
   c.save(); c.scale(f, 1);
-  ell(c, 0, 1, 12, 3.2, 'rgba(0,0,0,.13)');
-  c.fillStyle = '#3d3838'; for (const lx of [-6, -3, 3, 6]) c.fillRect(lx - 1.2, -5, 2.4, 6);
+  ell(c, 0, 1, 12 + lie * 2, 3.2, 'rgba(0,0,0,.13)');
+  c.translate(0, lie * 4);
+  c.fillStyle = '#3d3838'; if (lie < 0.9) for (const [lx, s2] of [[-6, 1], [-3, -1], [3, -1], [6, 1]]) c.fillRect(lx - 1.2, -5 + sw * s2 * 0.7, 2.4, 6 * (1 - lie));
   const puffs = [[-8, -9], [-4, -14], [2, -15], [7, -11], [5, -6], [-2, -5], [-8, -5], [0, -10]];
   for (const [px, py] of puffs) circ(c, px * fl, py * fl - 1 + bob, 5.4 * fl, ws);
   for (const [px, py] of puffs) circ(c, px * fl - 0.6, py * fl - 2 + bob, 4.6 * fl, wc);
-  const hx = 10 * fl + 2, hy = -11 * fl + bob;
+  const hx = 10 * fl + 2 + (a ? a.look : 0) * 1.2, hy = -11 * fl + bob + (a ? a.gz : 0) * 4;
   ell(c, hx, hy, 4, 4.8, '#3d3838'); ell(c, hx - 3.4, hy - 2.6, 2.6, 1.4, '#3d3838');
   circ(c, hx + 1.4, hy - 1, 0.9, '#fff'); circ(c, hx - 1.4, hy - 4.6, 2.6 * fl, wc);
   c.restore();
@@ -326,7 +337,8 @@ function drawFish(c, g, t, ph, a) {   /* the fish swims where its animal state p
   const rp = (t * 0.5 + ph) % 1;
   c.strokeStyle = 'rgba(255,255,255,' + (0.35 * (1 - rp)) + ')'; c.lineWidth = 1.2; c.beginPath(); c.ellipse(0, -6, 4 + rp * 12, (4 + rp * 12) * 0.4, 0, 0, TAU); c.stroke();
   const col = (ph * 5) % 1 > 0.5 ? '#ff8a3d' : '#f2c230';
-  c.save(); c.globalAlpha = 0.55; c.translate(0, -6); c.scale(dir, 1); c.rotate(sway * 0.04);
+  c.save(); c.globalAlpha = 0.55; c.translate(0, -6);
+  if (a) { c.scale(1, 0.7); c.rotate(a.h + sway * 0.06); } else { c.scale(dir, 1); c.rotate(sway * 0.04); }   /* swims along its heading, seen from above */
   ell(c, 0, 0, 6, 2.8, col); c.fillStyle = col; c.beginPath(); c.moveTo(-5, 0); c.lineTo(-9.5, -3 + sway * 0.6); c.lineTo(-9.5, 3 + sway * 0.6); c.closePath(); c.fill();
   c.restore();
   if (g >= 1) {   /* ready: a fish leaps out of the water now and then */
@@ -344,11 +356,19 @@ function drawPig(c, g, t, ph, a) {
   const f = a ? a.face : (Math.sin(ph * 9) > 0 ? 1 : -1), gz = a ? a.gz : 0, wk = a ? a.wk : 0, mv = !!(a && a.moving);
   const col = (ph * 3) % 1 > 0.5 ? '#f2a7b5' : '#e8939f', dark = '#c96f7c', sw = mv ? Math.sin(wk) * 1.1 : 0, wig = Math.sin(t * 4 + ph) * 0.7;
   const hy = -9 + gz * 4;   /* the head goes down to root in the mud */
+  const lie = a ? a.lie : 0, mud = a ? a.mud : 0;
   c.save(); c.scale(f, 1);
-  ell(c, 0, 1, 14, 3.4, 'rgba(0,0,0,.14)');
-  c.fillStyle = dark; for (const [lx, s2] of [[-8, 1], [-4, -1], [4, -1], [8, 1]]) c.fillRect(lx - 1.5, -5 + sw * s2 * 0.8, 3, 5);
+  ell(c, 0, 1, 14 + lie * 2, 3.4, 'rgba(0,0,0,.14)');
+  c.translate(0, lie * 4);
+  if (lie > 0.5 && gz > 0.5) c.rotate(Math.sin(t * 1.6 + ph) * 0.18 * lie);   /* rolls in the mud */
+  c.fillStyle = dark; if (lie < 0.9) for (const [lx, s2] of [[-8, 1], [-4, -1], [4, -1], [8, 1]]) c.fillRect(lx - 1.5, -5 + sw * s2 * 0.8, 3, 5 * (1 - lie));
   c.strokeStyle = '#d6808f'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(-12, -9); c.quadraticCurveTo(-17, -12, -15 + wig, -7); c.stroke();
   ell(c, 0, -8, 13, 8, col); ell(c, 0, -5, 9, 3.2, 'rgba(255,255,255,.18)');
+  if (mud > 0.05) {   /* mud patches that dry off over time */
+    c.globalAlpha = mud * 0.85;
+    ell(c, -5, -4, 7, 3.6, '#6b4a2c'); ell(c, 5, -7, 4, 3, '#6b4a2c'); ell(c, -2, -11, 3, 2, '#7a5634');
+    c.globalAlpha = 1;
+  }
   c.fillStyle = '#d97f8e'; c.beginPath(); c.moveTo(8, hy - 4); c.lineTo(6, hy - 10); c.lineTo(13, hy - 5); c.closePath(); c.fill();
   ell(c, 11, hy, 6.4, 5.6, col);
   ell(c, 17, hy + 1.2, 3, 2.6, '#f4b9c3'); circ(c, 16.4, hy + 1, 0.6, '#b0606e'); circ(c, 17.8, hy + 1, 0.6, '#b0606e');
@@ -358,22 +378,28 @@ function drawPig(c, g, t, ph, a) {
 function drawHorse(c, g, t, ph, a) {
   const f = a ? a.face : (Math.sin(ph * 7) > 0 ? 1 : -1), gz = a ? a.gz : 0, wk = a ? a.wk : 0, mv = !!(a && a.moving);
   const body = ['#8b5a2b', '#5b3a1e', '#b9895a'][Math.floor((((ph % TAU) + TAU) % TAU) / TAU * 3) % 3], dark = '#3b2716';
-  const sw = mv ? Math.sin(wk) * 2.2 : 0, tail = Math.sin(t * 2 + ph) * 1.5;
-  const hx = 13, hy = -24 + gz * 9;   /* grazing lowers the head */
+  const lie = a ? a.lie : 0, toss = a ? Math.sin((a.toss || 0) * Math.PI) : 0, fast = a ? Math.min(1, a.s / 40) : 0;
+  const sw = mv ? Math.sin(wk) * (2.2 + fast * 2.6) : 0, tail = Math.sin(t * 2 + ph) * 1.5 + fast * 3;   /* trotting: longer strides, tail streams out */
+  const hx = 13 + (a ? a.look : 0) * 1.5, hy = -24 + gz * 9 - toss * 6 + fast * 2;   /* grazing lowers the head; a toss flicks it up */
   c.save(); c.scale(f, 1);
-  ell(c, 0, 1, 17, 3.8, 'rgba(0,0,0,.14)');
-  c.fillStyle = dark; for (const [lx, s2] of [[-10, 1], [-5, -1], [6, -1], [11, 1]]) c.fillRect(lx - 1.4, -8 + sw * s2 * 0.8, 2.8, 9);
-  c.strokeStyle = dark; c.lineWidth = 2; c.beginPath(); c.moveTo(-14, -15); c.quadraticCurveTo(-21, -9 + tail, -18, -1); c.stroke();
+  ell(c, 0, 1, 17 + lie * 3, 3.8, 'rgba(0,0,0,.14)');
+  c.translate(0, lie * 7 - (mv ? Math.abs(Math.sin(wk)) * fast * 2 : 0));
+  c.fillStyle = dark; if (lie < 0.9) for (const [lx, s2] of [[-10, 1], [-5, -1], [6, -1], [11, 1]]) c.fillRect(lx - 1.4 + sw * s2 * 0.5, -8 + sw * s2 * 0.4, 2.8, 9 * (1 - lie));
+  c.strokeStyle = dark; c.lineWidth = 2; c.beginPath(); c.moveTo(-14, -15); c.quadraticCurveTo(-21 - fast * 3, -9 + tail * 0.6 - fast * 4, -18 - fast * 5, -1 - fast * 6); c.stroke();
   ell(c, 0, -13, 15, 8, body);
   c.strokeStyle = body; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(8, -18); c.lineTo(hx, hy + 2); c.stroke();
-  c.strokeStyle = dark; c.lineWidth = 2.4; c.beginPath(); c.moveTo(9, -20); c.lineTo(hx - 2, hy - 4); c.stroke();   /* mane */
+  c.strokeStyle = dark; c.lineWidth = 2.4; c.beginPath(); c.moveTo(9, -20); c.quadraticCurveTo((9 + hx) / 2 - 2 - toss * 3, (hy - 20) / 2 - 3 - toss * 2, hx - 2, hy - 4); c.stroke();   /* mane */
   ell(c, hx + 1, hy, 3.8, 6.2, body); ell(c, hx + 3.4, hy + 5.5, 2.8, 2.6, body);
   c.fillStyle = dark; c.beginPath(); c.moveTo(hx - 2, hy - 6); c.lineTo(hx - 3, hy - 9); c.lineTo(hx + 1, hy - 6.4); c.closePath(); c.fill();
   circ(c, hx + 1.4, hy - 2, 0.9, '#1d1714');
   c.restore();
 }
 function drawAnimal(c, kind, g, t, ph, a) {
-  const lift = a && a.moving && kind !== 'fish' ? Math.abs(Math.sin(a.wk)) * (kind === 'egg' ? 1.4 : 0.6) : 0;   /* a little hop on each step */
+  const lift = a && a.moving && kind !== 'fish' ? Math.abs(Math.sin(a.wk)) * (kind === 'egg' ? 2.2 : 0.6) : 0;   /* a little hop on each step; hens really hop */
+  if (a && a.st === 'rest' && a.lie > 0.85) {   /* dozing */
+    const k = (t * 0.6 + ph) % 1; c.save(); c.globalAlpha = 1 - k; c.fillStyle = '#fff'; c.font = 'bold ' + (7 + k * 4) + 'px system-ui'; c.textAlign = 'center';
+    c.fillText('z', 6 + k * 6, -20 - k * 12); c.restore();
+  }
   c.save(); c.translate(0, -lift);
   if (kind === 'egg') drawHen(c, g, t, ph, a);
   else if (kind === 'milk') drawCow(c, g, t, ph, a);
@@ -410,8 +436,8 @@ function paintPen(c, f, pad) {
   const vg = c.createRadialGradient(f.cx, f.cy, Math.min(w, h) * 0.35, f.cx, f.cy, Math.max(w, h) * 0.62);   /* soft shade toward the fence: depth without extra draw calls */
   vg.addColorStop(0, 'rgba(40,30,10,0)'); vg.addColorStop(1, hen ? 'rgba(60,35,10,.26)' : 'rgba(20,50,10,.22)');
   c.fillStyle = vg; rr(c, f.x0 - pad, f.y0 - pad, w + pad * 2, h + pad * 2, 14); c.fill();
-  if (pig) for (const [mx, my, mr] of [[-0.45, 0.3, 26], [0.25, -0.3, 22], [0.5, 0.35, 16]]) {   /* mud pools */
-    const x = f.cx + mx * (f.x1 - f.x0) / 2, y = f.cy + my * (f.y1 - f.y0) / 2;
+  if (pig) for (const m of mudPools(f)) {   /* mud pools (05_physics.js knows where they are) */
+    const x = m.x, y = m.y, mr = m.rx;
     ell(c, x + 2, y + 3, mr + 3, mr * 0.55 + 2, 'rgba(60,40,20,.3)'); ell(c, x, y, mr, mr * 0.55, '#5c4128'); ell(c, x - 3, y - 2, mr * 0.6, mr * 0.28, 'rgba(120,90,60,.6)');
   }
   if (an === 'cow' || an === 'sheep' || an === 'horse') {   /* a water trough in the pen */
@@ -479,6 +505,7 @@ function drawCrop(c, kind, x, y, g, t, ph, pop, shake, an) {
     if (g >= 1 && Math.sin(t * 3 + ph * 5) > 0.94) { c.fillStyle = 'rgba(255,255,255,.95)'; star(c, 8 + Math.sin(ph) * 5, -22, 3.6, t * 2); c.fill(); }
     c.restore(); return;
   }
+  if (shake > 0) { const k = shake / 0.25, sq = Math.sin((1 - k) * 22) * k * 0.32; c.scale(1 - sq * 0.5, 1 + sq); }   /* the cut stump springs back */
   if (g < 0.12) {
     circ(c, -5, -1, 2.1, '#6dc24b'); circ(c, 0, -2, 2.4, '#7ad352'); circ(c, 5, -1, 2.1, '#6dc24b');
   } else if (kind === 'wheat') {
@@ -837,10 +864,15 @@ function drawPerson(c, a, o) {
 }
 function drawSlash(c, a) {
   if (a.swing <= 0.03) return;
-  const R = Math.min(pHRad() * 0.75, 70) + 8, ang = (1 - a.swing) * 7 + a.walk;
-  c.save(); c.globalAlpha = a.swing * 0.75; c.strokeStyle = '#fff'; c.lineWidth = 3.5; c.lineCap = 'round';
-  c.beginPath(); c.arc(a.x, a.y - 8, R, ang, ang + 1.5); c.stroke();
-  c.globalAlpha = a.swing * 0.35; c.beginPath(); c.arc(a.x, a.y - 8, R * 0.8, ang + 0.5, ang + 1.7); c.stroke();
+  /* a crescent swept from behind to in front of what was cut: fast at first, easing out */
+  const R = Math.min(pHRad() * 0.75, 70) + 8, base = a.sdir !== undefined ? a.sdir : (a.face > 0 ? 0 : Math.PI);
+  const e = 1 - a.swing * a.swing * a.swing, a0 = base - 1.3, tip = a0 + e * 2.6, tail = Math.max(a0, tip - 1.3);
+  const cx = a.x, cy = a.y - 8;
+  c.save(); c.globalAlpha = a.swing * 0.55; c.fillStyle = '#fff';
+  c.beginPath(); c.arc(cx, cy, R, tail, tip); c.arc(cx, cy, R * 0.72, tip, tail, true); c.closePath(); c.fill();
+  c.globalAlpha = a.swing; c.strokeStyle = '#fff'; c.lineWidth = 2.5; c.lineCap = 'round';
+  c.beginPath(); c.arc(cx, cy, R, Math.max(a0, tip - 0.5), tip); c.stroke();
+  circ(c, cx + Math.cos(tip) * R, cy + Math.sin(tip) * R, 2.6, 'rgba(255,255,230,.95)');   /* the blade tip */
   c.restore();
 }
 
@@ -861,10 +893,11 @@ function drawTree(c, tr) {
 }
 const CRATE_COL = { speed: '#47a7ff', income: '#ffc72c', grow: '#38c26b', work: '#a56cf0', cash: '#ff8a3d' };
 function drawCrate(c, cr) {
-  const bob = Math.sin(cr.t * 3) * 4, pulse = 1 + Math.sin(cr.t * 6) * 0.05, col = CRATE_COL[cr.type] || '#ffc72c';
-  const blink = cr.life < 6 && Math.floor(cr.t * 6) % 2 === 0;
-  shadow(c, cr.x, cr.y + 2, 15, 5, 0.25);
-  c.save(); c.translate(cr.x, cr.y - 16 + bob); c.scale(pulse, pulse);
+  const z = cr.z || 0, sq = cr.sq || 0, landed = z <= 0 && !cr.vz;
+  const bob = landed ? Math.sin(cr.t * 3) * 4 : 0, pulse = 1 + Math.sin(cr.t * 6) * 0.05, col = CRATE_COL[cr.type] || '#ffc72c';
+  const blink = cr.life < 6 && Math.floor(cr.t * 6) % 2 === 0, ss = 1 / (1 + z / 70);
+  shadow(c, cr.x, cr.y + 2, 15 * ss, 5 * ss, 0.25 * ss);   /* the shadow shrinks while the crate is up in the air */
+  c.save(); c.translate(cr.x, cr.y - 16 + bob - z); c.scale(pulse * (1 + sq * 0.28), pulse * (1 - sq * 0.28));
   if (blink) c.globalAlpha = 0.45;
   c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 3; c.beginPath(); c.arc(0, 4, 22 + Math.sin(cr.t * 4) * 2, 0, TAU); c.stroke();
   c.fillStyle = col; rr(c, -13, -10, 26, 24, 5); c.fill();
@@ -1078,6 +1111,8 @@ function drawFx(c) {
     c.globalAlpha = Math.max(0, al);
     if (p.kind === 'conf') { c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.fillStyle = p.color; c.fillRect(-p.size, -p.size * 0.5, p.size * 2, p.size); c.restore(); }
     else if (p.kind === 'heart') { c.fillStyle = p.color; const s = p.size; c.beginPath(); c.moveTo(p.x, p.y + s * 0.9); c.bezierCurveTo(p.x - s * 1.6, p.y - s * 0.2, p.x - s * 0.8, p.y - s * 1.3, p.x, p.y - s * 0.4); c.bezierCurveTo(p.x + s * 0.8, p.y - s * 1.3, p.x + s * 1.6, p.y - s * 0.2, p.x, p.y + s * 0.9); c.fill(); }
+    else if (p.kind === 'ring') { c.strokeStyle = p.color; c.lineWidth = 1.4; c.beginPath(); c.ellipse(p.x, p.y, p.size, p.size * 0.42, 0, 0, TAU); c.stroke(); }
+    else if (p.kind === 'stalk') { c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.fillStyle = p.color; c.fillRect(-p.size, -0.9, p.size * 2, 1.8); c.restore(); }
     else { circ(c, p.x, p.y, p.size, p.color); }
   }
   c.globalAlpha = 1;
