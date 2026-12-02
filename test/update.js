@@ -14,8 +14,11 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await p.evaluate(() => { const g = __g; g.S.daily.last = g.dayKey(); g.achAllDone(); g.S.money = 98765; g.S.totalEarned = 500000; g.S.ch[0].procs[0].built = true; g.saveGame(); });
   ok(await p.evaluate(() => __g.S.appBuild === 41), 'first run remembers build 41');
 
-  await p.evaluate(() => localStorage.setItem('__b', '42')); await go();
-  await p.waitForTimeout(1600);
+  await p.evaluate(() => localStorage.setItem('__b', '42'));
+  await p.waitForTimeout(800);   /* let the storage write reach the browser before the page is replaced (a real update comes long after the last save) */
+  await go();
+  /* wait for the new page to boot and show its notice (it comes 1.2 s after start); a busy machine boots slower */
+  await p.waitForFunction(() => window.__g && __g.S && __g.S.appBuild === 42 && document.getElementById('toasts').textContent.includes('Весь прогресс на месте'), null, { timeout: 10000 }).catch(() => {});
   const st = await p.evaluate(() => ({ money: __g.S.money, built: __g.S.ch[0].procs[0].built, b: __g.S.appBuild, toast: document.getElementById('toasts').textContent.includes('Весь прогресс на месте') }));
   ok(st.money === 98765 && st.built, 'update to build 42: progress kept ' + JSON.stringify(st));
   ok(st.b === 42 && st.toast, 'update notice shown and build remembered');

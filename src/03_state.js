@@ -14,7 +14,7 @@ function newState() {
       unlocked: i === 0,
       procs: [{ built: false, in: 0, in2: 0, out: 0, prog: 0 }, { built: false, in: 0, in2: 0, out: 0, prog: 0 }],
     })),
-    stats: { harvested: 0, sold: 0, soldBy: {}, made: {}, crates: 0, burned: 0, bought: 0, ordRush: 0, ordBulk: 0, ordMiss: 0 },
+    stats: { harvested: 0, sold: 0, soldBy: {}, made: {}, crates: 0, burned: 0, bought: 0, ordRush: 0, ordBulk: 0, ordMiss: 0, mgPlayed: 0 },
     mix: CHAINS.map(() => [0, 0, 100]),
     perk: {}, gspent: 0,
     prem: {}, gbuy: 0, name: '',

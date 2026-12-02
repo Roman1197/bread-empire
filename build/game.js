@@ -773,7 +773,147 @@ const I18N = {
 "⚡ Срочный заказ: ": "⚡ Rush order: ",
 "📦 Большой заказ: ": "📦 Big order: ",
 "Штраф −$": "Fine −$",
-"<p class=\"how\">Нажми на цех, чтобы сыграть в мини-игру и заработать. Печи и котлы греются без присмотра: заглядывай к ним, иначе подгорит. Тяжёлые мешки замедляют. ⚡ Срочные заказы платят вдвое, 📦 большие просят два товара. Каждая область меняет правила.</p>": "<p class=\"how\">Tap a workshop to play a mini-game and earn. Ovens and cauldrons heat up when left alone: check on them or the batch burns. Heavy sacks slow you down. ⚡ Rush orders pay double, 📦 big orders ask for two goods. Every region changes the rules.</p>"
+"<p class=\"how\">Нажми на цех, чтобы сыграть в мини-игру и заработать. Печи и котлы греются без присмотра: заглядывай к ним, иначе подгорит. Тяжёлые мешки замедляют. ⚡ Срочные заказы платят вдвое, 📦 большие просят два товара. Каждая область меняет правила.</p>": "<p class=\"how\">Tap a workshop to play a mini-game and earn. Ovens and cauldrons heat up when left alone: check on them or the batch burns. Heavy sacks slow you down. ⚡ Rush orders pay double, 📦 big orders ask for two goods. Every region changes the rules.</p>",
+"Мели зерно": "Grind the grain",
+"Выпекай": "Bake",
+"Вари и снимай пену": "Cook and skim the foam",
+"Дави без перегрузки": "Press without overloading",
+"Пряди нить": "Spin the thread",
+"Копти ровно": "Smoke it evenly",
+"Успокой пчёл и собери мёд": "Calm the bees and take the honey",
+"Собери, не пугая животных": "Gather without scaring the animals",
+"Держи жернов, отпусти в зелёной зоне. Убирай камни": "Hold the millstone, release in the green zone. Remove stones",
+"Держи огонь в зелёной зоне, доставай румяное": "Keep the fire in the green zone, take out golden bakes",
+"Огонь справа, пену снимай пальцем": "Heat on the right, skim foam with your finger",
+"Держи давление в зелёной зоне, меняй банку": "Keep pressure in the green zone, swap the jar",
+"Держи натяжение ровным, меняй катушку": "Keep the tension steady, swap the spool",
+"Подкидывай дрова, двигай сырое, снимай готовое": "Add wood, move raw ones, take ready ones",
+"Дым успокаивает пчёл, но не перестарайся": "Smoke calms the bees, but don't overdo it",
+"Не торопись: частые касания пугают. Гладь животных": "Take it slow: fast taps scare them. Pet the animals",
+"Этап ": "Stage ",
+": быстрее!": ": faster!",
+"Серия ×": "Streak ×",
+"Камень! Жернов треснул": "A stone! The millstone cracked",
+"Перемолото!": "Over-ground!",
+"Камень убран": "Stone removed",
+"Мешок: ": "Sack: ",
+"Крупно": "Too coarse",
+"Мелковато": "A bit too fine",
+"Ветер": "Wind",
+"Сгорело!": "Burnt!",
+"Румяный!": "Golden!",
+"Сойдёт": "It'll do",
+"Сырое!": "Raw!",
+"Жар": "Heat",
+"Пригорело!": "Scorched!",
+"Убежало!": "Boiled over!",
+"Партия готова!": "Batch ready!",
+"Огонь": "Heat",
+"Узелок!": "A knot!",
+"Твёрдый комок!": "A hard lump!",
+"Нить порвалась!": "The thread snapped!",
+"Пресс сорвало!": "The press burst!",
+"Катушка полна!": "The spool is full!",
+"Переливается!": "Overflowing!",
+"Катушка готова!": "Spool done!",
+"Полная банка!": "Full jar!",
+"Неполная": "Not full",
+"Ещё рано": "Too early",
+"Натяжение": "Tension",
+"Давление": "Pressure",
+"Сквозняк раздул огонь!": "A draught fanned the fire!",
+"Обуглилось!": "Charred!",
+"Пересушено!": "Dried out!",
+"Готово!": "Done!",
+"Неровно": "Uneven",
+"Дрова": "Wood",
+"Жарко внизу!": "Too hot at the bottom!",
+"Слишком много дыма: пчёлы улетели!": "Too much smoke: the bees flew off!",
+"Оса прогнана": "Wasp chased off",
+"Мало мёда": "Not enough honey",
+"Ужалила!": "Stung!",
+"Мёд!": "Honey!",
+"Пчёлы злятся": "Bees are angry",
+"Дым": "Smoke",
+"Пчёлы улетели…": "The bees flew off…",
+"Испугались!": "They got scared!",
+"Битое яйцо!": "Cracked egg!",
+"Испорчено!": "Spoiled!",
+"Брыкается!": "It kicks!",
+"Спокойно…": "Easy now…",
+"Тревога": "Alarm",
+"Подойди к загону, чтобы ухаживать за животными": "Walk up to the pen to tend the animals",
+"серия +": "streak +",
+"Жернова перегрелись!": "The millstones overheated!",
+"Нагрев": "Heat",
+"Мешай!": "Stir!",
+"Скачок давления!": "Pressure spike!",
+"Нить провисла!": "The thread went slack!",
+"Сброс давления": "Pressure released",
+"Клапан": "Valve",
+"Гниль попала в пюре!": "Rot got into the purée!",
+"Гниль убрана": "Rot removed",
+"Незрелая!": "Unripe!",
+"Пережарено!": "Over-roasted!",
+"Брак в партии: ": "Defects left: ",
+"Ровная обжарка": "Even roast",
+"Недожарено": "Under-roasted",
+"Чуть пережарено": "A bit over-roasted",
+"Хорошее зерно!": "That was a good bean!",
+"Чисто!": "Clean!",
+"Высыпать": "Tap the drum to empty it",
+"Убери брак": "Pick out the bad ones",
+"Соус расслоился!": "The sauce split!",
+"Банка готова!": "Jar done!",
+"Масло ✓": "Oil ✓",
+"Темп": "Pace",
+"Яйца столкнулись!": "The eggs collided!",
+"Битое — в сторону": "Cracked one set aside",
+"Разбились в корзине!": "They broke in the basket!",
+"Сыр испортился!": "The cheese spoiled!",
+"Творог рассыпался": "The curd crumbled",
+"Пересушен!": "Dried out!",
+"Отжато": "Pressed",
+"Головка сыра!": "A wheel of cheese!",
+"Рано": "Too early",
+"Оболочка лопнула!": "The casing burst!",
+"Переполнено!": "Overfilled!",
+"Ещё мало": "Not enough yet",
+"Ровная колбаска!": "A neat sausage!",
+"Крутить": "Twist",
+"Держи поршень": "Hold the plunger",
+"Валки заклинило!": "The rollers jammed!",
+"Не расплющено": "Not flattened",
+"Зазор: ": "Gap: ",
+"Пережато!": "Pressed too hard!",
+"Слабо прессован": "Pressed too lightly",
+"Без добавок": "No add-ins",
+"Брак": "Reject",
+"Добавки": "Add-ins",
+"Пресс": "Press",
+"Крышка смята!": "The lid got crushed!",
+"Мятая банка!": "A dented can!",
+"Жми, когда банка под головкой": "Tap when the can is under the head",
+"Отбери спелые куски": "Pick the ripe cuts",
+"Обжарь и отсортируй": "Roast and sort",
+"Взбей соус ровно": "Whisk the sauce steadily",
+"Собери яйца без столкновений": "Gather eggs without collisions",
+"Сквась, отожми, дай созреть": "Curdle, press, let it ripen",
+"Набей колбаски без пузырей": "Stuff sausages without air bubbles",
+"Плющи овёс": "Roll the oats",
+"Формуй батончики": "Shape the bars",
+"Закатай банки": "Seal the cans",
+"Жми спелые и гнилые куски, зелёные не трогай": "Tap ripe and rotten cuts, leave green ones",
+"Держи огонь, высыпай в нужный цвет, убери брак": "Hold the fire, empty at the right colour, remove defects",
+"Стучи по миске ровно, открой масло": "Tap the bowl steadily, open the oil",
+"Выпускай по одному яйцу, не торопись": "Let out one egg at a time, no rush",
+"Держи температуру, отжимай и переворачивай вовремя": "Hold the temperature, press and turn on time",
+"Держи поршень, прокалывай пузыри, крути колбаску": "Hold the plunger, prick bubbles, twist the link",
+"Подстраивай зазор валков под размер комка": "Match the roller gap to each clump",
+"Добавки у бункера, плотность под прессом": "Add-ins at the hopper, density under the press",
+"Закатывай ровно под головкой, мятые пропускай": "Seal right under the head, let dented ones pass",
+"Мимо корзины!": "Missed the basket!",
+"Выпускай яйцо, когда корзина под желобом": "Let an egg out when the basket is under its chute"
 },
   he: {
 " ч ": " ש׳ ",
@@ -1338,7 +1478,147 @@ const I18N = {
 "⚡ Срочный заказ: ": "⚡ הזמנה דחופה: ",
 "📦 Большой заказ: ": "📦 הזמנה גדולה: ",
 "Штраф −$": "קנס ‎−$",
-"<p class=\"how\">Нажми на цех, чтобы сыграть в мини-игру и заработать. Печи и котлы греются без присмотра: заглядывай к ним, иначе подгорит. Тяжёлые мешки замедляют. ⚡ Срочные заказы платят вдвое, 📦 большие просят два товара. Каждая область меняет правила.</p>": "<p class=\"how\">הקישו על סדנה כדי לשחק במשחקון ולהרוויח. תנורים וסירים מתחממים כשמשאירים אותם לבד: בקרו אותם, אחרת המנה תישרף. שקים כבדים מאטים. ⚡ הזמנות דחופות משלמות כפול, 📦 הזמנות גדולות מבקשות שני מוצרים. כל אזור משנה את הכללים.</p>"
+"<p class=\"how\">Нажми на цех, чтобы сыграть в мини-игру и заработать. Печи и котлы греются без присмотра: заглядывай к ним, иначе подгорит. Тяжёлые мешки замедляют. ⚡ Срочные заказы платят вдвое, 📦 большие просят два товара. Каждая область меняет правила.</p>": "<p class=\"how\">הקישו על סדנה כדי לשחק במשחקון ולהרוויח. תנורים וסירים מתחממים כשמשאירים אותם לבד: בקרו אותם, אחרת המנה תישרף. שקים כבדים מאטים. ⚡ הזמנות דחופות משלמות כפול, 📦 הזמנות גדולות מבקשות שני מוצרים. כל אזור משנה את הכללים.</p>",
+"Мели зерно": "טחנו את הדגן",
+"Выпекай": "אפו",
+"Вари и снимай пену": "בשלו והסירו קצף",
+"Дави без перегрузки": "סחטו בלי עומס יתר",
+"Пряди нить": "טוו את החוט",
+"Копти ровно": "עשנו באופן אחיד",
+"Успокой пчёл и собери мёд": "הרגיעו את הדבורים ואספו דבש",
+"Собери, не пугая животных": "אספו בלי להבהיל את החיות",
+"Держи жернов, отпусти в зелёной зоне. Убирай камни": "החזיקו את אבן הריחיים, שחררו באזור הירוק. הוציאו אבנים",
+"Держи огонь в зелёной зоне, доставай румяное": "שמרו את האש באזור הירוק, הוציאו כשזה זהוב",
+"Огонь справа, пену снимай пальцем": "האש מימין, הסירו קצף באצבע",
+"Держи давление в зелёной зоне, меняй банку": "שמרו את הלחץ באזור הירוק, החליפו צנצנת",
+"Держи натяжение ровным, меняй катушку": "שמרו על מתח קבוע, החליפו סליל",
+"Подкидывай дрова, двигай сырое, снимай готовое": "הוסיפו עצים, הזיזו את הנא, הוציאו את המוכן",
+"Дым успокаивает пчёл, но не перестарайся": "עשן מרגיע את הדבורים, אבל אל תגזימו",
+"Не торопись: частые касания пугают. Гладь животных": "לאט: נגיעות מהירות מבהילות. לטפו את החיות",
+"Этап ": "שלב ",
+": быстрее!": ": מהר יותר!",
+"Серия ×": "רצף ×",
+"Камень! Жернов треснул": "אבן! אבן הריחיים נסדקה",
+"Перемолото!": "נטחן יותר מדי!",
+"Камень убран": "האבן הוסרה",
+"Мешок: ": "שק: ",
+"Крупно": "גס מדי",
+"Мелковато": "דק מדי",
+"Ветер": "רוח",
+"Сгорело!": "נשרף!",
+"Румяный!": "זהוב!",
+"Сойдёт": "בסדר",
+"Сырое!": "נא!",
+"Жар": "חום",
+"Пригорело!": "נחרך!",
+"Убежало!": "גלש!",
+"Партия готова!": "המנה מוכנה!",
+"Огонь": "אש",
+"Узелок!": "קשר!",
+"Твёрдый комок!": "גוש קשה!",
+"Нить порвалась!": "החוט נקרע!",
+"Пресс сорвало!": "המכבש התפוצץ!",
+"Катушка полна!": "הסליל מלא!",
+"Переливается!": "גולש!",
+"Катушка готова!": "הסליל מוכן!",
+"Полная банка!": "צנצנת מלאה!",
+"Неполная": "לא מלאה",
+"Ещё рано": "מוקדם מדי",
+"Натяжение": "מתח",
+"Давление": "לחץ",
+"Сквозняк раздул огонь!": "רוח פרצים ליבתה את האש!",
+"Обуглилось!": "נחרך לגמרי!",
+"Пересушено!": "יבש מדי!",
+"Готово!": "מוכן!",
+"Неровно": "לא אחיד",
+"Дрова": "עצים",
+"Жарко внизу!": "חם מדי למטה!",
+"Слишком много дыма: пчёлы улетели!": "יותר מדי עשן: הדבורים עפו!",
+"Оса прогнана": "הצרעה גורשה",
+"Мало мёда": "מעט מדי דבש",
+"Ужалила!": "עקיצה!",
+"Мёд!": "דבש!",
+"Пчёлы злятся": "הדבורים כועסות",
+"Дым": "עשן",
+"Пчёлы улетели…": "הדבורים עפו…",
+"Испугались!": "הם נבהלו!",
+"Битое яйцо!": "ביצה סדוקה!",
+"Испорчено!": "מקולקל!",
+"Брыкается!": "בועט!",
+"Спокойно…": "בשקט…",
+"Тревога": "בהלה",
+"Подойди к загону, чтобы ухаживать за животными": "התקרבו למכלאה כדי לטפל בחיות",
+"серия +": "רצף +",
+"Жернова перегрелись!": "אבני הריחיים התחממו יותר מדי!",
+"Нагрев": "חום",
+"Мешай!": "בחשו!",
+"Скачок давления!": "קפיצת לחץ!",
+"Нить провисла!": "החוט התרופף!",
+"Сброс давления": "הלחץ שוחרר",
+"Клапан": "שסתום",
+"Гниль попала в пюре!": "ריקבון נכנס למחית!",
+"Гниль убрана": "הריקבון הוסר",
+"Незрелая!": "לא בשל!",
+"Пережарено!": "קלוי יותר מדי!",
+"Брак в партии: ": "פגמים שנשארו: ",
+"Ровная обжарка": "קלייה אחידה",
+"Недожарено": "קלוי מעט מדי",
+"Чуть пережарено": "קצת קלוי מדי",
+"Хорошее зерно!": "זה היה גרעין טוב!",
+"Чисто!": "נקי!",
+"Высыпать": "הקישו על התוף כדי לרוקן",
+"Убери брак": "הוציאו את הפגומים",
+"Соус расслоился!": "הרוטב נפרד!",
+"Банка готова!": "הצנצנת מוכנה!",
+"Масло ✓": "שמן ✓",
+"Темп": "קצב",
+"Яйца столкнулись!": "הביצים התנגשו!",
+"Битое — в сторону": "הסדוקה הוצאה הצידה",
+"Разбились в корзине!": "הן נשברו בסל!",
+"Сыр испортился!": "הגבינה התקלקלה!",
+"Творог рассыпался": "הגבן התפורר",
+"Пересушен!": "יבש מדי!",
+"Отжато": "נסחט",
+"Головка сыра!": "גלגל גבינה!",
+"Рано": "מוקדם מדי",
+"Оболочка лопнула!": "המעטפת התפוצצה!",
+"Переполнено!": "מלא מדי!",
+"Ещё мало": "עדיין מעט מדי",
+"Ровная колбаска!": "נקניק מושלם!",
+"Крутить": "לסובב",
+"Держи поршень": "החזיקו את הבוכנה",
+"Валки заклинило!": "הגלילים נתקעו!",
+"Не расплющено": "לא שוטח",
+"Зазор: ": "מרווח: ",
+"Пережато!": "נלחץ חזק מדי!",
+"Слабо прессован": "נלחץ חלש מדי",
+"Без добавок": "בלי תוספות",
+"Брак": "פסול",
+"Добавки": "תוספות",
+"Пресс": "מכבש",
+"Крышка смята!": "המכסה נמעך!",
+"Мятая банка!": "פחית מעוכה!",
+"Жми, когда банка под головкой": "הקישו כשהפחית מתחת לראש",
+"Отбери спелые куски": "בחרו את החתיכות הבשלות",
+"Обжарь и отсортируй": "קלו ומיינו",
+"Взбей соус ровно": "הקציפו את הרוטב בקצב קבוע",
+"Собери яйца без столкновений": "אספו ביצים בלי התנגשויות",
+"Сквась, отожми, дай созреть": "הקרישו, סחטו, תנו להבשיל",
+"Набей колбаски без пузырей": "מלאו נקניקים בלי בועות אוויר",
+"Плющи овёс": "שטחו את שיבולת השועל",
+"Формуй батончики": "עצבו את החטיפים",
+"Закатай банки": "אטמו את הפחיות",
+"Жми спелые и гнилые куски, зелёные не трогай": "הקישו על חתיכות בשלות ורקובות, השאירו את הירוקות",
+"Держи огонь, высыпай в нужный цвет, убери брак": "שמרו על האש, רוקנו בצבע הנכון, הוציאו פגמים",
+"Стучи по миске ровно, открой масло": "הקישו על הקערה בקצב קבוע, פתחו את השמן",
+"Выпускай по одному яйцу, не торопись": "שחררו ביצה אחת בכל פעם, בלי למהר",
+"Держи температуру, отжимай и переворачивай вовремя": "שמרו על הטמפרטורה, סחטו והפכו בזמן",
+"Держи поршень, прокалывай пузыри, крути колбаску": "החזיקו את הבוכנה, נקבו בועות, סובבו את הנקניק",
+"Подстраивай зазор валков под размер комка": "התאימו את מרווח הגלילים לכל גוש",
+"Добавки у бункера, плотность под прессом": "תוספות ליד המשפך, צפיפות מתחת למכבש",
+"Закатывай ровно под головкой, мятые пропускай": "אטמו בדיוק מתחת לראש, תנו למעוכות לעבור",
+"Мимо корзины!": "החטאתם את הסל!",
+"Выпускай яйцо, когда корзина под желобом": "שחררו ביצה כשהסל מתחת למגלשה"
 },
 };
 
@@ -1621,7 +1901,7 @@ function newState() {
       unlocked: i === 0,
       procs: [{ built: false, in: 0, in2: 0, out: 0, prog: 0 }, { built: false, in: 0, in2: 0, out: 0, prog: 0 }],
     })),
-    stats: { harvested: 0, sold: 0, soldBy: {}, made: {}, crates: 0, burned: 0, bought: 0, ordRush: 0, ordBulk: 0, ordMiss: 0 },
+    stats: { harvested: 0, sold: 0, soldBy: {}, made: {}, crates: 0, burned: 0, bought: 0, ordRush: 0, ordBulk: 0, ordMiss: 0, mgPlayed: 0 },
     mix: CHAINS.map(() => [0, 0, 100]),
     perk: {}, gspent: 0,
     prem: {}, gbuy: 0, name: '',
@@ -5041,142 +5321,455 @@ function drawCloudShadows(c, t) {
 function drawLight() { $('shade').classList.toggle('off', !GFX.light); }
 
 /* >>> 08_mini.js */
-/* ===== 08 mini-games: tap a workshop to play a short game there and earn money and XP =====
-   Three games, chosen by the building's style:
-   timing  - stop the marker inside the green zone (5 rounds)
-   catch   - move the basket to catch good items, dodge the stones (30 s)
-   whack   - tap the animal when it pops up out of a hole (20 s)
-   Each finished game pays out in proportion to the score. A building can be played again after MG_COOLDOWN seconds. */
+/* ===== 08 mini-games: tap a workshop (or stand at an animal pen and tap it) to work the craft yourself =====
+   Each building gets a game about what it really does:
+     mill   - hold the millstone, release when the flour is fine enough; wind changes the pace; flick stones out first
+     oven   - keep the oven in its heat window and pull each loaf when it is golden (more loaves later)
+     vat    - set the heat (the pot follows slowly), skim the foam before it boils over, do not scorch
+     press  - hold to build pressure in the flow band, do not burst the press, swap the jug before it overflows
+     spin   - the same with thread tension and spools (spinning mill, tailor)
+     smoke  - stoke the fire, move items between racks so they cure evenly, pull them before they dry out
+     hive   - calm the bees with smoke (not too much), take full frames only while they are calm, chase off wasps
+     pen    - gather eggs, milk, wool... calmly: fast tapping spooks the animals, a cranky one kicks, eggs crack
+   Every game runs ~30-36 s in three stages that tighten windows and add hazards. Mistakes cost points and a short
+   setback; clean streaks raise the payout (up to +50 %). Closing early pays nothing. Each building: 60 s cooldown.
+   All drawing happens in a 100 x 100 space on the game's own small canvas. */
 const MG_COOLDOWN = 60;
-const MG_KIND = { barn: 'timing', vat: 'timing', press: 'timing', smoke: 'timing', cauldron: 'timing', house: 'catch', stand: 'catch', windmill: 'whack', hives: 'whack' };
-const MG_TITLE = { timing: () => L('Останови в зелёной зоне'), catch: () => L('Лови продукты в корзину'), whack: () => L('Жми на животных, пока не спрятались') };
+const MG_TITLE = {
+  mill: () => L('Мели зерно'), oven: () => L('Выпекай'), vat: () => L('Вари и снимай пену'), press: () => L('Дави без перегрузки'),
+  spin: () => L('Пряди нить'), smoke: () => L('Копти ровно'), hive: () => L('Успокой пчёл и собери мёд'), pen: () => L('Собери, не пугая животных'),
+};
+const MG_HINT = {
+  mill: () => L('Держи жернов, отпусти в зелёной зоне. Убирай камни'),
+  oven: () => L('Держи огонь в зелёной зоне, доставай румяное'),
+  vat: () => L('Огонь справа, пену снимай пальцем'),
+  press: () => L('Держи давление в зелёной зоне, меняй банку'),
+  spin: () => L('Держи натяжение ровным, меняй катушку'),
+  smoke: () => L('Подкидывай дрова, двигай сырое, снимай готовое'),
+  hive: () => L('Дым успокаивает пчёл, но не перестарайся'),
+  pen: () => L('Не торопись: частые касания пугают. Гладь животных'),
+};
+/* which game each workshop plays: by district and stage; the style is only a fallback */
+const MG_CRAFT = {
+  wheat: ['mill', 'oven'], berry: ['vat', 'oven'], pumpkin: ['press', 'oven'], flowers: ['hive', 'oven'], cocoa: ['vat', 'oven'],
+  sunflower: ['oven', 'press'], hens: ['vat', 'oven'], cows: ['vat', 'oven'], sheep: ['spin', 'spin'], fish: ['smoke', 'press'],
+  pigs: ['smoke', 'oven'], horses: ['mill', 'press'],
+};
+const MG_STYLE = { windmill: 'mill', house: 'oven', stand: 'oven', cauldron: 'vat', vat: 'vat', barn: 'vat', press: 'press', smoke: 'smoke', hives: 'hive' };
+function craftOf(pr) {
+  if (pr.pen) return pr.f && pr.f.c.animal === 'hen' ? 'chutes' : 'pen';   /* the coop: eggs come down chutes */
+  const c = CHAINS[pr.ch], m = c && MG_CRAFT[c.id];
+  return (m && m[pr.k]) || MG_STYLE[pr.style] || 'oven';
+}
 const MINI = { open: false, done: false, pr: null, kind: '', st: null, cv: null, c: null, raf: 0, last: 0, box: null };
 
-/* ---------- the three games: each has init, update, draw, tap and move ----------
-   Every game starts gently and speeds up: the first rounds or seconds are easy, the pressure comes later. */
-const mgHint = (c, w, h, s, y) => { c.fillStyle = '#7a4a22'; c.font = 'bold ' + Math.round(h * 0.03) + 'px system-ui'; c.textAlign = 'center'; c.fillText(s, w / 2, y); };
+/* ---------- shared pieces ---------- */
+function mgBase(dur, goal) { return { time: dur, dur, e: 0, stage: 0, pts: 0, goal, streak: 0, best: 0, bad: 0, fl: null, stall: 0, hold: false }; }
+function mgFlash(st, s, good) { st.fl = { t: 1, s, good }; }
+function mgGood(st, pts, s) { st.pts += pts; st.streak++; st.best = Math.max(st.best, st.streak); if (s) mgFlash(st, s, true); }
+function mgBad(st, pts, s, stall) { st.pts = Math.max(0, st.pts - pts); st.streak = 0; st.bad++; st.hold = false; if (stall) st.stall = Math.max(st.stall, stall); mgFlash(st, s, false); }
+/* the clock and the stages; true when time is up */
+function mgTick(st, dt) {
+  st.time -= dt; st.e += dt;
+  const sg = st.e < st.dur / 3 ? 0 : st.e < st.dur * 2 / 3 ? 1 : 2;
+  if (sg > st.stage) { st.stage = sg; mgFlash(st, L('Этап ') + (sg + 1) + L(': быстрее!'), true); }
+  if (st.fl) { st.fl.t -= dt; if (st.fl.t <= 0) st.fl = null; }
+  if (st.stall > 0) st.stall = Math.max(0, st.stall - dt);
+  return st.time <= 0;
+}
+const inR = (x, y, cx, cy, r) => (x - cx) * (x - cx) + (y - cy) * (y - cy) < r * r;
+function mgText(c, s, x, y, size, col, align) { c.font = 'bold ' + size + 'px system-ui, sans-serif'; c.textAlign = align || 'center'; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(s, x, y); }
+function mgBtn(c, x, y, r, col, on) { circ(c, x, y + 0.8, r, 'rgba(0,0,0,.18)'); circ(c, x, y, r * (on ? 0.94 : 1), col); circ(c, x - r * 0.3, y - r * 0.35, r * 0.35, 'rgba(255,255,255,.35)'); }
+/* a vertical gauge with a green band and a value marker */
+function mgGauge(c, x, y0, y1, v, lo, hi, w) {
+  w = w || 5; const h = y1 - y0, Y = t => y1 - h * clamp(t, 0, 1);
+  c.fillStyle = 'rgba(0,0,0,.15)'; rr(c, x - w / 2, y0, w, h, w / 2); c.fill();
+  if (hi > lo) { c.fillStyle = '#6fd36a'; c.fillRect(x - w / 2, Y(hi), w, Y(lo) - Y(hi)); }
+  c.fillStyle = v > hi ? '#ff5b4a' : v >= lo ? '#2f8a4d' : '#7a4a22'; rr(c, x - w / 2 - 1.5, Y(v) - 1.2, w + 3, 2.4, 1.2); c.fill();
+}
+function mgHud(c, st, kind) {
+  c.fillStyle = 'rgba(255,255,255,.75)'; rr(c, 2, 2, 96, 9, 4); c.fill();
+  mgText(c, Math.ceil(Math.max(0, st.time)) + ' s', 7, 6.7, 4.2, '#2b2420', 'left');
+  mgText(c, L('Очки: ') + (Math.round(st.pts * 10) / 10) + ' / ' + st.goal, 50, 6.7, 4.2, '#2b2420');
+  if (st.streak >= 2) mgText(c, L('Серия ×') + st.streak, 93, 6.7, 4, '#c25a12', 'right');
+  if (st.fl) { c.globalAlpha = clamp(st.fl.t * 2, 0, 1); c.fillStyle = st.fl.good ? 'rgba(47,138,77,.92)' : 'rgba(200,60,45,.92)'; rr(c, 18, 13, 64, 8, 4); c.fill(); mgText(c, st.fl.s, 50, 17.2, 4.2, '#fff'); c.globalAlpha = 1; }
+  if (st.e < 6) {   /* the hint shrinks to fit: English and Hebrew can run longer */
+    const h = MG_HINT[kind](); c.font = 'bold 3.3px system-ui, sans-serif'; const sz = Math.min(3.3, 3.3 * 88 / Math.max(1, c.measureText(h).width));
+    c.fillStyle = 'rgba(255,250,240,.9)'; rr(c, 4, 92, 92, 7, 3); c.fill(); mgText(c, h, 50, 95.6, sz, '#7a4a22');
+  }
+  if (st.stall > 0) { c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(0, 22, 100, 70); }
+}
+const MG_LIQ = { jam: '#d6334a', choco: '#6b3b22', mayo: '#fff1b0', cheese: '#f4d77a' };
+
+/* ---------- the games ---------- */
 const MG = {
-  timing: {
-    /* round r: the marker gets faster on a curve, the zone narrows, and from round 4 the zone itself drifts */
-    init: () => { const st = { round: 0, rounds: 5, pos: 0, dir: 1, speed: 0.55, zc: 0.5, zw: 0.2, zv: 0, phase: 'move', t: 0, total: 0, flash: '' }; return st; },
-    newRound(st) {
-      const r = st.round;
-      st.zc = 0.25 + Math.random() * 0.5; st.zw = Math.max(0.08, 0.2 - 0.03 * r);
-      st.speed = 0.55 + 0.12 * r + 0.06 * r * r;
-      st.zv = r >= 3 ? (Math.random() < 0.5 ? -1 : 1) * 0.1 * (r - 2) : 0;
-      st.phase = 'move';
-    },
+  mill: {
+    bands: [[0.62, 0.88], [0.68, 0.86], [0.72, 0.84]],
+    init(cx) { const st = Object.assign(mgBase(32, 7), { out: cx.out, fine: 0, wind: 1, gust: 0, stone: false, ang: 0, H: 0 }); return st; },
+    batch(st) { st.fine = 0; st.stone = st.stage >= 1 && Math.random() < (st.stage === 1 ? 0.3 : 0.45); },
     update(st, dt) {
-      if (st.phase === 'move') {
-        const sp = st.round >= 4 ? st.speed * (0.75 + 0.5 * Math.abs(Math.sin(st.pos * 7))) : st.speed;   /* last round: an uneven pace */
-        st.pos += st.dir * sp * dt; if (st.pos >= 1) { st.pos = 1; st.dir = -1; } if (st.pos <= 0) { st.pos = 0; st.dir = 1; }
-        if (st.zv) { st.zc += st.zv * dt; if (st.zc > 0.85 || st.zc < 0.15) { st.zc = clamp(st.zc, 0.15, 0.85); st.zv = -st.zv; } }
-      } else { st.t -= dt; if (st.t <= 0) { st.round++; if (st.round >= st.rounds) return true; MG.timing.newRound(st); } }
+      if (mgTick(st, dt)) return true;
+      st.gust = Math.max(0, st.gust - dt);
+      if (st.stage >= 1 && !st.gust && Math.random() < dt * 0.25 * st.stage) st.gust = 1.5;
+      st.wind = (1 + 0.25 * Math.sin(st.e * 1.3)) * (st.gust ? 1.6 : 1);
+      if (st.stall || !st.hold) { st.H = Math.max(0, st.H - dt * 0.35); return false; }   /* resting stones cool down */
+      if (st.stone) { mgBad(st, 0.5, L('Камень! Жернов треснул'), 1.5); MG.mill.batch(st); return false; }
+      st.fine += dt * 0.36 * st.wind * (1 + 0.25 * st.stage); st.ang += dt * 4 * st.wind;
+      st.H += dt * (0.2 + 0.08 * st.stage) * st.wind;
+      if (st.H >= 1) { mgBad(st, 0.4, L('Жернова перегрелись!'), 1.5); st.H = 0.55; return false; }
+      if (st.fine > 1.15) { mgBad(st, 0.3, L('Перемолото!'), 1); MG.mill.batch(st); }
       return false;
     },
-    tap(st) {
-      if (st.phase !== 'move') return;
-      const d = Math.abs(st.pos - st.zc), inside = d <= st.zw / 2;
-      const q = inside ? 1 : Math.max(0, 1 - (d - st.zw / 2) / 0.35);
-      st.total += q; st.phase = 'flash'; st.t = 0.7;
-      st.flash = inside ? L('Попал!') : q > 0.4 ? L('Почти…') : L('Мимо');
+    down(st, x, y) {
+      if (st.stall) return;
+      if (st.stone && inR(x, y, 80, 32, 10)) { st.stone = false; st.pts += 0.1; mgFlash(st, L('Камень убран'), true); return; }
+      if (inR(x, y, 88, 84, 9)) { MG.mill.bag(st); return; }
+      if (inR(x, y, 45, 62, 27)) st.hold = true;
     },
-    ratio: st => st.total / st.rounds,
-    draw(c, w, h, st) {
-      const x0 = w * 0.1, x1 = w * 0.9, y = h * 0.5, bw = x1 - x0, bh = Math.max(26, h * 0.05);
-      c.fillStyle = '#e9dcc0'; rr(c, x0, y - bh / 2, bw, bh, bh / 2); c.fill();
-      if (st.phase === 'move' || st.phase === 'flash') { c.fillStyle = '#5fbf5a'; rr(c, x0 + bw * (st.zc - st.zw / 2), y - bh / 2, bw * st.zw, bh, bh / 2); c.fill(); }
-      const mx = x0 + bw * st.pos;
-      c.fillStyle = '#7a4a22'; c.beginPath(); c.moveTo(mx, y - bh * 0.9); c.lineTo(mx - 9, y - bh * 0.9 - 16); c.lineTo(mx + 9, y - bh * 0.9 - 16); c.closePath(); c.fill();
-      c.fillStyle = '#fff'; c.fillRect(mx - 2, y - bh / 2, 4, bh);
-      c.fillStyle = '#2b2420'; c.font = 'bold ' + Math.round(h * 0.035) + 'px system-ui'; c.textAlign = 'center';
-      c.fillText(st.flash || L('Нажми, чтобы остановить'), w / 2, y + bh + h * 0.05);
-      c.fillText((st.round + 1) + ' / ' + st.rounds, w / 2, y - bh - h * 0.06);
-      if (st.round >= 3 && st.phase === 'move') mgHint(c, w, h, L('Зона движется!'), y + bh + h * 0.11);
+    up(st) { st.hold = false; },   /* letting go pauses the stones so they can cool */
+    bag(st) {
+      if (st.fine < 0.25) { mgFlash(st, L('Ещё рано'), false); return; }
+      st.hold = false;
+      const [lo, hi] = MG.mill.bands[st.stage];
+      if (st.fine >= lo && st.fine <= hi) mgGood(st, 1, L('Мешок: ') + ITEMS[st.out].n + '!');
+      else { st.pts += 0.35; st.streak = 0; mgFlash(st, st.fine < lo ? L('Крупно') : L('Мелковато'), false); }
+      MG.mill.batch(st);
+    },
+    draw(c, st) {
+      const [lo, hi] = MG.mill.bands[st.stage];
+      c.fillStyle = '#e9dcc0'; rr(c, 16, 36, 58, 50, 6); c.fill();
+      c.save(); c.translate(45, 62); c.rotate(st.ang);
+      circ(c, 0, 0, 24, '#a3a9a5'); circ(c, 0, 0, 20, '#c4cac6'); c.strokeStyle = '#8a908c'; c.lineWidth = 1.2;
+      for (let k = 0; k < 6; k++) { c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(k) * 20, Math.sin(k) * 20); c.stroke(); }
+      circ(c, 0, 0, 4, '#6b625c'); c.restore();
+      if (st.hold) circ(c, 45, 62, 26, 'rgba(255,255,255,.12)');
+      c.fillStyle = '#9b6a3a'; c.beginPath(); c.moveTo(70, 24); c.lineTo(90, 24); c.lineTo(84, 40); c.lineTo(76, 40); c.closePath(); c.fill();   /* hopper */
+      drawItem(c, 'wheat', 80, 28, 0.4);
+      if (st.stone) { ell(c, 80, 32, 5, 3.6, '#7d8380'); ell(c, 79, 31, 2.4, 1.5, '#a3a9a5'); }
+      mgGauge(c, 95, 44, 74, st.fine / 1.15, lo / 1.15, hi / 1.15, 4);
+      mgBtn(c, 88, 84, 8, '#e9dcc0', false); drawItem(c, st.out, 88, 84, 0.45);   /* tap the sack to bag the flour */
+      /* millstone heat */
+      c.fillStyle = 'rgba(0,0,0,.15)'; rr(c, 22, 88, 46, 3, 1.5); c.fill();
+      c.fillStyle = st.H > 0.75 ? '#ff3b2a' : st.H > 0.5 ? '#ff9d2e' : '#ffd23f'; rr(c, 22, 88, 46 * clamp(st.H, 0, 1), 3, 1.5); c.fill();
+      mgText(c, L('Нагрев'), 18, 89.5, 3, '#7a4a22', 'right');
+      /* wind vane: arrows that grow with the wind */
+      mgText(c, '≋', 10, 28, 6 + st.wind * 3, st.gust ? '#2f6fd6' : '#5a8fd6');
+      mgText(c, L('Ветер'), 10, 34, 3, '#5a6b7a');
     },
   },
-  catch: {
-    /* calm for the first 10 s; then items fall faster and more often, more stones, golden stars (+3), and a sideways drift at the end */
-    init: () => ({ time: 30, bx: 0.5, items: [], spawnT: 0, score: 0, got: 0, stars: 0, phase: 'play', seen: 0 }),
+  oven: {
+    bands: [[0.42, 0.72], [0.48, 0.7], [0.52, 0.68]],
+    init(cx) { return Object.assign(mgBase(35, 9), { out: cx.out, T: 0.35, slots: [{ b: 0, ch: 0, w: 0 }, { b: 0, ch: 0, w: 0.6 }] }); },
+    xs: n => (n === 2 ? [33, 67] : [22, 50, 78]),
     update(st, dt) {
-      st.time -= dt; if (st.time <= 0) return true;
-      const e = 30 - st.time;
-      st.spawnT -= dt;
-      if (st.spawnT <= 0) {
-        const r = Math.random(), bad = r < 0.15 + 0.008 * e, star = !bad && e > 12 && r > 0.92;
-        st.items.push({ x: 0.08 + Math.random() * 0.84, y: -0.05, bad, star, vx: e > 18 ? (Math.random() - 0.5) * 0.3 : 0,
-          e: bad ? '🪨' : star ? '⭐' : ['🥚', '🍎', '🌽'][Math.floor(Math.random() * 3)] });
-        st.spawnT = Math.max(0.3, 0.75 - 0.013 * e);
+      if (mgTick(st, dt)) return true;
+      if (st.stage === 2 && st.slots.length < 3) st.slots.push({ b: 0, ch: 0, w: 0.5 });
+      const [lo, hi] = MG.oven.bands[st.stage];
+      st.T = clamp(st.T + (st.hold && !st.stall ? 0.55 : -[0.12, 0.16, 0.2][st.stage]) * dt, 0, 1);
+      for (const s of st.slots) {
+        if (s.w > 0) { s.w = Math.max(0, s.w - dt); continue; }
+        if (st.T >= lo) s.b += dt * 0.2 * (1 + 0.15 * st.stage) * (st.T > hi ? 1.3 : 1);
+        if (st.T > hi) s.ch += (st.T - hi) * 2.2 * dt;
+        if (s.b > 1.45 || s.ch > 1) { mgBad(st, 0.3, L('Сгорело!')); s.b = 0; s.ch = 0; s.w = 0.8; }
       }
-      const v = 0.28 + 0.004 * e + (e > 10 ? 0.012 * (e - 10) : 0);
-      for (const it of st.items) { it.y += v * dt; if (it.vx) { it.x += it.vx * dt; if (it.x < 0.05 || it.x > 0.95) it.vx = -it.vx; } }
-      st.items = st.items.filter(it => {
-        if (it.y >= 0.9 && it.y < 1.0 && Math.abs(it.x - st.bx) < 0.1) {
-          if (it.bad) st.score = Math.max(0, st.score - 1); else { st.score += it.star ? 3 : 1; st.got++; if (it.star) st.stars++; }
-          return false;
-        }
-        return it.y < 1.05;
+      return false;
+    },
+    down(st, x, y) {
+      if (st.stall) return;
+      if (inR(x, y, 15, 82, 12)) { st.hold = true; return; }
+      const xs = MG.oven.xs(st.slots.length);
+      st.slots.forEach((s, k) => {
+        if (s.w > 0 || !inR(x, y, xs[k], 52, 12)) return;
+        if (s.b >= 0.85 && s.b <= 1.08 && s.ch < 0.3) mgGood(st, 1, L('Румяный!'));
+        else if (s.b >= 0.7 && s.b <= 1.2 && s.ch < 0.6) { st.pts += 0.6; st.streak = 0; mgFlash(st, L('Сойдёт'), false); }
+        else mgBad(st, 0, s.b < 0.7 ? L('Сырое!') : L('Подгорело!'));
+        s.b = 0; s.ch = 0; s.w = 0.6;
+      });
+    },
+    up(st) { st.hold = false; },
+    draw(c, st) {
+      const [lo, hi] = MG.oven.bands[st.stage];
+      c.fillStyle = '#b5513f'; rr(c, 8, 30, 84, 46, 8); c.fill(); c.fillStyle = '#2b1d18'; rr(c, 12, 36, 76, 34, 6); c.fill();
+      c.fillStyle = 'rgba(255,' + Math.round(140 + 60 * (1 - st.T)) + ',60,' + (0.15 + st.T * 0.35) + ')'; rr(c, 12, 36, 76, 34, 6); c.fill();   /* glow */
+      const xs = MG.oven.xs(st.slots.length);
+      st.slots.forEach((s, k) => {
+        if (s.w > 0) return;
+        drawItem(c, st.out, xs[k], 52, 0.75);
+        const raw = clamp(1 - s.b / 0.85, 0, 1) * 0.55, dark = clamp(s.ch + Math.max(0, s.b - 1.08) * 2, 0, 0.85);
+        if (raw > 0.02) { c.fillStyle = 'rgba(255,248,230,' + raw + ')'; circ(c, xs[k], 52, 9, c.fillStyle); }
+        if (dark > 0.02) circ(c, xs[k], 52, 9, 'rgba(40,20,10,' + dark + ')');
+        c.strokeStyle = s.b >= 0.85 && s.b <= 1.08 ? '#ffd23f' : 'rgba(255,255,255,.4)'; c.lineWidth = 1.6; c.beginPath(); c.arc(xs[k], 52, 11, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(s.b / 1.08, 0, 1)); c.stroke();
+      });
+      /* temperature gauge along the top of the oven */
+      c.fillStyle = 'rgba(0,0,0,.25)'; rr(c, 14, 24, 72, 4, 2); c.fill(); c.fillStyle = '#6fd36a'; c.fillRect(14 + 72 * lo, 24, 72 * (hi - lo), 4);
+      c.fillStyle = st.T > hi ? '#ff3b2a' : '#fff'; rr(c, 14 + 72 * st.T - 1, 22.5, 2, 7, 1); c.fill();
+      mgBtn(c, 15, 82, 9, st.hold ? '#ff8a3d' : '#e0442f', st.hold);
+      c.fillStyle = '#ffd23f'; c.beginPath(); c.moveTo(15, 76); c.quadraticCurveTo(20, 82, 17, 87); c.lineTo(13, 87); c.quadraticCurveTo(10, 82, 15, 76); c.fill();
+      mgText(c, L('Жар'), 30, 82, 3.6, '#7a4a22', 'left');
+    },
+  },
+  vat: {
+    init(cx) { const st = Object.assign(mgBase(34, 9), { out: cx.out, set: 0.4, temp: 0.3, p: 0, sc: 0, foam: [], drag: false, mid: 0.55, need: 0, stir: false, sa: 0, spoon: 0 }); return st; },
+    band(st) { const w = [0.26, 0.2, 0.15][st.stage]; return [st.mid - w / 2, st.mid + w / 2]; },
+    batch(st) { st.p = 0; st.sc = 0; st.foam.length = 0; st.mid = 0.4 + Math.random() * 0.3; },
+    update(st, dt) {
+      if (mgTick(st, dt)) return true;
+      if (st.stage === 2) st.mid = clamp(st.mid + Math.sin(st.e * 1.1) * dt * 0.05, 0.3, 0.75);   /* the recipe wanders late on */
+      st.temp += (st.set - st.temp) * dt * 0.6;   /* the pot answers slowly */
+      if (st.stall) return false;
+      const [lo, hi] = MG.vat.band(st);
+      if (st.temp >= lo && st.temp <= hi) st.p += dt * 0.11 * (1 + 0.2 * st.stage);
+      st.need = Math.min(1.2, st.need + dt * (0.18 + 0.06 * st.stage));   /* the berries settle and stick unless stirred */
+      if (st.need >= 1) st.sc += dt * 0.5;
+      if (st.temp > hi) st.sc += (st.temp - hi) * dt * 2.5;
+      if (st.sc >= 1) { mgBad(st, 0.6, L('Пригорело!'), 1); MG.vat.batch(st); return false; }
+      if (Math.random() < dt * st.temp * (0.9 + 0.6 * st.stage)) st.foam.push({ x: 28 + Math.random() * 36, y: 50 + Math.random() * 14, r: 1.5 });
+      for (const f of st.foam) f.r = Math.min(5, f.r + dt * 1.2);
+      if (st.foam.length > 6) { mgBad(st, 0.4, L('Убежало!'), 0.8); st.foam.length = 0; st.p = Math.max(0, st.p - 0.15); }
+      if (st.p >= 1) { mgGood(st, 2, L('Партия готова!')); MG.vat.batch(st); }
+      return false;
+    },
+    down(st, x, y) {
+      if (x > 78 && y > 22 && y < 90) { st.drag = true; st.set = clamp(1 - (y - 26) / 60, 0, 1); return; }
+      if (st.stall) return;
+      const i = st.foam.findIndex(f => inR(x, y, f.x, f.y - 10, f.r + 3));
+      if (i >= 0) { st.foam.splice(i, 1); st.pts += 0.08; return; }
+      if (((x - 46) / 30) ** 2 + ((y - 50) / 16) ** 2 < 1) { st.stir = true; st.sa = Math.atan2(y - 50, x - 46); }   /* start stirring */
+    },
+    move(st, x, y) {
+      if (st.drag) { st.set = clamp(1 - (y - 26) / 60, 0, 1); return; }
+      if (!st.stir) return;
+      const a = Math.atan2(y - 50, x - 46); let d = a - st.sa; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU;
+      st.sa = a; st.spoon = a; st.need = Math.max(0, st.need - Math.abs(d) * 0.09);
+    },
+    up(st) { st.drag = false; st.stir = false; },
+    draw(c, st) {
+      const [lo, hi] = MG.vat.band(st), liq = MG_LIQ[st.out] || '#e9b46a';
+      ell(c, 46, 80, 32, 6, 'rgba(0,0,0,.2)'); c.fillStyle = '#8a949d'; rr(c, 16, 40, 60, 40, 10); c.fill();
+      ell(c, 46, 42, 30, 9, '#5d666e'); ell(c, 46, 43, 27, 7.5, liq);
+      for (const f of st.foam) { circ(c, f.x, f.y - 10, f.r, 'rgba(255,255,255,.9)'); circ(c, f.x - f.r * 0.3, f.y - 10 - f.r * 0.3, f.r * 0.3, '#fff'); }
+      if (st.sc > 0.05) ell(c, 46, 47, 18, 4, 'rgba(40,20,10,' + clamp(st.sc, 0, 0.8) + ')');
+      c.strokeStyle = '#9b6a3a'; c.lineWidth = 2; c.beginPath(); c.moveTo(46 + Math.cos(st.spoon) * 16, 43 + Math.sin(st.spoon) * 5); c.lineTo(46 + Math.cos(st.spoon) * 8, 22); c.stroke();   /* the spoon */
+      if (st.need > 0.7) mgText(c, L('Мешай!'), 46, 31, 4.4, st.need >= 1 ? '#c83c2d' : '#c25a12');
+      /* thickness of the batch */
+      c.fillStyle = 'rgba(0,0,0,.2)'; rr(c, 20, 84, 52, 3.5, 1.7); c.fill(); c.fillStyle = '#ffd23f'; rr(c, 20, 84, 52 * clamp(st.p, 0, 1), 3.5, 1.7); c.fill();
+      drawItem(c, st.out, 76, 85.5, 0.3);
+      /* heat slider: the knob is what you set, the bar shows the pot */
+      mgGauge(c, 88, 26, 86, st.temp, lo, hi, 6);
+      const ky = 86 - 60 * st.set; circ(c, 88, ky, 4.2, '#e0442f'); circ(c, 88, ky, 2, '#fff');
+      mgText(c, L('Огонь'), 88, 22, 3.2, '#7a4a22');
+    },
+  },
+  press: {
+    bands: [[0.5, 0.8], [0.55, 0.78], [0.58, 0.75]],
+    init(cx) { return Object.assign(mgBase(35, 7), { out: cx.out, P: 0, jug: 0, over: 0, spin: !!cx.spin, ang: 0, slack: 0 }); },
+    update(st, dt) {
+      if (mgTick(st, dt)) return true;
+      const tough = [1, 1.3, 1.6][st.stage], [lo, hi] = MG.press.bands[st.stage];
+      st.P = clamp(st.P + (st.hold && !st.stall ? 0.55 * tough : -0.6) * dt, 0, 1);
+      if (st.stall) return false;
+      if (st.stage >= 1 && Math.random() < dt * 0.15 * st.stage) { st.P = Math.min(1, st.P + 0.22); mgFlash(st, st.spin ? L('Узелок!') : st.out === 'oil' ? L('Скачок давления!') : L('Твёрдый комок!'), false); }
+      if (st.spin && !st.hold && st.P < 0.25 && st.jug > 0.05) {   /* no tension at all: the thread goes slack and tangles */
+        st.slack += dt; if (st.slack > 1.5) { st.slack = 0; st.jug *= 0.85; mgBad(st, 0.2, L('Нить провисла!')); }
+      } else st.slack = 0;
+      if (st.P >= 0.97) { mgBad(st, 0.5, st.spin ? L('Нить порвалась!') : L('Пресс сорвало!'), 1.4); st.P = 0.2; st.jug *= 0.6; return false; }
+      const flow = st.P < lo ? Math.max(0, (st.P - 0.25) / (lo - 0.25)) * 0.5 : st.P <= hi ? 1 : 0.4;
+      st.jug += flow * dt * 0.22; st.ang += flow * dt * 6;
+      if (st.jug > 1) { st.jug = 1; st.over += dt; if (st.over > 0.6) { st.over = 0; st.pts = Math.max(0, st.pts - 0.1); st.streak = 0; mgFlash(st, st.spin ? L('Катушка полна!') : L('Переливается!'), false); } }
+      return false;
+    },
+    down(st, x, y) {
+      if (st.stall) return;
+      if (!st.spin && inR(x, y, 84, 46, 8)) { st.P = Math.max(0, st.P - 0.3); st.hold = false; mgFlash(st, L('Сброс давления'), true); return; }   /* relief valve */
+      if (inR(x, y, 84, 76, 12)) {
+        if (st.jug >= 0.9) mgGood(st, 1, st.spin ? L('Катушка готова!') : L('Полная банка!'));
+        else if (st.jug >= 0.5) { st.pts += 0.4; st.streak = 0; mgFlash(st, L('Неполная'), false); }
+        else { mgFlash(st, L('Ещё рано'), false); return; }
+        st.jug = 0; st.over = 0; return;
+      }
+      if (x < 72 && y > 24) st.hold = true;
+    },
+    up(st) { st.hold = false; },
+    draw(c, st) {
+      const [lo, hi] = MG.press.bands[st.stage], liq = st.spin ? '#e9e2d2' : MG_LIQ[st.out] || (st.out === 'oil' ? '#f2c230' : '#e9a040');
+      if (st.spin) {   /* spinning wheel and thread */
+        c.strokeStyle = '#7a4a22'; c.lineWidth = 2.2; c.beginPath(); c.arc(36, 56, 22, 0, TAU); c.stroke();
+        for (let k = 0; k < 6; k++) { const a = st.ang + k * TAU / 6; c.beginPath(); c.moveTo(36, 56); c.lineTo(36 + Math.cos(a) * 22, 56 + Math.sin(a) * 22); c.stroke(); }
+        c.strokeStyle = st.P > hi ? '#ff5b4a' : '#fff'; c.lineWidth = 0.8 + st.P * 1.4; c.beginPath(); c.moveTo(58, 56); c.lineTo(78, 70); c.stroke();
+      } else {   /* screw press with two plates */
+        const g = 30 - st.P * 14;
+        c.fillStyle = '#7a4a22'; c.fillRect(18, 30, 4, 52); c.fillRect(62, 30, 4, 52); c.fillRect(18, 28, 48, 5);
+        c.fillStyle = '#a3a9a5'; c.fillRect(40, 33, 4, 20 + (30 - g)); c.fillStyle = '#c4cac6'; rr(c, 24, 50 + (30 - g) * 0.6, 36, 5, 2); c.fill();
+        ell(c, 42, 74, 16, 5, liq); ell(c, 42, 73, 12, 3, 'rgba(255,255,255,.3)');
+        if (st.P >= lo && st.P <= hi) for (let k = 0; k < 3; k++) circ(c, 66 + k * 3, 74 + ((st.e * 30 + k * 7) % 8), 1, liq);
+      }
+      /* the jug (or spool) to swap */
+      mgBtn(c, 84, 76, 10, '#fff', false);
+      c.fillStyle = liq; const fh = 14 * clamp(st.jug, 0, 1); c.fillRect(79, 83 - fh, 10, fh); c.strokeStyle = '#7a4a22'; c.lineWidth = 1; c.strokeRect(79, 69, 10, 14);
+      if (st.jug >= 0.9) mgText(c, '✓', 84, 63, 6, '#2f8a4d');
+      /* pressure / tension gauge */
+      c.fillStyle = 'rgba(0,0,0,.15)'; rr(c, 14, 22, 60, 4, 2); c.fill(); c.fillStyle = '#6fd36a'; c.fillRect(14 + 60 * lo, 22, 60 * (hi - lo), 4);
+      c.fillStyle = '#ff5b4a'; c.fillRect(14 + 60 * 0.95, 22, 3, 4);
+      c.fillStyle = '#2b2420'; rr(c, 14 + 60 * st.P - 1, 20.5, 2, 7, 1); c.fill();
+      mgText(c, st.spin ? L('Натяжение') : L('Давление'), 80, 24, 3.2, '#7a4a22');
+      if (!st.spin) { mgBtn(c, 84, 46, 7, st.P > 0.85 ? '#ff5b4a' : '#8a949d', false); mgText(c, L('Клапан'), 84, 56, 3, '#7a4a22'); }
+    },
+  },
+  smoke: {
+    init(cx) { return Object.assign(mgBase(36, 9), { out: cx.out, F: 0.4, racks: [0, 1, 2].map(() => ({ c: 0, ch: 0 })) }); },
+    ys: [74, 56, 38],
+    update(st, dt) {
+      if (mgTick(st, dt)) return true;
+      st.F = clamp(st.F - [0.07, 0.09, 0.11][st.stage] * dt, 0, 1);
+      if (st.stage >= 1 && Math.random() < dt * 0.12 * st.stage) { st.F = Math.min(1, st.F + 0.2); mgFlash(st, L('Сквозняк раздул огонь!'), false); }
+      if (st.stall) return false;
+      st.racks.forEach((it, k) => {
+        const smoke = st.F * [1, 0.72, 0.48][k], heat = st.F * [1, 0.6, 0.35][k];
+        it.c += dt * 0.16 * smoke * (1 + 0.15 * st.stage);
+        if (heat > 0.78) it.ch += (heat - 0.78) * dt * 2.5;
+        if (it.c > 1.45 || it.ch > 1) { mgBad(st, 0.3, it.ch > 1 ? L('Обуглилось!') : L('Пересушено!')); st.racks[k] = { c: 0, ch: 0 }; }
       });
       return false;
     },
-    move(st, xf) { st.bx = clamp(xf, 0.08, 0.92); },
-    ratio: st => st.score / 26,
-    draw(c, w, h, st) {
-      for (const it of st.items) { c.font = Math.round(h * 0.05) + 'px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(it.e, it.x * w, it.y * h); }
-      c.textBaseline = 'alphabetic';
-      const bx = st.bx * w, by = h * 0.93;
-      c.fillStyle = '#9b6a3a'; rr(c, bx - w * 0.1, by - 12, w * 0.2, 24, 8); c.fill();
-      c.fillStyle = '#2b2420'; c.font = 'bold ' + Math.round(h * 0.035) + 'px system-ui'; c.textAlign = 'center';
-      c.fillText(L('Очки: ') + st.score + '   ' + Math.ceil(st.time) + ' s', w / 2, h * 0.07);
-      const e = 30 - st.time;
-      mgHint(c, w, h, e < 10 ? L('⭐ = +3, камни = −1') : e < 12 ? L('Быстрее!') : '', h * 0.12);
+    down(st, x, y) {
+      if (st.stall) return;
+      if (inR(x, y, 15, 84, 12)) { st.F = Math.min(1, st.F + 0.17); return; }
+      const k = MG.smoke.ys.findIndex(ry => Math.abs(y - ry) < 8 && x > 30 && x < 74);
+      if (k < 0) return;
+      const it = st.racks[k];
+      if (it.c >= 1) {
+        if (it.c <= 1.25 && it.ch < 0.3) mgGood(st, 1, L('Готово!'));
+        else { st.pts += 0.4; st.streak = 0; mgFlash(st, L('Неровно'), false); }
+        st.racks[k] = { c: 0, ch: 0 };
+      } else { const up = (k + 1) % 3, t = st.racks[up]; st.racks[up] = it; st.racks[k] = t; }   /* raw: move it one rack up (the top one goes down) */
+    },
+    draw(c, st) {
+      c.fillStyle = '#6b5a4a'; rr(c, 24, 26, 56, 60, 5); c.fill(); c.fillStyle = '#3a2f27'; rr(c, 28, 30, 48, 52, 4); c.fill();
+      for (let k = 0; k < 4; k++) { c.globalAlpha = st.F * 0.35; circ(c, 40 + k * 8, 34 + ((st.e * 12 + k * 13) % 40), 5, '#d9d2cc'); }
+      c.globalAlpha = 1;
+      st.racks.forEach((it, k) => {
+        const y = MG.smoke.ys[k];
+        c.fillStyle = '#9b6a3a'; c.fillRect(30, y + 5, 44, 1.6);
+        drawItem(c, st.out, 52, y, 0.6);
+        const raw = clamp(1 - it.c, 0, 1) * 0.5; if (raw > 0.02) circ(c, 52, y, 7, 'rgba(255,240,230,' + raw + ')');
+        const dark = clamp(it.ch + Math.max(0, it.c - 1.25) * 2, 0, 0.85); if (dark > 0.02) circ(c, 52, y, 7, 'rgba(30,15,5,' + dark + ')');
+        c.fillStyle = 'rgba(0,0,0,.3)'; rr(c, 62, y - 1.5, 10, 3, 1.5); c.fill();
+        c.fillStyle = it.c >= 1 && it.c <= 1.25 ? '#ffd23f' : '#fff'; rr(c, 62, y - 1.5, 10 * clamp(it.c / 1.25, 0, 1), 3, 1.5); c.fill();
+      });
+      mgBtn(c, 15, 84, 9, '#7a4a22', false);
+      c.fillStyle = '#ff9d2e'; c.beginPath(); c.moveTo(15, 84 - 6 - st.F * 6); c.quadraticCurveTo(21, 84, 17, 88); c.lineTo(13, 88); c.quadraticCurveTo(9, 84, 15, 84 - 6 - st.F * 6); c.fill();
+      mgText(c, L('Дрова'), 15, 96 - 4, 3, '#7a4a22');
+      if (st.F > 0.78) mgText(c, L('Жарко внизу!'), 52, 90, 3.4, '#c83c2d');
     },
   },
-  whack: {
-    /* animals stay up a long time at first; later they hide sooner, a fox (do not tap it: −1) shows up, and at the end two pop up at once */
-    init: () => ({ time: 20, ups: [], hit: 0, shown: 0, next: 0.6, foxes: 0 }),
-    up(st, fox) {
-      let h; do { h = Math.floor(Math.random() * 9); } while (st.ups.some(u => u.h === h));
-      const e = 20 - st.time;
-      st.ups.push({ h, fox, pop: Math.max(0.42, 1.15 - 0.035 * e), a: fox ? '🦊' : ['🐔', '🐄', '🐑', '🐖', '🐴', '🐟'][Math.floor(Math.random() * 6)] });
-      if (!fox) st.shown++;
-    },
+  hive: {
+    xs: [22, 41, 60, 79],
+    init() { return Object.assign(mgBase(32, 10), { A: 0.3, S: 0, away: 0, frames: [0, 1, 2, 3].map(() => ({ f: 0.2 + Math.random() * 0.4 })), wasp: null }); },
     update(st, dt) {
-      st.time -= dt; if (st.time <= 0) return true;
-      const e = 20 - st.time;
-      for (const u of st.ups) u.pop -= dt;
-      st.ups = st.ups.filter(u => u.pop > 0);
-      st.next -= dt;
-      const maxUp = e > 13 ? 2 : 1;
-      if (st.next <= 0 && st.ups.length < maxUp) {
-        const fox = e > 6 && Math.random() < 0.15 + 0.02 * (e - 6);
-        MG.whack.up(st, fox);
-        st.next = Math.max(0.22, 0.55 - 0.012 * e) + Math.random() * 0.3;
-      }
+      if (mgTick(st, dt)) return true;
+      st.A = clamp(st.A + dt * (0.03 + 0.03 * st.stage) + (st.wasp ? dt * 0.12 : 0), 0, 1);
+      st.S = Math.max(0, st.S - dt * 0.25);
+      if (st.away > 0) st.away -= dt;
+      else for (const fr of st.frames) fr.f = Math.min(1.3, fr.f + dt * 0.11 * (1 + 0.15 * st.stage));
+      if (st.stage >= 1 && !st.wasp && Math.random() < dt * 0.15 * st.stage) st.wasp = { x: 10 + Math.random() * 80, y: 30 + Math.random() * 20, t: 4 };
+      if (st.wasp) { st.wasp.t -= dt; st.wasp.x += Math.sin(st.e * 3) * dt * 20; if (st.wasp.t <= 0) st.wasp = null; }
       return false;
     },
-    tap(st, xf, yf) {
-      const col = Math.min(2, Math.floor(xf * 3)), row = Math.min(2, Math.floor(yf * 3)), h = row * 3 + col;
-      const u = st.ups.find(q => q.h === h);
-      if (!u) return;
-      if (u.fox) { st.hit = Math.max(0, st.hit - 1); st.foxes++; } else st.hit++;
-      st.ups = st.ups.filter(q => q !== u); st.next = Math.min(st.next, 0.25);
-    },
-    ratio: st => st.hit / 16,
-    draw(c, w, h, st) {
-      const cw = w / 3, ch = h / 3;
-      for (let i = 0; i < 9; i++) {
-        const cx = (i % 3 + 0.5) * cw, cy = (Math.floor(i / 3) + 0.55) * ch;
-        c.fillStyle = '#6b4a2c'; c.beginPath(); c.ellipse(cx, cy, cw * 0.3, cw * 0.14, 0, 0, TAU); c.fill();
-        const u = st.ups.find(q => q.h === i);
-        if (u) { c.font = Math.round(cw * 0.42) + 'px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(u.a, cx, cy - cw * 0.08); c.textBaseline = 'alphabetic'; }
+    down(st, x, y) {
+      if (st.stall) return;
+      if (inR(x, y, 15, 84, 12)) {
+        st.S += 0.3; st.A = Math.max(0, st.A - 0.25);
+        if (st.S > 0.9) { mgBad(st, 0.3, L('Слишком много дыма: пчёлы улетели!')); st.away = 3; st.S = 0.5; }
+        return;
       }
-      c.fillStyle = '#2b2420'; c.font = 'bold ' + Math.round(h * 0.035) + 'px system-ui'; c.textAlign = 'center';
-      c.fillText(L('Попаданий: ') + st.hit + '   ' + Math.ceil(st.time) + ' s', w / 2, h * 0.06);
-      if (20 - st.time > 5 && 20 - st.time < 9) mgHint(c, w, h, L('Не трогай лису 🦊'), h * 0.11);
+      if (st.wasp && inR(x, y, st.wasp.x, st.wasp.y, 8)) { st.wasp = null; st.pts += 0.2; mgFlash(st, L('Оса прогнана'), true); return; }
+      if (x > 10 && x < 90 && y > 30 && y < 78) st.A = Math.min(1, st.A + 0.05);   /* every poke at the hive disturbs the bees */
+      const k = MG.hive.xs.findIndex(fx => Math.abs(x - fx) < 8 && y > 36 && y < 72);
+      if (k < 0) return;
+      const fr = st.frames[k];
+      if (fr.f < 0.8) { st.A = Math.min(1, st.A + 0.1); st.streak = 0; mgFlash(st, L('Мало мёда'), false); return; }
+      if (st.A >= 0.5) { mgBad(st, 0.5, L('Ужалила!')); st.A = Math.min(1, st.A + 0.2); return; }
+      mgGood(st, 1, st.streak >= 2 ? L('Мёд!') : ''); fr.f = 0; st.A = Math.min(1, st.A + 0.08);
+    },
+    draw(c, st) {
+      c.fillStyle = '#e8c15a'; rr(c, 12, 32, 76, 44, 4); c.fill();
+      st.frames.forEach((fr, k) => {
+        const x = MG.hive.xs[k]; c.fillStyle = '#7a4a22'; c.fillRect(x - 7, 36, 14, 36);
+        c.fillStyle = '#fff3c4'; c.fillRect(x - 6, 37, 12, 34);
+        const h = 34 * clamp(fr.f, 0, 1); c.fillStyle = fr.f >= 0.8 ? '#f2a516' : '#f7cf6a'; c.fillRect(x - 6, 71 - h, 12, h);
+        if (fr.f >= 0.8) mgText(c, '✓', x, 33, 4, '#2f8a4d');
+      });
+      const n = st.away > 0 ? 2 : Math.round(4 + st.A * 14);   /* bees: more and busier when angry */
+      for (let i = 0; i < n; i++) { const a = st.e * (2 + st.A * 6) + i * 1.7; circ(c, 50 + Math.cos(a) * (20 + (i % 5) * 6), 54 + Math.sin(a * 1.3) * 14, 1.2, '#2b2420'); }
+      if (st.wasp) mgText(c, '🐝', st.wasp.x, st.wasp.y, 7, '#000');
+      /* calm meter and smoke meter */
+      c.fillStyle = 'rgba(0,0,0,.15)'; rr(c, 30, 81, 56, 3.5, 1.7); c.fill();
+      c.fillStyle = st.A >= 0.5 ? '#ff5b4a' : '#6fd36a'; rr(c, 30, 81, 56 * st.A, 3.5, 1.7); c.fill(); c.fillStyle = '#2b2420'; c.fillRect(30 + 28, 80, 0.8, 5.5);
+      mgText(c, L('Пчёлы злятся'), 58, 88, 3, '#7a4a22');
+      mgBtn(c, 15, 84, 9, '#a3a9a5', false); circ(c, 15, 78 - st.S * 5, 2 + st.S * 3, 'rgba(240,240,240,.85)');
+      mgText(c, L('Дым'), 15, 92, 3, '#7a4a22');
+      if (st.away > 0) mgText(c, L('Пчёлы улетели…'), 50, 28, 3.6, '#c83c2d');
+    },
+  },
+  pen: {
+    EMO: { hen: '🐔', cow: '🐄', sheep: '🐑', pig: '🐖', horse: '🐴', fish: '🐟' },
+    init(cx) {
+      const st = Object.assign(mgBase(30, 12), { an: cx.an || 'hen', crop: cx.out, A: 0, items: [], spawn: 0.4, animals: [] });
+      for (let i = 0; i < 5; i++) st.animals.push({ x: 15 + Math.random() * 70, y: 35 + Math.random() * 45, vx: 0, vy: 0, angry: 0 });
+      return st;
+    },
+    update(st, dt) {
+      if (mgTick(st, dt)) return true;
+      st.A = Math.max(0, st.A - dt * 0.35);
+      for (const a of st.animals) {
+        if (Math.random() < dt * 0.8) { a.vx = (Math.random() - 0.5) * 16 * (1 + st.A); a.vy = (Math.random() - 0.5) * 10 * (1 + st.A); }
+        a.x = clamp(a.x + a.vx * dt, 10, 90); a.y = clamp(a.y + a.vy * dt, 32, 86); a.angry = Math.max(0, a.angry - dt);
+      }
+      if (st.stage >= 1 && Math.random() < dt * 0.15 * st.stage) { const a = st.animals[Math.floor(Math.random() * st.animals.length)]; a.angry = 3; }
+      if (st.A > 0.75) { mgBad(st, 0.5, L('Испугались!'), 1); st.items.length = 0; st.A = 0.4; }
+      st.spawn -= dt;
+      if (st.spawn <= 0 && !st.stall) {
+        st.spawn = [0.9, 0.7, 0.55][st.stage];
+        const a = st.animals[Math.floor(Math.random() * st.animals.length)], fragile = st.an === 'hen';
+        st.items.push({ x: clamp(a.x + (Math.random() - 0.5) * 10, 8, 92), y: clamp(a.y + 6, 34, 88), life: (fragile ? [5, 4, 3] : [7, 6, 5])[st.stage], bad: st.stage === 2 && Math.random() < 0.2 });
+      }
+      for (const it of st.items) it.life -= dt;
+      st.items = st.items.filter(it => it.life > 0);
+      return false;
+    },
+    down(st, x, y) {
+      if (st.stall) return;
+      const i = st.items.findIndex(it => inR(x, y, it.x, it.y, 6));
+      if (i >= 0) {
+        const it = st.items[i]; st.items.splice(i, 1); st.A += 0.12;
+        if (it.bad) { mgBad(st, 0.5, st.an === 'hen' ? L('Битое яйцо!') : L('Испорчено!')); return; }
+        if (st.animals.some(a => a.angry > 0 && inR(it.x, it.y, a.x, a.y, 14))) { mgBad(st, 1, L('Брыкается!'), 0.8); return; }
+        mgGood(st, 1, st.streak > 0 && st.streak % 5 === 4 ? L('Отлично!') : '');
+        return;
+      }
+      const a = st.animals.find(q => inR(x, y, q.x, q.y, 7));
+      if (a) { st.A = Math.max(0, st.A - 0.2); a.angry = 0; mgFlash(st, L('Спокойно…'), true); }
+      else st.A += 0.1;   /* a jab at nothing still startles them */
+    },
+    draw(c, st) {
+      c.fillStyle = st.an === 'fish' ? '#4aa3df' : st.an === 'pig' ? '#a98560' : st.an === 'hen' ? '#d9b779' : '#86c75a'; rr(c, 4, 28, 92, 62, 6); c.fill();
+      for (const it of st.items) {
+        c.globalAlpha = it.life < 1.2 ? 0.45 + 0.55 * Math.abs(Math.sin(it.life * 8)) : 1;
+        drawItem(c, st.crop, it.x, it.y, 0.42);
+        if (it.bad) { c.strokeStyle = '#5c4128'; c.lineWidth = 0.9; c.beginPath(); c.moveTo(it.x - 3, it.y - 3); c.lineTo(it.x, it.y); c.lineTo(it.x - 1, it.y + 3); c.stroke(); circ(c, it.x, it.y, 4.5, 'rgba(90,110,60,.35)'); }
+        c.globalAlpha = 1;
+      }
+      for (const a of st.animals) {
+        mgText(c, MG.pen.EMO[st.an] || '🐔', a.x, a.y, 9, '#000');
+        if (a.angry > 0) mgText(c, '💢', a.x + 5, a.y - 6, 5, '#000');
+      }
+      c.fillStyle = 'rgba(0,0,0,.15)'; rr(c, 22, 24, 56, 3, 1.5); c.fill();
+      c.fillStyle = st.A > 0.55 ? '#ff5b4a' : '#6fd36a'; rr(c, 22, 24, 56 * clamp(st.A / 0.75, 0, 1), 3, 1.5); c.fill();
+      mgText(c, L('Тревога'), 14, 25.5, 3, '#7a4a22');
     },
   },
 };
+MG.spin = { bands: MG.press.bands, init: cx => MG.press.init(Object.assign({}, cx, { spin: true })), update: (st, dt) => MG.press.update(st, dt), down: (st, x, y) => MG.press.down(st, x, y), up: st => MG.press.up(st), draw: (c, st) => MG.press.draw(c, st) };
 
 /* ---------- opening, playing and finishing ---------- */
 const MG_CSS = '#mini{position:fixed;inset:0;z-index:25;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(14,32,20,.7)}' +
@@ -5193,17 +5786,13 @@ function miniEl() {
   document.body.appendChild(box);
   box.querySelector('button').addEventListener('click', miniClose);
   const cv = box.querySelector('canvas'); MINI.cv = cv; MINI.c = cv.getContext('2d');
-  cv.addEventListener('pointerdown', e => {
-    if (MINI.done || !MINI.st) return;
-    const r = cv.getBoundingClientRect(), xf = (e.clientX - r.left) / r.width, yf = (e.clientY - r.top) / r.height;
-    if (MINI.kind === 'timing' && MG.timing.tap) MG.timing.tap(MINI.st, xf, yf);
-    if (MINI.kind === 'whack') MG.whack.tap(MINI.st, xf, yf);
-    if (MINI.kind === 'catch') MG.catch.move(MINI.st, xf);
-  });
-  cv.addEventListener('pointermove', e => {
-    if (MINI.kind !== 'catch' || MINI.done || !MINI.st || e.buttons === 0) return;
-    const r = cv.getBoundingClientRect(); MG.catch.move(MINI.st, (e.clientX - r.left) / r.width);
-  });
+  /* pointer in the game's 100 x 100 space: down (tap or start of a hold/drag), move while held, up */
+  const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100]; };
+  const live = () => MINI.open && !MINI.done && MINI.st;
+  cv.addEventListener('pointerdown', e => { if (!live()) return; try { cv.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ } const g = MG[MINI.kind]; if (g.down) g.down(MINI.st, ...pt(e)); e.preventDefault(); });
+  cv.addEventListener('pointermove', e => { if (!live() || e.buttons === 0) return; const g = MG[MINI.kind]; if (g.move) g.move(MINI.st, ...pt(e)); });
+  const up = e => { if (!live()) return; const g = MG[MINI.kind]; if (g.up) g.up(MINI.st, ...pt(e)); };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('lostpointercapture', up);
   MINI.box = box; return box;
 }
 
@@ -5219,14 +5808,24 @@ function onWorldTap(cx, cy) {
     const d = Math.hypot(wx - (f.x0 + f.x1) / 2, wy - (f.y0 + f.y1) / 2);
     if (d < bd) { bd = d; best = pr; }
   }
-  if (best) openMini(best);
+  if (best) { openMini(best); return; }
+  /* an animal pen: only when the player stands at it, so a tap meant for walking does not open it */
+  for (const f of W.fields) {
+    if (!f.c.animal || !S.ch[f.ch].unlocked || wx < f.x0 - 10 || wx > f.x1 + 10 || wy < f.y0 - 10 || wy > f.y1 + 10) continue;
+    const px = clamp(P.x, f.x0, f.x1), py = clamp(P.y, f.y0, f.y1);
+    if (Math.hypot(P.x - px, P.y - py) > 120) { toast(L('Подойди к загону, чтобы ухаживать за животными')); return; }
+    openMini(penTarget(f)); return;
+  }
 }
+/* a pen is played like a workshop: same cooldown store, key 'ch_f' */
+function penTarget(f) { return { pen: true, ch: f.ch, k: 'f', f, name: CHAINS[f.ch].name, style: 'pen', outType: f.c.crop, zx: f.cx, zy: f.cy }; }
 
 function openMini(pr) {
   const key = pr.ch + '_' + pr.k, now = Date.now(), last0 = (S.mg && S.mg[key]) || 0, last = last0 > now ? 0 : last0, wait = MG_COOLDOWN * 1000 - (now - last);   /* a clock set back never locks a workshop */
   if (wait > 0) { toast(L('Скоро снова: ') + Math.ceil(wait / 1000) + ' s'); return; }
   const box = miniEl();
-  MINI.open = true; MINI.done = false; MINI.pr = pr; MINI.kind = MG_KIND[pr.style] || 'timing'; MINI.st = MG[MINI.kind].init();
+  MINI.open = true; MINI.done = false; MINI.pr = pr; MINI.kind = craftOf(pr);
+  MINI.st = MG[MINI.kind].init({ out: pr.outType || (pr.c && pr.c.it1) || 'bread', an: pr.pen ? pr.f.c.animal : null });
   box.querySelector('b').textContent = pr.name + ' · ' + MG_TITLE[MINI.kind]();
   box.querySelector('.mgr').textContent = '';
   const rect = MINI.cv.getBoundingClientRect(), dpr2 = Math.min(window.devicePixelRatio || 1, 2);
@@ -5241,24 +5840,26 @@ function miniFrame(ts) {
   const g = MG[MINI.kind];
   if (!MINI.done && g.update(MINI.st, dt)) miniFinish();
   const c = MINI.c, w = MINI.cv.width, h = MINI.cv.height;
-  c.clearRect(0, 0, w, h); c.save(); c.setTransform(1, 0, 0, 1, 0, 0);
-  if (!MINI.done) g.draw(c, w, h, MINI.st);
-  c.restore();
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h);
+  if (!MINI.done && MINI.st) { c.save(); c.setTransform(w / 100, 0, 0, h / 100, 0, 0); g.draw(c, MINI.st); mgHud(c, MINI.st, MINI.kind); c.restore(); }
   if (MINI.open) MINI.raf = requestAnimationFrame(miniFrame);
 }
 
 function miniFinish() {
   MINI.done = true;
-  const q = clamp(MG[MINI.kind].ratio(MINI.st), 0, 1), pr = MINI.pr;
-  /* early on income is tiny, so a level-based floor keeps the games worth playing; the score scales it all the way */
-  const reward = Math.round(Math.max(10, Math.max(30 + 20 * (S.lv || 1), inc.rate * 30) * q)), xp = Math.round(2 + 10 * q);
+  const st = MINI.st, q = clamp(st.pts / st.goal, 0, 1), pr = MINI.pr;
+  /* early on income is tiny, so a level-based floor keeps the games worth playing; the score scales it all the way;
+     a clean streak adds up to +50 % */
+  const bonus = Math.min(0.5, 0.08 * st.best);
+  const reward = Math.round(Math.max(10, Math.max(30 + 20 * (S.lv || 1), inc.rate * 30) * q * (1 + bonus))), xp = Math.round((2 + 10 * q) * (1 + bonus));
   giftMoney(reward); addXP(xp, true);
   tend(pr);   /* tending the workshop cools it down (05_load.js) */
   S.mg = S.mg || {}; S.mg[pr.ch + '_' + pr.k] = Date.now(); saveGame();
-  MINI.res = { q, reward, xp };
+  MINI.res = { q, reward, xp, bonus, best: st.best };
+  S.stats.mgPlayed = (S.stats.mgPlayed | 0) + 1;
   const r = MINI.box.querySelector('.mgr');
   r.innerHTML = '<div></div><button type="button">' + L('Закрыть') + '</button>';
-  r.firstChild.textContent = L('Результат: ') + Math.round(q * 100) + '%.  ' + L('Заработано: ') + fmt(reward) + ' · XP +' + xp;
+  r.firstChild.textContent = L('Результат: ') + Math.round(q * 100) + '%' + (bonus > 0 ? ' · ' + L('серия +') + Math.round(bonus * 100) + '%' : '') + '.  ' + L('Заработано: ') + fmt(reward) + ' · XP +' + xp;
   r.querySelector('button').addEventListener('click', miniClose);
   if (q >= 0.8) toast(L('Отличная работа!'), 'good');
 }
@@ -5268,6 +5869,459 @@ function miniClose() {
   MINI.open = false; MINI.st = null; cancelAnimationFrame(MINI.raf);
   if (MINI.box) MINI.box.classList.remove('on');
 }
+
+/* >>> 08_mini2.js */
+/* ===== 08 mini-games, part 2: the district crafts that need their own game =====
+   sort    - pumpkin: pick the ripe cuts off the belt, cull rotten ones, leave green ones
+   roast   - cocoa beans / sunflower seeds: roast to the right colour, then pick the burnt and broken ones off the tray
+   whisk   - mayonnaise: whisk at a steady pace while the oil runs, or the sauce splits
+   chutes  - hen coop: eggs roll down three chutes; let one out when the gliding basket is under it, not two at once
+   cheese  - three moulds: hold the temperature, press the curd when it sets, turn the cheese when it is ripe
+   stuff   - sausages: push the filling, prick air bubbles before they burst the casing, twist each link when full
+   roller  - oats: set the roller gap to the size of each clump as the belt speeds up
+   bars    - muesli: drop the add-ins at the hopper, press each bar to the right density
+   can     - canning: seal each can right under the head; let dented cans pass
+   Same rules as part 1: three stages, streaks, setbacks; taps that hit nothing cost a little where frantic tapping
+   would otherwise pay. Drawing is in the 100 x 100 space. */
+const mgMiss = st => { st.pts = Math.max(0, st.pts - 0.05); st.streak = 0; };
+
+Object.assign(MG, {
+  sort: {
+    init(cx) { return Object.assign(mgBase(32, 14), { out: cx.out, items: [], spawnT: 0.2 }); },
+    update(st, dt) {
+      if (mgTick(st, dt)) return true;
+      st.spawnT -= dt;
+      if (st.spawnT <= 0) {
+        st.spawnT = [1.0, 0.8, 0.62][st.stage];
+        const r = Math.random();
+        st.items.push({ x: -6, y: 40 + Math.random() * 30, k: r < 0.55 ? 'ripe' : r < 0.8 ? 'rot' : 'green' });
+      }
+      const v = [14, 18, 23][st.stage];
+      for (const it of st.items) it.x += v * dt;
+      st.items = st.items.filter(it => {
+        if (it.x < 92) return true;
+        if (it.k === 'rot') mgBad(st, 0.5, L('Гниль попала в пюре!'));
+        else if (it.k === 'ripe') st.streak = 0;
+        return false;
+      });
+      return false;
+    },
+    down(st, x, y) {
+      if (st.stall) return;
+      const i = st.items.findIndex(it => inR(x, y, it.x, it.y, 7));
+      if (i < 0) { if (y > 30 && y < 82) mgMiss(st); return; }
+      const it = st.items.splice(i, 1)[0];
+      if (it.k === 'ripe') mgGood(st, 1);
+      else if (it.k === 'rot') { st.pts += 0.3; mgFlash(st, L('Гниль убрана'), true); }
+      else mgBad(st, 0.4, L('Незрелая!'));
+    },
+    draw(c, st) {
+      c.fillStyle = '#5d666e'; rr(c, 2, 34, 90, 42, 4); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = 1; const off = (st.e * [14, 18, 23][st.stage]) % 8;
+      c.beginPath(); for (let x = off; x < 92; x += 8) { c.moveTo(x, 35); c.lineTo(x, 75); } c.stroke();
+      c.fillStyle = '#a3a9a5'; rr(c, 90, 30, 9, 50, 3); c.fill(); drawItem(c, st.out, 94.5, 55, 0.3);   /* the press at the end */
+      const late = st.stage === 2;   /* late on, rot hides better */
+      for (const it of st.items) {
+        const col = it.k === 'ripe' ? '#ff9d2e' : it.k === 'green' ? '#8fc45a' : late ? '#e08a3a' : '#a87a42';
+        rr(c, it.x - 6, it.y - 5, 12, 10, 4); c.fillStyle = col; c.fill();
+        c.fillStyle = '#ffd9a8'; rr(c, it.x - 4, it.y - 3, 8, 3, 1.5); c.fill();
+        if (it.k === 'rot') { const s = late ? 1 : 1.8; circ(c, it.x - 2, it.y + 1, s, '#4a3018'); circ(c, it.x + 2.5, it.y - 1, s * 0.8, '#4a3018'); }
+      }
+    },
+  },
+  roast: {
+    wins: [[0.62, 0.8], [0.66, 0.78], [0.68, 0.76]],
+    init(cx) { return Object.assign(mgBase(34, 8), { out: cx.out, r: 0, T: 0.35, phase: 'roast', tray: [], trayT: 0, ang: 0 }); },
+    batch(st) { st.r = 0; st.phase = 'roast'; st.tray.length = 0; },
+    update(st, dt) {
+      if (mgTick(st, dt)) return true;
+      if (st.phase === 'roast') {
+        st.T = clamp(st.T + (st.hold && !st.stall ? 0.5 : -0.15) * dt, 0, 1);
+        if (!st.stall) { st.r += dt * st.T * 0.28 * (1 + 0.2 * st.stage); st.ang += dt * 3; }
+        if (st.r > 1.1) { mgBad(st, 0.5, L('Пережарено!'), 1); MG.roast.batch(st); }
+      } else {
+        st.trayT -= dt;
+        if (st.trayT <= 0) {
+          const left = st.tray.filter(b => b.bad && !b.gone).length;
+          if (left) { st.pts = Math.max(0, st.pts - 0.25 * left); st.streak = 0; mgFlash(st, L('Брак в партии: ') + left, false); }
+          MG.roast.batch(st);
+        }
+      }
+      return false;
+    },
+    down(st, x, y) {
+      if (st.stall) return;
+      if (st.phase === 'roast') {
+        if (inR(x, y, 15, 84, 11)) { st.hold = true; return; }
+        if (!inR(x, y, 50, 52, 22)) return;
+        st.hold = false;
+        const [lo, hi] = MG.roast.wins[st.stage], mid = (lo + hi) / 2;
+        if (st.r < 0.3) { mgFlash(st, L('Ещё рано'), false); return; }
+        if (st.r >= lo && st.r <= hi) mgGood(st, 1, L('Ровная обжарка'));
+        else if (Math.abs(st.r - mid) < 0.22) { st.pts += 0.4; st.streak = 0; mgFlash(st, st.r < lo ? L('Недожарено') : L('Чуть пережарено'), false); }
+        else mgBad(st, 0.3, st.r < lo ? L('Недожарено') : L('Пережарено!'));
+        /* now the tray: pick out the defects */
+        st.phase = 'sort'; st.trayT = [4, 3.5, 3][st.stage];
+        const nb = 2 + st.stage;
+        for (let i = 0; i < 10; i++) st.tray.push({ x: 22 + (i % 5) * 14, y: 46 + Math.floor(i / 5) * 16, bad: false, gone: false });
+        for (let k = 0; k < nb; k++) { let b; do { b = st.tray[Math.floor(Math.random() * 10)]; } while (b.bad); b.bad = true; b.kind = Math.random() < 0.5 ? 'burnt' : 'crack'; }
+        return;
+      }
+      const b = st.tray.find(q => !q.gone && inR(x, y, q.x, q.y, 6));
+      if (!b) { mgMiss(st); return; }
+      b.gone = true;
+      if (b.bad) st.pts += 0.25; else mgBad(st, 0.2, L('Хорошее зерно!'));
+      if (!st.tray.some(q => q.bad && !q.gone)) { mgFlash(st, L('Чисто!'), true); st.trayT = Math.min(st.trayT, 0.3); }
+    },
+    up(st) { st.hold = false; },
+    bean(c, x, y, s, col, seeds) {
+      if (seeds) { ell(c, x, y, 2.4 * s, 4 * s, col); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 0.5; c.beginPath(); c.moveTo(x, y - 3 * s); c.lineTo(x, y + 3 * s); c.stroke(); }
+      else { ell(c, x, y, 4 * s, 2.8 * s, col); c.strokeStyle = 'rgba(0,0,0,.3)'; c.lineWidth = 0.6; c.beginPath(); c.moveTo(x - 3 * s, y); c.lineTo(x + 3 * s, y); c.stroke(); }
+    },
+    draw(c, st) {
+      const seeds = st.out === 'seeds', [lo, hi] = MG.roast.wins[st.stage];
+      const shade = r => { const k = clamp(r / 1.1, 0, 1); const R = Math.round(seeds ? 120 - 90 * k : 200 - 160 * k), G = Math.round(seeds ? 120 - 95 * k : 160 - 140 * k), B = Math.round(seeds ? 110 - 90 * k : 110 - 100 * k); return 'rgb(' + R + ',' + G + ',' + B + ')'; };
+      if (st.phase === 'roast') {
+        circ(c, 50, 52, 22, '#8a949d'); circ(c, 50, 52, 18, '#3a3f44');
+        for (let i = 0; i < 12; i++) { const a = st.ang + i * 0.52; MG.roast.bean(c, 50 + Math.cos(a) * (6 + (i % 3) * 3.5), 52 + Math.sin(a) * (6 + (i % 3) * 3.5), 0.9, shade(st.r), seeds); }
+        /* colour strip: where the beans are now, and the window to aim for */
+        for (let k = 0; k < 20; k++) { c.fillStyle = shade(k / 20 * 1.1); c.fillRect(20 + k * 3, 80, 3, 4); }
+        c.strokeStyle = '#2f8a4d'; c.lineWidth = 1; c.strokeRect(20 + lo / 1.1 * 60, 79.5, (hi - lo) / 1.1 * 60, 5);
+        c.fillStyle = '#fff'; c.fillRect(20 + clamp(st.r / 1.1, 0, 1) * 60 - 0.6, 78, 1.2, 8);
+        mgBtn(c, 15, 84, 9, st.hold ? '#ff8a3d' : '#e0442f', st.hold);
+        mgText(c, L('Высыпать'), 50, 27, 3.4, '#7a4a22');
+      } else {
+        c.fillStyle = '#c9a06b'; rr(c, 12, 36, 76, 34, 5); c.fill();
+        for (const b of st.tray) {
+          if (b.gone) continue;
+          MG.roast.bean(c, b.x, b.y, 1.2, b.bad && b.kind === 'burnt' ? '#1b1410' : shade(st.r), seeds);
+          if (b.bad && b.kind === 'crack') { c.strokeStyle = '#fff'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(b.x - 2, b.y - 2.5); c.lineTo(b.x + 0.5, b.y); c.lineTo(b.x - 1, b.y + 2.5); c.stroke(); }
+        }
+        c.fillStyle = 'rgba(0,0,0,.2)'; rr(c, 20, 74, 60, 3, 1.5); c.fill(); c.fillStyle = '#ffd23f'; rr(c, 20, 74, 60 * clamp(st.trayT / [4, 3.5, 3][st.stage], 0, 1), 3, 1.5); c.fill();
+        mgText(c, L('Убери брак'), 50, 30, 3.6, '#7a4a22');
+      }
+    },
+  },
+  whisk: {
+    bands: [[2, 4.5], [2.4, 4.2], [2.8, 4]],
+    init(cx) { return Object.assign(mgBase(34, 6), { out: cx.out, pace: 0, oil: false, emu: 0, sep: 0, wa: 0 }); },
+    update(st, dt) {
+      if (mgTick(st, dt)) return true;
+      st.pace *= Math.exp(-dt * 1.2);   /* each stroke adds 1.2: a steady f strokes/s settles at f */
+      if (st.stall) return false;
+      const [lo, hi] = MG.whisk.bands[st.stage];
+      if (st.oil) {
+        if (st.pace >= lo && st.pace <= hi) st.emu += dt * 0.14 * (1 + 0.2 * st.stage);
+        else st.sep += dt * (0.35 + 0.1 * st.stage) * (st.pace < lo ? 1 : 0.7);
+      } else st.sep = Math.max(0, st.sep - dt * 0.2);
+      if (st.sep >= 1) { mgBad(st, 0.6, L('Соус расслоился!'), 1); st.emu = 0; st.sep = 0; st.oil = false; }
+      if (st.emu >= 1) { mgGood(st, 1, L('Банка готова!')); st.emu = 0; st.sep = Math.max(0, st.sep - 0.3); }
+      return false;
+    },
+    down(st, x, y) {
+      if (st.stall) return;
+      if (inR(x, y, 84, 80, 10)) { st.oil = !st.oil; return; }
+      if (inR(x, y, 45, 58, 26)) { st.pace += 1.2; st.wa += 0.9; }
+    },
+    draw(c, st) {
+      const [lo, hi] = MG.whisk.bands[st.stage];
+      ell(c, 45, 72, 28, 5, 'rgba(0,0,0,.15)'); c.fillStyle = '#e6eef2'; c.beginPath(); c.ellipse(45, 58, 26, 14, 0, 0, Math.PI); c.fill();
+      ell(c, 45, 58, 26, 7, '#c9d6dc'); ell(c, 45, 58, 23, 5.6, st.sep > 0.5 ? '#f2e3a0' : '#fff3c4');
+      for (let k = 0; k < Math.round(st.sep * 8); k++) circ(c, 30 + (k * 37) % 30, 56 + (k * 13) % 5, 1.2, 'rgba(230,180,40,.8)');   /* oil beads: the sauce splitting */
+      c.strokeStyle = '#a3a9a5'; c.lineWidth = 1.4; c.beginPath(); const wx = 45 + Math.sin(st.wa) * 10; c.moveTo(wx, 56); c.lineTo(wx + 8, 30); c.stroke(); ell(c, wx, 55, 3, 4.5, 'rgba(163,169,165,.6)');
+      if (st.oil) { c.strokeStyle = '#f2c230'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(70, 30); c.quadraticCurveTo(64, 40, 58, 54); c.stroke(); }
+      c.fillStyle = '#f2c230'; rr(c, 67, 22, 8, 10, 2); c.fill();
+      mgBtn(c, 84, 80, 9, st.oil ? '#f2c230' : '#c9c2a8', st.oil); mgText(c, st.oil ? L('Масло ✓') : L('Масло'), 84, 92 - 2, 3, '#7a4a22');
+      /* pace meter with its band, and the batch */
+      const X = v => 14 + clamp(v / 6, 0, 1) * 56;
+      c.fillStyle = 'rgba(0,0,0,.15)'; rr(c, 14, 25, 56, 3.5, 1.7); c.fill(); c.fillStyle = '#6fd36a'; c.fillRect(X(lo), 25, X(hi) - X(lo), 3.5);
+      c.fillStyle = '#2b2420'; rr(c, X(st.pace) - 0.8, 23.5, 1.6, 6.5, 0.8); c.fill(); mgText(c, L('Темп'), 10, 27, 3, '#7a4a22', 'right');
+      c.fillStyle = 'rgba(0,0,0,.15)'; rr(c, 14, 84, 56, 3, 1.5); c.fill(); c.fillStyle = '#ffd23f'; rr(c, 14, 84, 56 * clamp(st.emu, 0, 1), 3, 1.5); c.fill();
+      if (st.sep > 0.05) { c.fillStyle = '#ff5b4a'; rr(c, 14, 88, 56 * clamp(st.sep, 0, 1), 2, 1); c.fill(); }
+      drawItem(c, st.out, 10, 86, 0.3);
+    },
+  },
+  chutes: {
+    xs: [28, 50, 72], GATE: 72,
+    init() { return Object.assign(mgBase(32, 12), { lanes: [[], [], []], spawnT: 0.5, last: -9, drops: [], bx: 50, ph: 0 }); },
+    update(st, dt) {
+      if (mgTick(st, dt)) return true;
+      st.spawnT -= dt;
+      if (st.spawnT <= 0) {
+        st.spawnT = [1.6, 1.2, 0.9][st.stage] * (0.7 + Math.random() * 0.6);
+        st.lanes[Math.floor(Math.random() * 3)].push({ y: 24, bad: st.stage === 2 && Math.random() < 0.2 });
+      }
+      const v = [16, 20, 25][st.stage];
+      st.lanes.forEach(q => {
+        q.forEach((e, k) => { e.y = Math.min(e.y + v * dt, MG.chutes.GATE - k * 8); });
+        if (q.length > 3) { q.splice(0, 2); mgBad(st, 0.5, L('Яйца столкнулись!')); }   /* the chute is jammed: the front two crack */
+      });
+      st.ph += dt * [1.1, 1.4, 1.8][st.stage]; st.bx = 50 + 24 * Math.sin(st.ph);   /* the basket glides under the chutes */
+      for (const d of st.drops) d.t -= dt;
+      st.drops = st.drops.filter(d => d.t > 0);
+      return false;
+    },
+    down(st, x, y) {
+      if (st.stall) return;
+      const k = MG.chutes.xs.findIndex(cx => Math.abs(x - cx) < 9);
+      if (k < 0 || y < 22) { mgMiss(st); return; }
+      const q = st.lanes[k], e = q[0];
+      if (!e || e.y < MG.chutes.GATE - 1) { mgMiss(st); return; }
+      q.shift();
+      if (e.bad) { st.pts += 0.2; mgFlash(st, L('Битое — в сторону'), true); return; }
+      st.drops.push({ x: MG.chutes.xs[k], t: 0.35 });
+      if (Math.abs(st.bx - MG.chutes.xs[k]) >= 7) { mgBad(st, 0.5, L('Мимо корзины!')); return; }
+      if (st.e - st.last < 0.45) mgBad(st, 0.4, L('Разбились в корзине!'));
+      else mgGood(st, 1, st.streak > 0 && st.streak % 5 === 4 ? L('Отлично!') : '');
+      st.last = st.e;
+    },
+    draw(c, st) {
+      for (const [k, x] of MG.chutes.xs.entries()) {
+        c.fillStyle = '#c9a06b'; rr(c, x - 6, 22, 12, 54, 4); c.fill(); c.fillStyle = '#e8cfa0'; rr(c, x - 4, 22, 8, 54, 3); c.fill();
+        c.fillStyle = '#7a4a22'; c.fillRect(x - 7, MG.chutes.GATE + 4.5, 14, 2);   /* the gate */
+        st.lanes[k].forEach((e, i) => { ell(c, x, e.y, 3.2, 4, e.bad ? '#cfc8b8' : '#fff7ea'); if (e.bad) { c.strokeStyle = '#6b625c'; c.lineWidth = 0.7; c.beginPath(); c.moveTo(x - 2, e.y - 2); c.lineTo(x, e.y); c.lineTo(x - 1, e.y + 2); c.stroke(); } });
+        if (st.lanes[k].length >= 3) mgText(c, '!', x + 9, MG.chutes.GATE - 8, 5, '#c83c2d');
+      }
+      for (const d of st.drops) ell(c, d.x, 80 + (1 - d.t / 0.35) * 6, 3, 3.6, '#fff7ea');
+      c.fillStyle = '#9b6a3a'; rr(c, st.bx - 8, 84, 16, 6, 3); c.fill();   /* the basket */
+      for (const x of MG.chutes.xs) if (Math.abs(st.bx - x) < 7) { c.fillStyle = 'rgba(111,211,106,.5)'; c.fillRect(x - 6, MG.chutes.GATE + 7, 12, 2); }
+    },
+  },
+  cheese: {
+    xs: [38, 60, 82], band: [0.4, 0.65],
+    init(cx) { return Object.assign(mgBase(36, 6), { out: cx.out, T: 0.52, dv: 0, molds: [0, 0.35, 0.7].map(p => ({ s: 'warm', p, sp: 0, t: 0, q: 1 })) }); },
+    update(st, dt) {
+      if (mgTick(st, dt)) return true;
+      const mag = [0.04, 0.07, 0.1][st.stage];
+      st.dv = clamp(st.dv + (Math.random() - 0.5) * dt * mag * 6, -mag, mag);
+      st.T = clamp(st.T + st.dv * dt, 0, 1);
+      if (st.stall) return false;
+      const [lo, hi] = MG.cheese.band, ok = st.T >= lo && st.T <= hi;
+      for (const m of st.molds) {
+        if (m.s === 'warm' || m.s === 'ripen') {
+          if (ok) m.p += dt * (m.s === 'warm' ? 0.15 : 0.12) * (1 + 0.15 * st.stage); else m.sp += dt * 0.25;
+          if (m.sp >= 1) { mgBad(st, 0.5, L('Сыр испортился!')); Object.assign(m, { s: 'warm', p: 0, sp: 0, q: 1 }); continue; }
+          if (m.p >= 1) { m.s = m.s === 'warm' ? 'press' : 'flip'; m.t = 0; m.p = 0; }
+        } else {
+          m.t += dt;
+          if (m.s === 'press' && m.t > 3) { m.s = 'ripen'; m.q = 0.5; st.streak = 0; mgFlash(st, L('Творог рассыпался'), false); }
+          if (m.s === 'flip' && m.t > 4) { m.sp += dt * 0.5; if (m.sp >= 1) { mgBad(st, 0.5, L('Пересушен!')); Object.assign(m, { s: 'warm', p: 0, sp: 0, q: 1 }); } }
+        }
+      }
+      return false;
+    },
+    down(st, x, y) {
+      if (st.stall) return;
+      if (inR(x, y, 12, 40, 8)) { st.T = Math.min(1, st.T + 0.08); return; }
+      if (inR(x, y, 12, 80, 8)) { st.T = Math.max(0, st.T - 0.08); return; }
+      const k = MG.cheese.xs.findIndex(mx => inR(x, y, mx, 58, 10));
+      if (k < 0) { mgMiss(st); return; }
+      const m = st.molds[k];
+      if (m.s === 'press') { m.s = 'ripen'; m.p = 0; m.q = 1; mgFlash(st, L('Отжато'), true); }
+      else if (m.s === 'flip') { if (m.q >= 1) mgGood(st, 1, L('Головка сыра!')); else { st.pts += 0.5; st.streak = 0; } Object.assign(m, { s: 'warm', p: 0, sp: 0, q: 1 }); }
+      else { mgMiss(st); mgFlash(st, L('Рано'), false); }
+    },
+    draw(c, st) {
+      const [lo, hi] = MG.cheese.band;
+      mgGauge(c, 12, 48, 72, st.T, lo, hi, 5);
+      mgBtn(c, 12, 40, 6, '#e0442f', false); mgText(c, '+', 12, 40.3, 6, '#fff'); mgBtn(c, 12, 80, 6, '#4aa3df', false); mgText(c, '−', 12, 80.3, 6, '#fff');
+      st.molds.forEach((m, k) => {
+        const x = MG.cheese.xs[k], ready = m.s === 'press' || m.s === 'flip', pulse = ready ? 1 + Math.abs(Math.sin(st.e * 6)) * 0.08 : 1;
+        c.save(); c.translate(x, 58); c.scale(pulse, pulse);
+        circ(c, 0, 0, 9, '#9b6a3a'); circ(c, 0, 0, 7.5, m.s === 'warm' ? '#fbfaf7' : m.s === 'press' ? '#f4f0dc' : '#f4d77a');
+        if (m.s === 'ripen' || m.s === 'flip') { circ(c, -2, -2, 1.2, '#e0bf55'); circ(c, 2.5, 1.5, 1, '#e0bf55'); }
+        if (m.sp > 0.05) circ(c, 0, 0, 7.5, 'rgba(90,120,60,' + clamp(m.sp * 0.6, 0, 0.6) + ')');
+        c.restore();
+        c.strokeStyle = '#ffd23f'; c.lineWidth = 1.2; c.beginPath(); c.arc(x, 58, 11, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(m.p, 0, 1)); c.stroke();
+        if (m.s === 'press') mgText(c, '⬇', x, 44, 5, '#2f8a4d'); if (m.s === 'flip') mgText(c, '↻', x, 44, 5, '#2f8a4d');
+      });
+    },
+  },
+  stuff: {
+    init(cx) { return Object.assign(mgBase(34, 9), { out: cx.out, fill: 0, bubbles: [] }); },
+    update(st, dt) {
+      if (mgTick(st, dt)) return true;
+      if (st.stall) return false;
+      if (st.hold) {
+        st.fill += dt * [0.28, 0.34, 0.4][st.stage];
+        if (Math.random() < dt * (0.6 + 0.5 * st.stage)) st.bubbles.push({ x: 30 + Math.random() * Math.max(4, st.fill * 46), r: 1.5 });
+      }
+      for (const b of st.bubbles) b.r += dt * (1.2 + 0.4 * st.stage);
+      if (st.bubbles.some(b => b.r >= 5)) { mgBad(st, 0.5, L('Оболочка лопнула!'), 0.8); st.fill = Math.max(0, st.fill - 0.3); st.bubbles.length = 0; }
+      if (st.fill > 1.12) { mgBad(st, 0.4, L('Переполнено!'), 0.8); st.fill = 0; st.bubbles.length = 0; }
+      return false;
+    },
+    down(st, x, y) {
+      if (st.stall) return;
+      const i = st.bubbles.findIndex(b => inR(x, y, b.x, 56, b.r + 3));
+      if (i >= 0) { st.bubbles.splice(i, 1); st.pts += 0.05; return; }
+      if (inR(x, y, 86, 80, 9)) {   /* twist the link */
+        if (st.fill < 0.6) { mgFlash(st, L('Ещё мало'), false); return; }
+        if (st.fill >= 0.85 && st.fill <= 1.05 && !st.bubbles.length) mgGood(st, 1, L('Ровная колбаска!'));
+        else { st.pts += 0.4; st.streak = 0; mgFlash(st, L('Неровно'), false); }
+        st.fill = 0; st.bubbles.length = 0; st.hold = false; return;
+      }
+      if (x < 30 && y > 30) st.hold = true;
+    },
+    up(st) { st.hold = false; },
+    draw(c, st) {
+      c.fillStyle = '#a3a9a5'; rr(c, 8, 38, 18, 34, 4); c.fill();   /* the filler with its plunger */
+      c.fillStyle = '#c96f7c'; c.fillRect(10, 50 + (st.hold ? 4 : 0), 14, 20 - (st.hold ? 4 : 0));
+      c.fillStyle = '#6b625c'; c.fillRect(15, 28 + (st.hold ? 8 : 0), 4, 14); rr(c, 9, 26 + (st.hold ? 8 : 0), 16, 4, 2); c.fill();
+      c.fillStyle = 'rgba(255,240,235,.55)'; rr(c, 26, 50, 52, 12, 6); c.fill();   /* the casing */
+      c.fillStyle = st.fill > 1.05 ? '#d04a3a' : '#b5523f'; rr(c, 26, 50, 52 * clamp(st.fill, 0, 1.12) / 1.12, 12, 6); c.fill();
+      c.strokeStyle = '#2f8a4d'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(26 + 52 * 0.85 / 1.12, 47); c.lineTo(26 + 52 * 0.85 / 1.12, 65); c.moveTo(26 + 52 * 1.05 / 1.12, 47); c.lineTo(26 + 52 * 1.05 / 1.12, 65); c.stroke();
+      for (const b of st.bubbles) { circ(c, b.x, 56, b.r, b.r > 3.6 ? 'rgba(255,220,220,.95)' : 'rgba(255,255,255,.85)'); }
+      mgBtn(c, 86, 80, 8, '#b5523f', false); mgText(c, '↻', 86, 80.5, 6, '#fff'); mgText(c, L('Крутить'), 86, 91 - 1, 3, '#7a4a22');
+      mgText(c, L('Держи поршень'), 17, 79, 2.8, '#7a4a22');
+    },
+  },
+  roller: {
+    init(cx) { return Object.assign(mgBase(32, 14), { out: cx.out, gap: 1, clumps: [], spawnT: 0.3, ang: 0 }); },
+    update(st, dt) {
+      if (mgTick(st, dt)) return true;
+      st.spawnT -= dt;
+      if (st.spawnT <= 0) { st.spawnT = [1.6, 1.25, 0.95][st.stage] * (0.8 + Math.random() * 0.4); st.clumps.push({ x: -6, s: Math.floor(Math.random() * 3) }); }
+      const v = [12, 16, 21][st.stage]; st.ang += dt * v * 0.2;
+      for (const k of st.clumps) k.x += v * dt;
+      st.clumps = st.clumps.filter(k => {
+        if (k.x < 70) return true;
+        if (st.gap === k.s) mgGood(st, 1);
+        else if (st.gap < k.s) mgBad(st, 0.4, L('Валки заклинило!'), 0.8);
+        else { st.streak = 0; mgFlash(st, L('Не расплющено'), false); }
+        return false;
+      });
+      return false;
+    },
+    down(st, x, y) {
+      if (st.stall) return;
+      if (inR(x, y, 22, 84, 8)) { st.gap = Math.max(0, st.gap - 1); return; }
+      if (inR(x, y, 44, 84, 8)) { st.gap = Math.min(2, st.gap + 1); return; }
+    },
+    draw(c, st) {
+      c.fillStyle = '#5d666e'; rr(c, 0, 52, 72, 10, 3); c.fill();
+      for (const k of st.clumps) { const r = [3, 5, 7][k.s]; ell(c, k.x, 52 - r * 0.5, r * 1.3, r, '#e8c15a'); for (let i = 0; i < 3; i++) circ(c, k.x - r * 0.6 + i * r * 0.6, 52 - r * 0.6, 0.8, '#b8862e'); }
+      const g = [2, 5, 8][st.gap];   /* the two rollers, apart by the gap */
+      c.save(); c.translate(76, 50 - g / 2 - 8); c.rotate(st.ang); circ(c, 0, 0, 8, '#a3a9a5'); c.fillStyle = '#6b625c'; c.fillRect(-1, -8, 2, 16); c.restore();
+      c.save(); c.translate(76, 50 + g / 2 + 8); c.rotate(-st.ang); circ(c, 0, 0, 8, '#a3a9a5'); c.fillStyle = '#6b625c'; c.fillRect(-1, -8, 2, 16); c.restore();
+      drawItem(c, st.out, 92, 50, 0.4);
+      mgBtn(c, 22, 84, 7, '#8a949d', false); mgText(c, '−', 22, 84.3, 6, '#fff'); mgBtn(c, 44, 84, 7, '#8a949d', false); mgText(c, '+', 44, 84.3, 6, '#fff');
+      mgText(c, L('Зазор: ') + ['S', 'M', 'L'][st.gap], 66, 84, 3.6, '#7a4a22');
+      for (let s = 0; s < 3; s++) { const r = [3, 5, 7][s]; ell(c, 14 + s * 16, 32, r * 1.3 * 0.6, r * 0.6, '#e8c15a'); mgText(c, ['S', 'M', 'L'][s], 14 + s * 16, 38, 2.8, '#7a4a22'); }
+    },
+  },
+  bars: {
+    HOP: 35, PRESS: 65,
+    init(cx) { return Object.assign(mgBase(34, 9), { out: cx.out, molds: [], spawnT: 0.2 }); },
+    update(st, dt) {
+      if (mgTick(st, dt)) return true;
+      st.spawnT -= dt;
+      if (st.spawnT <= 0) { st.spawnT = [3, 2.4, 1.9][st.stage]; st.molds.push({ x: -6, add: false, d: 0, crushed: false }); }
+      const v = [10, 13, 16][st.stage];
+      for (const m of st.molds) {
+        m.x += v * dt;
+        if (st.hold && !st.stall && Math.abs(m.x - MG.bars.PRESS) < 7 && !m.crushed) {
+          m.d += dt * 1.1 * (1 + 0.2 * st.stage);
+          if (m.d > 1.15) { m.crushed = true; mgBad(st, 0.3, L('Пережато!')); }
+        }
+      }
+      st.molds = st.molds.filter(m => {
+        if (m.x < 96) return true;
+        if (m.crushed) return false;
+        const dOk = m.d >= 0.7 && m.d <= 1.0;
+        if (m.add && dOk) mgGood(st, 1, st.streak > 0 && st.streak % 4 === 3 ? L('Отлично!') : '');
+        else if (m.add || dOk) { st.pts += 0.4; st.streak = 0; mgFlash(st, m.add ? L('Слабо прессован') : L('Без добавок'), false); }
+        else mgBad(st, 0.2, L('Брак'));
+        return false;
+      });
+      return false;
+    },
+    down(st, x, y) {
+      if (st.stall) return;
+      if (inR(x, y, MG.bars.HOP, 32, 9)) {
+        const m = st.molds.find(q => Math.abs(q.x - MG.bars.HOP) < 6 && !q.add);
+        if (m) m.add = true; else mgMiss(st);
+        return;
+      }
+      if (inR(x, y, MG.bars.PRESS, 32, 9)) st.hold = true;
+    },
+    up(st) { st.hold = false; },
+    draw(c, st) {
+      c.fillStyle = '#5d666e'; rr(c, 0, 60, 100, 8, 3); c.fill();
+      for (const m of st.molds) {
+        c.fillStyle = '#7a4a22'; rr(c, m.x - 7, 52, 14, 8, 2); c.fill();
+        c.fillStyle = m.crushed ? '#6b625c' : 'rgb(' + Math.round(230 - 60 * clamp(m.d, 0, 1)) + ',' + Math.round(180 - 70 * clamp(m.d, 0, 1)) + ',90)'; rr(c, m.x - 6, 53, 12, 6, 2); c.fill();
+        if (m.add) for (let i = 0; i < 4; i++) circ(c, m.x - 4 + i * 2.6, 55 + (i % 2), 0.9, '#7a2a3a');
+        if (m.d > 0.05) { c.fillStyle = m.d >= 0.7 && m.d <= 1 ? '#2f8a4d' : '#c25a12'; c.fillRect(m.x - 6, 50, 12 * clamp(m.d / 1.15, 0, 1), 1.2); }
+      }
+      /* hopper with add-ins, and the press head that comes down while held */
+      c.fillStyle = '#9b6a3a'; c.beginPath(); c.moveTo(MG.bars.HOP - 8, 24); c.lineTo(MG.bars.HOP + 8, 24); c.lineTo(MG.bars.HOP + 3, 40); c.lineTo(MG.bars.HOP - 3, 40); c.closePath(); c.fill();
+      for (let i = 0; i < 5; i++) circ(c, MG.bars.HOP - 5 + i * 2.5, 27, 1, '#7a2a3a');
+      c.fillStyle = '#a3a9a5'; c.fillRect(MG.bars.PRESS - 1.5, 24, 3, st.hold ? 22 : 14); rr(c, MG.bars.PRESS - 8, st.hold ? 44 : 36, 16, 5, 2); c.fill();
+      mgText(c, L('Добавки'), MG.bars.HOP, 46, 3, '#7a4a22'); mgText(c, L('Пресс'), MG.bars.PRESS, 21, 3, '#7a4a22');
+      drawItem(c, st.out, 92, 80, 0.4);
+    },
+  },
+  can: {
+    HEAD: 55,
+    init(cx) { return Object.assign(mgBase(34, 12), { out: cx.out, cans: [], spawnT: 0.3, press: 0 }); },
+    update(st, dt) {
+      if (mgTick(st, dt)) return true;
+      st.press = Math.max(0, st.press - dt * 4);
+      st.spawnT -= dt;
+      if (st.spawnT <= 0) { st.spawnT = [1.3, 1.0, 0.8][st.stage] * (0.8 + Math.random() * 0.4); st.cans.push({ x: -6, sealed: false, dent: st.stage >= 1 && Math.random() < 0.2, crushed: false }); }
+      const v = [14, 18, 23][st.stage];
+      for (const k of st.cans) k.x += v * dt;
+      st.cans = st.cans.filter(k => { if (k.x < 98) return true; if (!k.sealed && !k.dent && !k.crushed) st.streak = 0; return false; });
+      return false;
+    },
+    down(st, x, y) {
+      if (st.stall) return;
+      if (y < 22) return;
+      st.press = 1;
+      const w = [4, 3.2, 2.6][st.stage], near = st.cans.find(k => !k.sealed && !k.crushed && Math.abs(k.x - MG.can.HEAD) < 8);
+      if (!near) { mgMiss(st); return; }
+      if (Math.abs(near.x - MG.can.HEAD) > w) { near.crushed = true; mgBad(st, 0.4, L('Крышка смята!')); return; }
+      near.sealed = true;
+      if (near.dent) mgBad(st, 0.4, L('Мятая банка!'));
+      else mgGood(st, 1);
+    },
+    draw(c, st) {
+      c.fillStyle = '#5d666e'; rr(c, 0, 64, 100, 8, 3); c.fill();
+      for (const k of st.cans) {
+        c.fillStyle = k.crushed ? '#8a817b' : '#b9c3ca'; rr(c, k.x - 5, k.dent ? 52 : 50, 10, k.dent ? 12 : 14, 2); c.fill();
+        c.fillStyle = '#e0442f'; c.fillRect(k.x - 5, 55, 10, 4);
+        if (k.dent) { c.strokeStyle = '#6b625c'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(k.x - 4, 53); c.lineTo(k.x, 56); c.lineTo(k.x + 3, 53); c.stroke(); }
+        if (k.sealed) { c.fillStyle = '#7a8a94'; c.fillRect(k.x - 5.5, k.dent ? 51 : 49, 11, 2); }
+      }
+      const hy = 30 + st.press * 16;   /* the sealing head */
+      c.fillStyle = '#6b625c'; c.fillRect(MG.can.HEAD - 1.5, 22, 3, hy - 22); c.fillStyle = '#a3a9a5'; rr(c, MG.can.HEAD - 7, hy, 14, 4, 2); c.fill();
+      c.strokeStyle = 'rgba(47,138,77,.6)'; c.lineWidth = 0.6; const w = [4, 3.2, 2.6][st.stage]; c.strokeRect(MG.can.HEAD - w, 48, w * 2, 18);
+      drawItem(c, st.out, 92, 84, 0.4); mgText(c, L('Жми, когда банка под головкой'), 50, 82, 3, '#7a4a22');
+    },
+  },
+});
+
+/* every district's two buildings, and the coop, now have their own craft */
+Object.assign(MG_CRAFT, {
+  pumpkin: ['sort', 'oven'], cocoa: ['roast', 'oven'], sunflower: ['roast', 'press'], hens: ['whisk', 'oven'],
+  cows: ['cheese', 'oven'], fish: ['smoke', 'can'], pigs: ['stuff', 'oven'], horses: ['roller', 'bars'],
+});
+Object.assign(MG_TITLE, {
+  sort: () => L('Отбери спелые куски'), roast: () => L('Обжарь и отсортируй'), whisk: () => L('Взбей соус ровно'), chutes: () => L('Собери яйца без столкновений'),
+  cheese: () => L('Сквась, отожми, дай созреть'), stuff: () => L('Набей колбаски без пузырей'), roller: () => L('Плющи овёс'), bars: () => L('Формуй батончики'), can: () => L('Закатай банки'),
+});
+Object.assign(MG_HINT, {
+  sort: () => L('Жми спелые и гнилые куски, зелёные не трогай'),
+  roast: () => L('Держи огонь, высыпай в нужный цвет, убери брак'),
+  whisk: () => L('Стучи по миске ровно, открой масло'),
+  chutes: () => L('Выпускай яйцо, когда корзина под желобом'),
+  cheese: () => L('Держи температуру, отжимай и переворачивай вовремя'),
+  stuff: () => L('Держи поршень, прокалывай пузыри, крути колбаску'),
+  roller: () => L('Подстраивай зазор валков под размер комка'),
+  bars: () => L('Добавки у бункера, плотность под прессом'),
+  can: () => L('Закатывай ровно под головкой, мятые пропускай'),
+});
 
 /* >>> 08_ui.js */
 /* ===== 08 ui: HUD, shop sheet, modals ===== */
@@ -7069,7 +8123,7 @@ function sanitizeSave() {
   const now = Date.now();
   for (const k in S.mg) { const t = S.mg[k]; if (typeof t !== 'number' || !isFinite(t) || t > now + 5000) delete S.mg[k]; }   /* the clock went back: playable again */
   if (!S.stats || typeof S.stats !== 'object') S.stats = newState().stats;
-  for (const k of ['burned', 'bought', 'ordRush', 'ordBulk', 'ordMiss']) S.stats[k] = Math.floor(num(S.stats[k], 0, 1e12, 0));
+  for (const k of ['burned', 'bought', 'ordRush', 'ordBulk', 'ordMiss', 'mgPlayed']) S.stats[k] = Math.floor(num(S.stats[k], 0, 1e12, 0));
 }
 function migrateSave(sv) {
   if ((sv.gv | 0) < 2) S.goal = Math.min(S.goal, 18);
@@ -7219,7 +8273,7 @@ window.addEventListener('pagehide', () => { saveGame(); cloudPush(true); boardPu
 if (/[?&]debug/.test(location.search)) {
   window.__g = {
     get S() { return S; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval, drawItem, drawPerson, syncWorkers, GFX, GB, EV, evTick, openEvent, allProcs, notifPlan, notifSchedule, notifClear, giftTime, notifAsk, Sfx, pSpeed, pCap, cSpeed, cCap, wSpeed, wCap, openAch, achCheck, achCount, achAllDone, buzz, Cloud, Board, cloudInit, openBoard, xferMake, xferAsk, cleanName, openDaily, dailyState, dq, claimDaily, claimQuest, dayKey,
-    update, updateAnimals, troughRect, surfaceAt, slideCollide, mudPools, SPECIES, spawnCrate, loadSave, sanitizeSave, newState, loadHeavy, loadSpeedMult, orderKind, orderTip, orderFor, orderDone, regionMod, regionGrow, regionModText, heatStep, burn, tend, supplyStep, exSource, itemW, cam, worldToScreen, onWorldTap, openMini, miniFinish, miniClose, MINI, MG, REGIONS, regionNow, regionGoal, ltMake, ltInfo, ltTick, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
+    update, updateAnimals, troughRect, surfaceAt, slideCollide, mudPools, SPECIES, spawnCrate, loadSave, sanitizeSave, newState, loadHeavy, loadSpeedMult, orderKind, orderTip, orderFor, orderDone, regionMod, regionGrow, regionModText, heatStep, burn, tend, supplyStep, exSource, itemW, cam, worldToScreen, onWorldTap, openMini, craftOf, penTarget, MG_CRAFT, miniFinish, miniClose, MINI, MG, REGIONS, regionNow, regionGoal, ltMake, ltInfo, ltTick, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
     saveGame, setShop, sinkFor, pCap, wCap, priceMult, applyBoost, spawnCrate, openMenu, openPrestige, applyOffline,
     setPaused: v => { paused = v; }, setRunning: v => { running = v; },
     addXP, xpNeed, lvMult, lvTitle, ltMake, ltInfo, lvSeed, lvCard, openLevel, goalInfo,

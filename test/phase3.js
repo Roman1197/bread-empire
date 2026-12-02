@@ -52,22 +52,6 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     /* growth really follows the region: the same field, the same time */
     const grow = rg => { S.rg = rg; const tl = wheat.tiles.find(t => t.active); tl.g = 0; for (let k = 0; k < 30; k++) G.update(dt); const v = tl.g; return v; };
     out.growMeadow = grow(0); out.growSnow = grow(1); out.growRain = grow(3); S.rg = 0;
-    /* ---- mini-games: tempo curves ---- */
-    const T = G.MG.timing, tst = T.init(); const speeds = [], zones = [], drift = [];
-    for (let rr = 0; rr < 5; rr++) { tst.round = rr; T.newRound(tst); speeds.push(+tst.speed.toFixed(2)); zones.push(+tst.zw.toFixed(2)); drift.push(tst.zv !== 0); }
-    out.timing = { speeds, zones, drift };
-    const C = G.MG.catch; let early = 0, late = 0, stars = 0, starsEarly = 0, bad = 0, badLate = 0, n1 = 0, n2 = 0, tt = 0;
-    for (let rep = 0; rep < 6; rep++) {   /* six games pooled: steadier rates */
-    const cst = C.init(); cst.bx = 2;   /* basket off-screen: nothing caught, everything counted */
-    tt = 0; const seen = new Set();
-    while (tt < 29.9) { C.update(cst, dt); tt += dt; for (const it of cst.items) if (!seen.has(it)) { seen.add(it); const e = tt; if (e < 10) { n1++; if (it.star) starsEarly++; if (it.bad) bad++; } else if (e > 20) { n2++; if (it.bad) badLate++; } if (it.star) stars++; } }
-    }
-    out.catch = { early: n1, late: n2, stars, starsEarly, badEarly: +(bad / Math.max(1, n1)).toFixed(2), badLate: +(badLate / Math.max(1, n2)).toFixed(2) };
-    const Wk = G.MG.whack, wst = Wk.init(); let popEarly = 0, popLate = 0, foxEarly = 0, foxes = 0, maxUp = 0; tt = 0; const seenU = new Set();
-    while (tt < 19.9) { Wk.update(wst, dt); tt += dt; maxUp = Math.max(maxUp, wst.ups.length); for (const u of wst.ups) if (!seenU.has(u)) { seenU.add(u); if (tt < 3) popEarly = Math.max(popEarly, u.pop); if (tt > 16) popLate = Math.max(popLate, u.pop); if (u.fox) { foxes++; if (tt < 6) foxEarly++; } } }
-    out.whack = { popEarly: +popEarly.toFixed(2), popLate: +popLate.toFixed(2), foxes, foxEarly, maxUp };
-    /* tapping a fox costs a point */
-    const w2 = Wk.init(); w2.hit = 3; w2.ups = [{ h: 0, pop: 5, a: '🦊', fox: true }]; Wk.tap(w2, 0.1, 0.1); out.foxTap = w2.hit;
     return out;
   });
   console.log(JSON.stringify(r));
@@ -86,19 +70,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok(R.rain.plant > 1 && R.rain.pat < 1 && R.rain.path === 'wet', 'rain: crops grow faster, customers hurry, paths are slippery');
   ok(r.growSnow < r.growMeadow && r.growRain > r.growMeadow, 'growth really follows the region (' + [r.growSnow, r.growMeadow, r.growRain].map(v => v.toFixed(3)).join(' < ') + ')');
   ok(Object.values(R).every(x => x.text.length > 3), 'every region describes its effects');
-  const t = r.timing;
-  ok(t.speeds[0] <= 0.6 && t.speeds[1] - t.speeds[0] < t.speeds[4] - t.speeds[3], 'timing: gentle first rounds, faster and faster later (' + t.speeds.join(', ') + ')');
-  ok(t.zones[0] >= 0.18 && t.zones[4] <= 0.1, 'timing: the zone narrows (' + t.zones.join(', ') + ')');
-  ok(!t.drift[0] && !t.drift[1] && !t.drift[2] && t.drift[3] && t.drift[4], 'timing: the zone drifts only in the last rounds');
-  const c = r.catch;
-  ok(c.late > c.early, 'catch: more items later (' + c.early + ' in the first 10 s, ' + c.late + ' in the last 10 s, six games)');
-  ok(c.badLate > c.badEarly, 'catch: more stones later (' + c.badEarly + ' → ' + c.badLate + ')');
-  ok(c.starsEarly === 0, 'catch: golden stars only after the calm start (' + c.stars + ' in all)');
-  const w = r.whack;
-  ok(w.popEarly >= 1 && w.popLate < 0.7, 'whack: animals stay up long at first, hide fast later (' + w.popEarly + ' → ' + w.popLate + ' s)');
-  ok(w.foxEarly === 0, 'whack: no fox in the first seconds (' + w.foxes + ' in all)');
-  ok(w.maxUp === 2, 'whack: two at once near the end');
-  ok(r.foxTap === 2, 'whack: tapping the fox costs a point');
+  /* the mini-games' own escalation is checked in crafts.js */
   /* menu shows the region line; a rush order bubble draws */
   await g(() => { const G = __g; G.S.rg = 1; G.setPaused(false); });
   await p.click('#bMenu', { force: true }).catch(() => {}); await p.waitForTimeout(300);

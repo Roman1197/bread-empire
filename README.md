@@ -32,7 +32,8 @@ src/06_regions.js  farm regions: region challenges every 6 endless tasks; weathe
 src/05_load.js     carry weight and stamina, workshop heat and burning, second-ingredient shortages and market buy-in
 src/05_physics.js  ground surfaces (path, grass, field, water, mud), inertia and friction, sliding along walls, bounces, ripples
 src/07_animals.js  lifelike animals: heading-based steering with turn limits, species behaviours (graze, rest, trot, wallow, peck), herds, fish swimming
-src/08_mini.js     mini-games: tap a workshop to play timing, catch or whack; pays money and XP
+src/08_mini.js     craft mini-games part 1 (mill, oven, jam vat, press, spinning, smokehouse, hive, animal pen), shared rules, payout
+src/08_mini2.js    part 2: pumpkin sorting, roasting, mayonnaise whisk, egg chutes, cheese moulds, sausage stuffing, oat rollers, muesli bars, can sealing
 src/07_draw.js     canvas rendering
 src/08_ui.js       HUD, shop, leaderboard, modals
 src/48_fire.js     Firebase backend for the app (cloud save, leaderboard names, transfer code)
@@ -86,12 +87,12 @@ node board.js      # leaderboard (mocked db)
 node stages.js     # districts, old-save migration
 node animals.js    # animal districts (cows, sheep, hens, fish, pigs, horses): produce and sell
 node phase4.js    # save audit (fresh, legacy, damaged, backup code), prestige, Hanukkah mode, EN/HE text, 10-min soak, region economy
-node phase3.js    # rush and bulk orders, region modifiers, mini-game tempo curves
+node phase3.js    # rush and bulk orders, region modifiers
 node load.js      # weight slows, stamina drains and returns, ovens burn when neglected, managers keep them steady, shortages are bought in
 node physics.js   # player inertia per surface, quick turning, wall sliding, crate bounce, stalks, ripples
 node behave.js    # each species: turn limit, smooth speed, trot, toss, peck, wallow, rest, flock
 node wander.js     # animals wander their pens: no overlaps, no trough, no rows, update cost
-node minigame.js  # tap a workshop: timing, catch and whack games, payout, cooldown
+node crafts.js    # each workshop plays its craft; sensible play wins, frantic tapping loses; stages and hazards; tap vs drag; pens; payout
 node regions.js    # region challenge: opens the next region, raises the goal, saved
 node intro.js      # intro cards for each new district and upgrade
 node level.js      # player levels from tasks
