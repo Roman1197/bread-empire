@@ -367,7 +367,7 @@ const prestigeCard = () => ({ tag: L('Новое!'), title: '🌟 ' + L('Зол�
   ['🛍️', L('Трать их в золотом магазине на вечные бонусы')],
   ['👉', L('Улучшения → Золото')]] });
 
-const UPG_SCENE = { spd: 'run', cap: 'stack', tractor: 'tractor', hrate: 'slash', hrad: 'radius', wspd: 'wrun', carts: 'carts', wcap: 'wstack', price: 'price', bonus: 'bonus', offl: 'offl', grow: 'grow', plots: 'plots', rate1: 'rate', rate2: 'rate' };
+const UPG_SCENE = { spd: 'run', cap: 'stack', stam: 'stack', tractor: 'tractor', hrate: 'slash', hrad: 'radius', wspd: 'wrun', carts: 'carts', wcap: 'wstack', price: 'price', bonus: 'bonus', offl: 'offl', grow: 'grow', plots: 'plots', rate1: 'rate', rate2: 'rate' };
 const UPG_TIP = {
   spd: L('Больше ходок к рынку за минуту'),
   cap: L('Меньше беготни: больше товара за одну ходку'),

@@ -57,6 +57,7 @@ const hireId = (role, i) => (role === 'h' ? 'hh' : role === 'c1' ? 'hc1_' : 'hc2
 U({ id: 'spd',   tab: 'hero', ic: '👟', name: L('Скорость бега'), desc: L('Быстрее бегаешь по ферме'), max: 12, base: 30, g: 1.55, val: l => 130 * (1 + 0.07 * l), f: v => String(Math.round(v)) });
 U({ id: 'cap',   tab: 'hero', ic: '🎒', name: L('Рюкзак'), desc: L('Больше товара за одну ходку'), max: 16, base: 25, g: 1.5, val: l => 10 + 4 * l, f: v => v + L(' шт') });
 U({ id: 'tractor', tab: 'hero', ic: '🚜', name: L('Трактор'), desc: L('Ездишь на 35% быстрее и возишь в 1,5 раза больше'), need: () => S.ch[1].unlocked || S.prestiges > 0, max: 1, base: 60000, g: 1, val: l => l, f: v => (v ? L('есть') : L('нет')) });
+U({ id: 'stam',  tab: 'hero', ic: '💪', name: L('Выносливость'), desc: L('Тяжёлые мешки меньше замедляют, усталость приходит позже'), max: 10, base: 60, g: 1.6, val: l => 1 + 0.15 * l, f: v => '×' + v.toFixed(2) });
 U({ id: 'hrate', tab: 'hero', ic: '✂️', name: L('Скорость косы'), desc: L('Срезаешь урожай чаще'), max: 12, base: 45, g: 1.55, val: l => 0.30 * Math.pow(0.88, l), f: v => (1 / v).toFixed(1) + L('/с') });
 U({ id: 'hrad',  tab: 'hero', ic: '🎯', name: L('Размах косы'), desc: L('Достаёшь до дальних колосьев'), max: 8, base: 70, g: 1.7, val: l => 48 + 7 * l, f: v => String(Math.round(v)) });
 /* team (global) */

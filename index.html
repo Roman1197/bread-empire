@@ -1082,7 +1082,13 @@ const I18N = {
 "Попаданий: ": "Hits: ",
 "Результат: ": "Result: ",
 "Заработано: ": "Earned: ",
-"Отличная работа!": "Great job!"
+"Отличная работа!": "Great job!",
+"Устал: тяжёлый груз": "Tired: heavy load",
+"Перегрев! Загляни в цех": "Overheating! Check the workshop",
+"Подгорело!": "Burnt!",
+"Закупка: ": "Bought in: ",
+"Выносливость": "Stamina",
+"Тяжёлые мешки меньше замедляют, усталость приходит позже": "Heavy sacks slow you less, and you tire later"
 },
   he: {
 " ч ": " ש׳ ",
@@ -1623,7 +1629,13 @@ const I18N = {
 "Попаданий: ": "פגיעות: ",
 "Результат: ": "תוצאה: ",
 "Заработано: ": "הרווחתם: ",
-"Отличная работа!": "עבודה מצוינת!"
+"Отличная работа!": "עבודה מצוינת!",
+"Устал: тяжёлый груз": "עייף: משא כבד",
+"Перегрев! Загляни в цех": "התחממות יתר! בדקו את הסדנה",
+"Подгорело!": "נשרף!",
+"Закупка: ": "נרכש: ",
+"Выносливость": "סיבולת",
+"Тяжёлые мешки меньше замедляют, усталость приходит позже": "שקים כבדים מאטים פחות, והעייפות מגיעה מאוחר יותר"
 },
 };
 
@@ -1949,6 +1961,7 @@ const hireId = (role, i) => (role === 'h' ? 'hh' : role === 'c1' ? 'hc1_' : 'hc2
 U({ id: 'spd',   tab: 'hero', ic: '👟', name: L('Скорость бега'), desc: L('Быстрее бегаешь по ферме'), max: 12, base: 30, g: 1.55, val: l => 130 * (1 + 0.07 * l), f: v => String(Math.round(v)) });
 U({ id: 'cap',   tab: 'hero', ic: '🎒', name: L('Рюкзак'), desc: L('Больше товара за одну ходку'), max: 16, base: 25, g: 1.5, val: l => 10 + 4 * l, f: v => v + L(' шт') });
 U({ id: 'tractor', tab: 'hero', ic: '🚜', name: L('Трактор'), desc: L('Ездишь на 35% быстрее и возишь в 1,5 раза больше'), need: () => S.ch[1].unlocked || S.prestiges > 0, max: 1, base: 60000, g: 1, val: l => l, f: v => (v ? L('есть') : L('нет')) });
+U({ id: 'stam',  tab: 'hero', ic: '💪', name: L('Выносливость'), desc: L('Тяжёлые мешки меньше замедляют, усталость приходит позже'), max: 10, base: 60, g: 1.6, val: l => 1 + 0.15 * l, f: v => '×' + v.toFixed(2) });
 U({ id: 'hrate', tab: 'hero', ic: '✂️', name: L('Скорость косы'), desc: L('Срезаешь урожай чаще'), max: 12, base: 45, g: 1.55, val: l => 0.30 * Math.pow(0.88, l), f: v => (1 / v).toFixed(1) + L('/с') });
 U({ id: 'hrad',  tab: 'hero', ic: '🎯', name: L('Размах косы'), desc: L('Достаёшь до дальних колосьев'), max: 8, base: 70, g: 1.7, val: l => 48 + 7 * l, f: v => String(Math.round(v)) });
 /* team (global) */
@@ -2282,6 +2295,98 @@ function collideCircle(a, rad, rects) {
   }
 }
 
+/* >>> 05_load.js */
+/* ===== 05 load: carry weight and stamina, workshop heat, ingredient shortages =====
+   Carry: the backpack still holds pCap() items. Heavy goods (sacks of flour and oats, milk churns, pork, smoked fish,
+   pumpkins) slow the player a little and tire him. Stamina drains while he hauls heavy loads and comes back when he
+   carries light ones or stands still. The Stamina upgrade softens both; the tractor carries the weight for him.
+   Heat: ovens, cauldrons, presses and smokehouses warm up while they run unattended. Visiting the workshop (or playing
+   its mini-game) tends it; dumping a big load at once stokes it. If heat reaches the top, the batch burns: a few
+   finished goods are lost and the workshop stops for a few seconds. A manager keeps it steady; couriers halve the heat.
+   Shortages: a workshop that needs a second ingredient shows which one is missing. If it waits long, or the workshop
+   that makes the ingredient is not built, it buys a small batch on the market (at a mark-up, only with money to spare)
+   so a recipe never blocks the farm.
+   Heat, stamina and shortage timers are not saved: a reload starts cool, rested and calm. */
+
+const ITEM_W = { flour: 1.25, oat: 1.4, pumpkin: 1.2, milk: 1.5, pork: 1.5, smoked: 1.4 };   /* flour is light on purpose: it is hauled from the first minute */
+const itemW = t => ITEM_W[t] || 1;
+const HEAT_STYLES = { house: 1, cauldron: 1, press: 1, smoke: 1 };
+const HEAT_RISE = 1 / 120;     /* full heat after ~2 minutes of unattended work */
+const BURN_STALL = 4;          /* seconds a burnt workshop is out of action */
+const SUPPLY_WAIT = 45;        /* seconds of waiting before the market delivers */
+
+/* ---------- carry weight and stamina ---------- */
+/* heaviness: 0 = only light goods, 1 = a full backpack of the heaviest */
+function loadHeavy(a) {
+  if (!S.ch[1].unlocked && !S.prestiges) return 0;   /* weight starts to matter once the farm grows past the first field */
+  let x = 0;
+  for (const it of a.carry) x += itemW(it.t) - 1;
+  return clamp(x / (Math.max(1, pCap()) * 0.6), 0, 1);
+}
+const stamVal = () => uval('stam');
+/* speed factor for the player: a little slower when heavy, more when out of breath */
+function loadSpeedMult() {
+  if (hasTractor()) return 1;
+  const h = loadHeavy(P), soft = 1 / stamVal();
+  let m = 1 - 0.15 * h * soft;
+  if ((P.stam ?? 1) < 0.15) m *= 0.9;
+  return m;
+}
+function updateStamina(dt, moving) {
+  if (P.stam === undefined) P.stam = 1;
+  const h = hasTractor() ? 0 : loadHeavy(P);
+  if (moving && h > 0.3) P.stam = Math.max(0, P.stam - dt * (h - 0.3) * 0.09 / stamVal());   /* only really heavy loads tire: a pack of flour hardly does */
+  else P.stam = Math.min(1, P.stam + dt * (moving ? 0.06 : 0.18));
+  if (P.stam < 0.15 && !P.tiredShown) { P.tiredShown = true; ftext(P.x, P.y - 80, L('Устал: тяжёлый груз'), { color: '#ffb3a8', size: 14, life: 1.6 }); }
+  if (P.stam > 0.5) P.tiredShown = false;
+}
+
+/* ---------- heat ---------- */
+const heats = pr => !!HEAT_STYLES[pr.style];
+function heatStep(pr, i, dt) {
+  if (!heats(pr)) return;
+  if (pr.heat === undefined) pr.heat = 0;
+  const steady = mgrOwned(i), courier = (S.upg[hireId(pr.k === 0 ? 'c1' : 'c2', i)] | 0) > 0;
+  if (P.zone === pr) pr.heat = Math.max(0, pr.heat - dt * 0.35);   /* tending */
+  else if (pr.working) pr.heat += dt * HEAT_RISE * (courier ? 0.5 : 1);
+  else pr.heat = Math.max(0, pr.heat - dt / 25);
+  if (steady) pr.heat = Math.min(pr.heat, 0.6);   /* a manager never lets it burn */
+  if (pr.heat >= 0.75 && !pr.hotShown) { pr.hotShown = true; ftext(pr.zx, pr.zy - 60, L('Перегрев! Загляни в цех'), { color: '#ffb36b', size: 14, life: 1.8 }); }
+  if (pr.heat < 0.5) pr.hotShown = false;
+  if (pr.heat >= 1) burn(pr);
+}
+function burn(pr) {
+  const st = pr.st, lost = Math.min(st.out, 3);
+  st.out -= lost; st.prog = 0;
+  pr.burnT = BURN_STALL; pr.heat = 0.35; pr.working = false;
+  S.stats.burned = (S.stats.burned | 0) + 1;
+  ftext(pr.zx, pr.zy - 60, L('Подгорело!') + (lost ? ' −' + lost : ''), { color: '#ff8a7a', size: 15, life: 1.8 });
+  for (let k = 0; k < 8; k++) part(pr.x + rnd(-20, 20), pr.y - pr.h / 2 - rnd(0, 20), { vx: rnd(-10, 10), vy: -rnd(25, 45), life: rnd(1, 1.6), size: rnd(5, 8), color: 'rgba(60,50,45,.6)', kind: 'smoke', grow: 12 });
+  Sfx.play('drop');
+}
+/* unloading a big pile at once fans the fire */
+function stoke(pr) { if (heats(pr) && !mgrOwned(pr.ch)) pr.heat = Math.min(0.99, (pr.heat || 0) + 0.012); }
+function tend(pr) { if (pr) { pr.heat = 0; pr.hotShown = false; } }
+
+/* ---------- second-ingredient shortages ---------- */
+function exSource(t) { for (const q of allProcs()) if (q.outType === t) return q; return null; }
+function supplyStep(pr, i, dt) {
+  if (!pr.exType) return;
+  const st = pr.st;
+  const short = st.in >= 1 && st.in2 < 1 && st.out < pr.outCap;
+  pr.short = short;
+  if (!short) { pr.waitT = 0; return; }
+  pr.waitT = (pr.waitT || 0) + dt;
+  const src = exSource(pr.exType), srcDown = !src || !src.st.built || !S.ch[src.ch].unlocked;
+  if (pr.waitT < (srcDown ? 12 : SUPPLY_WAIT)) return;
+  /* the market delivers a small batch: 5 units at 1.5x their price, if there is money to spare */
+  const n = 5, cost = Math.ceil(ITEMS[pr.exType].v * 1.5 * n);
+  if (S.money < cost * 3) return;
+  S.money -= cost; st.in2 += n; pr.waitT = 0;
+  S.stats.bought = (S.stats.bought | 0) + n;
+  ftext(pr.zx, pr.zy - 60, L('Закупка: ') + ITEMS[pr.exType].n + ' ×' + n + ' −$' + fmt(cost), { color: '#ffe9a8', size: 13, life: 2 });
+}
+
 /* >>> 05_logic.js */
 /* ===== 05 logic: one simulation step ===== */
 const P = { isP: true, id: 0, x: -110, y: 56, vx: 0, vy: 0, face: 1, walk: 0, carry: [], hcd: 0, tcd: 0, swing: 0, still: 0, combo: 0, comboT: 0, fullT: 0, dust: 0, zone: null };
@@ -2498,6 +2603,7 @@ function updateProcs(dt) {
     pr.pulse = Math.max(0, pr.pulse - dt * 4);
     if (!st.built) continue;
     pr.working = false;
+    if (pr.burnT > 0) { pr.burnT -= dt; pr.ang += dt * 0.45; continue; }   /* burnt: out of action for a moment (05_load.js) */
     const exOk = () => !pr.exType || st.in2 >= 1;
     if (st.in >= 1 && exOk() && st.out < pr.outCap) {
       pr.working = true;
@@ -2509,6 +2615,7 @@ function updateProcs(dt) {
       }
       if (st.in < 1 || !exOk() || st.out >= pr.outCap) st.prog = Math.min(st.prog, 0.99);
     }
+    heatStep(pr, i, dt); supplyStep(pr, i, dt);
     pr.ang += dt * (pr.working ? 2.6 : 0.45);
     pr.full = st.out >= pr.outCap ? 1 : 0;
     if (pr.working) {
@@ -2596,7 +2703,7 @@ function walkTo(a, tx, ty, spd, dt) {
 
 function updatePlayer(dt) {
   /* inertia and friction depend on the ground (05_physics.js); turning round is always quick so the controls stay crisp */
-  const sf = surfaceAt(P.x, P.y), spd = pSpeed() * sf.sp, tx = inp.x * spd, ty = inp.y * spd, has = inp.x !== 0 || inp.y !== 0;
+  const sf = surfaceAt(P.x, P.y), spd = pSpeed() * sf.sp * loadSpeedMult(), tx = inp.x * spd, ty = inp.y * spd, has = inp.x !== 0 || inp.y !== 0;
   let rate = has ? sf.acc : sf.dec;
   if (has && P.vx * tx + P.vy * ty < 0) rate *= 1.8;
   const acc = 1 - Math.exp(-dt * rate);
@@ -2609,6 +2716,7 @@ function updatePlayer(dt) {
   if (P.y < WORLD.y0 + 14 || P.y > WORLD.y1 - 14) { P.y = clamp(P.y, WORLD.y0 + 14, WORLD.y1 - 14); P.vy = 0; }
   P.surf = sf.id;
   const sp = Math.hypot(P.vx, P.vy);
+  updateStamina(dt, sp > 20);
   if ((sf.id === 'water' || sf.id === 'mud') && sp > 20) { P.rip = (P.rip || 0) - dt; if (P.rip <= 0) { P.rip = sf.id === 'mud' ? 0.22 : 0.16; fxRipple(P.x, P.y + 2, sf.id === 'mud', false); } }
   if (sp > 10) {
     P.walk += dt * sp * 0.055;
@@ -2651,10 +2759,10 @@ function updateZones(dt) {
   for (const pr of allProcs()) {
     if (!pr.st.built || dist(P.x, P.y, pr.zx, pr.zy) >= pr.zr) continue;
     P.zone = pr;
-    const moved = transfer(P, dt, () => doDeposit(P, pr) || doCollect(P, pr), 0.05);
+    const moved = transfer(P, dt, () => { if (doDeposit(P, pr)) { stoke(pr); return true; } return doCollect(P, pr); }, 0.05);
     if (!moved && P.fullT <= 0) {
       if (P.carry.some(it => it.t === pr.inType || it.t === pr.exType) && !P.carry.some(it => takes(pr, it.t))) { ftext(pr.zx, pr.zy - 52, L('Склад полон'), { color: '#ffb3a8', size: 14 }); P.fullT = 1.6; }
-      else if (pr.exType && pr.st.in >= 1 && pr.st.in2 < 1) { ftext(pr.zx, pr.zy - 52, L('Привези сюда: ') + ITEMS[pr.exType].n, { color: '#ffe9a8', size: 14, life: 1.6 }); P.fullT = 2.5; }
+      else if (pr.exType && pr.st.in >= 1 && pr.st.in2 < 1) { const src = exSource(pr.exType); ftext(pr.zx, pr.zy - 52, L('Привези сюда: ') + ITEMS[pr.exType].n + (src ? ' (' + src.name + ')' : ''), { color: '#ffe9a8', size: 14, life: 1.6 }); P.fullT = 2.5; }
       else if (pr.st.out >= 1 && P.carry.length >= pCap()) { ftext(P.x, P.y - 70, L('Рюкзак полон'), { color: '#ffb3a8', size: 14 }); P.fullT = 1.6; }
     }
     return;
@@ -4751,6 +4859,17 @@ function drawPadLabel(c, pd) {
   txt(c, s, pd.x + 8, y + 0.5, 14, '#fff', null);
   c.restore();
 }
+/* under the player's feet: how full the backpack is (outer arc) and, when tired or heavy, the stamina left (inner arc) */
+function drawLoad(c, a) {
+  const n = a.carry.length, cap = Math.max(1, pCap()), st = a.stam ?? 1;
+  if (!n && st > 0.98) return;
+  c.save(); c.translate(a.x, a.y + 3); c.scale(1, 0.38);
+  c.lineCap = 'round'; c.lineWidth = 5;
+  c.strokeStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.arc(0, 0, 24, 0, TAU); c.stroke();
+  if (n) { c.strokeStyle = n >= cap ? '#ff8a3d' : loadHeavy(a) > 0.3 ? '#ffd23f' : 'rgba(255,255,255,.85)'; c.beginPath(); c.arc(0, 0, 24, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, n / cap)); c.stroke(); }
+  if (st < 0.98) { c.lineWidth = 4; c.strokeStyle = st < 0.15 ? '#ff5b4a' : st < 0.4 ? '#ffb36b' : '#6fd36a'; c.beginPath(); c.arc(0, 0, 17, -Math.PI / 2, -Math.PI / 2 + TAU * st); c.stroke(); }
+  c.restore();
+}
 function drawProcBadge(c, p) {
   const st = p.st, y = p.y + p.h / 2 - (p.style === 'windmill' ? 122 : p.style === 'house' ? 116 : p.style === 'vat' ? 138 : p.style === 'hives' ? 96 : p.style === 'stand' ? 92 : p.style === 'barn' ? 116 : p.style === 'smoke' ? 116 : 108);
   const a = String(st.in), b = String(st.out), e = p.exType ? String(st.in2 | 0) : '';
@@ -4765,6 +4884,18 @@ function drawProcBadge(c, p) {
   }
   c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.moveTo(ax - 4, y - 5); c.lineTo(ax + 4, y); c.lineTo(ax - 4, y + 5); c.closePath(); c.fill();
   drawItem(c, p.outType, ax + 19, y, 0.85); txt(c, b, ax + 30 + wb / 2, y + 0.5, 12, '#fff', null);
+  if (p.heat > 0.3 || p.burnT > 0) {   /* heat gauge: yellow, then orange, then red; a burnt workshop shows smoke grey */
+    const hx = x0 + 6, hw = w - 12, hy = y + 19, k = clamp(p.heat || 0, 0, 1), hot = k >= 0.75;
+    rr(c, hx, hy, hw, 4, 2); c.fillStyle = 'rgba(0,0,0,.35)'; c.fill();
+    rr(c, hx, hy, hw * (p.burnT > 0 ? 1 : k), 4, 2); c.fillStyle = p.burnT > 0 ? '#6b625c' : hot ? (Math.sin(T.t * 10) > 0 ? '#ff3b2a' : '#ff8a3d') : k > 0.5 ? '#ff9d2e' : '#ffd23f'; c.fill();
+    txt(c, p.burnT > 0 ? '💨' : '🔥', hx - 8, hy + 2, 10, '#fff', null);
+  }
+  if (p.short && (p.waitT || 0) > 3) {   /* missing second ingredient: a bubble with its picture */
+    const bx = p.x, by = y - 34 + Math.sin(T.t * 4) * 2;
+    circ(c, bx, by, 14, '#fff'); c.strokeStyle = '#ff5b4a'; c.lineWidth = 2.5; c.beginPath(); c.arc(bx, by, 14, 0, TAU); c.stroke();
+    drawItem(c, p.exType, bx, by, 0.9);
+    circ(c, bx + 11, by - 10, 6, '#ff5b4a'); txt(c, '!', bx + 11, by - 9.5, 10, '#fff', null);
+  }
   if (p.working) { rr(c, x0 + 6, y + 13, w - 12, 4, 2); c.fillStyle = 'rgba(0,0,0,.35)'; c.fill(); rr(c, x0 + 6, y + 13, (w - 12) * clamp(st.prog, 0, 1), 4, 2); c.fillStyle = '#ffd23f'; c.fill(); }
 }
 function drawTractor(c, a) {   /* small red tractor under the hero; a puff of smoke while driving */
@@ -4956,7 +5087,7 @@ function render() {
       case 1: drawProc(e.o, false); break;
       case 2: drawProc(e.o, true); break;
       case 3: drawMarket(c, e.o); break;
-      case 4: if (hasTractor()) { drawTractor(c, P); const y0 = P.y; P.y -= 12; drawPerson(c, P, { body: '#2f8f5b', trim: '#1f6e44', hat: 'straw', pants: '#3b5ba5', pill: true }); P.y = y0; } else drawPerson(c, P, { body: '#2f8f5b', trim: '#1f6e44', hat: 'straw', pants: '#3b5ba5', pill: true }); drawSlash(c, P); break;
+      case 4: drawLoad(c, P); if (hasTractor()) { drawTractor(c, P); const y0 = P.y; P.y -= 12; drawPerson(c, P, { body: '#2f8f5b', trim: '#1f6e44', hat: 'straw', pants: '#3b5ba5', pill: true }); P.y = y0; } else drawPerson(c, P, { body: '#2f8f5b', trim: '#1f6e44', hat: 'straw', pants: '#3b5ba5', pill: true }); drawSlash(c, P); break;
       case 5: { const ch = CHAINS[e.o.ch]; if ((e.o.role === 'c1' || e.o.role === 'c2') && hasCarts()) drawCart(c, e.o); if (e.o.role === 'm') { drawPerson(c, e.o, { s: 0.95, body: '#34445c', hatc: '#ffd23f', hatd: '#00000033', pants: '#252c38', skin: SKINS[e.o.id % 4] }); drawMgrTag(c, e.o); break; } drawPerson(c, e.o, { s: 0.88, body: ch.vest, hatc: e.o.role === 'h' ? '#f2c230' : e.o.role === 'c1' ? '#47a7ff' : '#a56cf0', hatd: '#00000033', pants: '#4a4f66', skin: SKINS[e.o.id % 4] }); break; }
       case 6: drawCoverSign(c, e.o); break;
       case 9: drawHanukkiah(c); break;
@@ -5316,6 +5447,7 @@ function miniFinish() {
   const q = clamp(MG[MINI.kind].ratio(MINI.st), 0, 1), pr = MINI.pr;
   const reward = Math.round(Math.max(20, inc.rate * 25 * q)), xp = Math.round(2 + 10 * q);
   giftMoney(reward); addXP(xp, true);
+  tend(pr);   /* tending the workshop cools it down (05_load.js) */
   S.mg = S.mg || {}; S.mg[pr.ch + '_' + pr.k] = Date.now(); saveGame();
   MINI.res = { q, reward, xp };
   const r = MINI.box.querySelector('.mgr');
@@ -6171,7 +6303,7 @@ const prestigeCard = () => ({ tag: L('Новое!'), title: '🌟 ' + L('Зол�
   ['🛍️', L('Трать их в золотом магазине на вечные бонусы')],
   ['👉', L('Улучшения → Золото')]] });
 
-const UPG_SCENE = { spd: 'run', cap: 'stack', tractor: 'tractor', hrate: 'slash', hrad: 'radius', wspd: 'wrun', carts: 'carts', wcap: 'wstack', price: 'price', bonus: 'bonus', offl: 'offl', grow: 'grow', plots: 'plots', rate1: 'rate', rate2: 'rate' };
+const UPG_SCENE = { spd: 'run', cap: 'stack', stam: 'stack', tractor: 'tractor', hrate: 'slash', hrad: 'radius', wspd: 'wrun', carts: 'carts', wcap: 'wstack', price: 'price', bonus: 'bonus', offl: 'offl', grow: 'grow', plots: 'plots', rate1: 'rate', rate2: 'rate' };
 const UPG_TIP = {
   spd: L('Больше ходок к рынку за минуту'),
   cap: L('Меньше беготни: больше товара за одну ходку'),
@@ -7264,7 +7396,7 @@ window.addEventListener('pagehide', () => { saveGame(); cloudPush(true); boardPu
 if (/[?&]debug/.test(location.search)) {
   window.__g = {
     get S() { return S; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval, drawItem, drawPerson, syncWorkers, GFX, GB, EV, evTick, openEvent, allProcs, notifPlan, notifSchedule, notifClear, giftTime, notifAsk, Sfx, pSpeed, pCap, cSpeed, cCap, wSpeed, wCap, openAch, achCheck, achCount, achAllDone, buzz, Cloud, Board, cloudInit, openBoard, xferMake, xferAsk, cleanName, openDaily, dailyState, dq, claimDaily, claimQuest, dayKey,
-    update, updateAnimals, troughRect, surfaceAt, slideCollide, mudPools, SPECIES, spawnCrate, cam, worldToScreen, onWorldTap, openMini, miniFinish, miniClose, MINI, MG, REGIONS, regionNow, regionGoal, ltMake, ltInfo, ltTick, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
+    update, updateAnimals, troughRect, surfaceAt, slideCollide, mudPools, SPECIES, spawnCrate, loadHeavy, loadSpeedMult, heatStep, burn, tend, supplyStep, exSource, itemW, cam, worldToScreen, onWorldTap, openMini, miniFinish, miniClose, MINI, MG, REGIONS, regionNow, regionGoal, ltMake, ltInfo, ltTick, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
     saveGame, setShop, sinkFor, pCap, wCap, priceMult, applyBoost, spawnCrate, openMenu, openPrestige, applyOffline,
     setPaused: v => { paused = v; }, setRunning: v => { running = v; },
     addXP, xpNeed, lvMult, lvTitle, ltMake, ltInfo, lvSeed, lvCard, openLevel, goalInfo,

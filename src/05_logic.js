@@ -213,6 +213,7 @@ function updateProcs(dt) {
     pr.pulse = Math.max(0, pr.pulse - dt * 4);
     if (!st.built) continue;
     pr.working = false;
+    if (pr.burnT > 0) { pr.burnT -= dt; pr.ang += dt * 0.45; continue; }   /* burnt: out of action for a moment (05_load.js) */
     const exOk = () => !pr.exType || st.in2 >= 1;
     if (st.in >= 1 && exOk() && st.out < pr.outCap) {
       pr.working = true;
@@ -224,6 +225,7 @@ function updateProcs(dt) {
       }
       if (st.in < 1 || !exOk() || st.out >= pr.outCap) st.prog = Math.min(st.prog, 0.99);
     }
+    heatStep(pr, i, dt); supplyStep(pr, i, dt);
     pr.ang += dt * (pr.working ? 2.6 : 0.45);
     pr.full = st.out >= pr.outCap ? 1 : 0;
     if (pr.working) {
@@ -311,7 +313,7 @@ function walkTo(a, tx, ty, spd, dt) {
 
 function updatePlayer(dt) {
   /* inertia and friction depend on the ground (05_physics.js); turning round is always quick so the controls stay crisp */
-  const sf = surfaceAt(P.x, P.y), spd = pSpeed() * sf.sp, tx = inp.x * spd, ty = inp.y * spd, has = inp.x !== 0 || inp.y !== 0;
+  const sf = surfaceAt(P.x, P.y), spd = pSpeed() * sf.sp * loadSpeedMult(), tx = inp.x * spd, ty = inp.y * spd, has = inp.x !== 0 || inp.y !== 0;
   let rate = has ? sf.acc : sf.dec;
   if (has && P.vx * tx + P.vy * ty < 0) rate *= 1.8;
   const acc = 1 - Math.exp(-dt * rate);
@@ -324,6 +326,7 @@ function updatePlayer(dt) {
   if (P.y < WORLD.y0 + 14 || P.y > WORLD.y1 - 14) { P.y = clamp(P.y, WORLD.y0 + 14, WORLD.y1 - 14); P.vy = 0; }
   P.surf = sf.id;
   const sp = Math.hypot(P.vx, P.vy);
+  updateStamina(dt, sp > 20);
   if ((sf.id === 'water' || sf.id === 'mud') && sp > 20) { P.rip = (P.rip || 0) - dt; if (P.rip <= 0) { P.rip = sf.id === 'mud' ? 0.22 : 0.16; fxRipple(P.x, P.y + 2, sf.id === 'mud', false); } }
   if (sp > 10) {
     P.walk += dt * sp * 0.055;
@@ -366,10 +369,10 @@ function updateZones(dt) {
   for (const pr of allProcs()) {
     if (!pr.st.built || dist(P.x, P.y, pr.zx, pr.zy) >= pr.zr) continue;
     P.zone = pr;
-    const moved = transfer(P, dt, () => doDeposit(P, pr) || doCollect(P, pr), 0.05);
+    const moved = transfer(P, dt, () => { if (doDeposit(P, pr)) { stoke(pr); return true; } return doCollect(P, pr); }, 0.05);
     if (!moved && P.fullT <= 0) {
       if (P.carry.some(it => it.t === pr.inType || it.t === pr.exType) && !P.carry.some(it => takes(pr, it.t))) { ftext(pr.zx, pr.zy - 52, L('Склад полон'), { color: '#ffb3a8', size: 14 }); P.fullT = 1.6; }
-      else if (pr.exType && pr.st.in >= 1 && pr.st.in2 < 1) { ftext(pr.zx, pr.zy - 52, L('Привези сюда: ') + ITEMS[pr.exType].n, { color: '#ffe9a8', size: 14, life: 1.6 }); P.fullT = 2.5; }
+      else if (pr.exType && pr.st.in >= 1 && pr.st.in2 < 1) { const src = exSource(pr.exType); ftext(pr.zx, pr.zy - 52, L('Привези сюда: ') + ITEMS[pr.exType].n + (src ? ' (' + src.name + ')' : ''), { color: '#ffe9a8', size: 14, life: 1.6 }); P.fullT = 2.5; }
       else if (pr.st.out >= 1 && P.carry.length >= pCap()) { ftext(P.x, P.y - 70, L('Рюкзак полон'), { color: '#ffb3a8', size: 14 }); P.fullT = 1.6; }
     }
     return;

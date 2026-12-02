@@ -173,6 +173,7 @@ function miniFinish() {
   const q = clamp(MG[MINI.kind].ratio(MINI.st), 0, 1), pr = MINI.pr;
   const reward = Math.round(Math.max(20, inc.rate * 25 * q)), xp = Math.round(2 + 10 * q);
   giftMoney(reward); addXP(xp, true);
+  tend(pr);   /* tending the workshop cools it down (05_load.js) */
   S.mg = S.mg || {}; S.mg[pr.ch + '_' + pr.k] = Date.now(); saveGame();
   MINI.res = { q, reward, xp };
   const r = MINI.box.querySelector('.mgr');

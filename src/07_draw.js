@@ -973,6 +973,17 @@ function drawPadLabel(c, pd) {
   txt(c, s, pd.x + 8, y + 0.5, 14, '#fff', null);
   c.restore();
 }
+/* under the player's feet: how full the backpack is (outer arc) and, when tired or heavy, the stamina left (inner arc) */
+function drawLoad(c, a) {
+  const n = a.carry.length, cap = Math.max(1, pCap()), st = a.stam ?? 1;
+  if (!n && st > 0.98) return;
+  c.save(); c.translate(a.x, a.y + 3); c.scale(1, 0.38);
+  c.lineCap = 'round'; c.lineWidth = 5;
+  c.strokeStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.arc(0, 0, 24, 0, TAU); c.stroke();
+  if (n) { c.strokeStyle = n >= cap ? '#ff8a3d' : loadHeavy(a) > 0.3 ? '#ffd23f' : 'rgba(255,255,255,.85)'; c.beginPath(); c.arc(0, 0, 24, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, n / cap)); c.stroke(); }
+  if (st < 0.98) { c.lineWidth = 4; c.strokeStyle = st < 0.15 ? '#ff5b4a' : st < 0.4 ? '#ffb36b' : '#6fd36a'; c.beginPath(); c.arc(0, 0, 17, -Math.PI / 2, -Math.PI / 2 + TAU * st); c.stroke(); }
+  c.restore();
+}
 function drawProcBadge(c, p) {
   const st = p.st, y = p.y + p.h / 2 - (p.style === 'windmill' ? 122 : p.style === 'house' ? 116 : p.style === 'vat' ? 138 : p.style === 'hives' ? 96 : p.style === 'stand' ? 92 : p.style === 'barn' ? 116 : p.style === 'smoke' ? 116 : 108);
   const a = String(st.in), b = String(st.out), e = p.exType ? String(st.in2 | 0) : '';
@@ -987,6 +998,18 @@ function drawProcBadge(c, p) {
   }
   c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.moveTo(ax - 4, y - 5); c.lineTo(ax + 4, y); c.lineTo(ax - 4, y + 5); c.closePath(); c.fill();
   drawItem(c, p.outType, ax + 19, y, 0.85); txt(c, b, ax + 30 + wb / 2, y + 0.5, 12, '#fff', null);
+  if (p.heat > 0.3 || p.burnT > 0) {   /* heat gauge: yellow, then orange, then red; a burnt workshop shows smoke grey */
+    const hx = x0 + 6, hw = w - 12, hy = y + 19, k = clamp(p.heat || 0, 0, 1), hot = k >= 0.75;
+    rr(c, hx, hy, hw, 4, 2); c.fillStyle = 'rgba(0,0,0,.35)'; c.fill();
+    rr(c, hx, hy, hw * (p.burnT > 0 ? 1 : k), 4, 2); c.fillStyle = p.burnT > 0 ? '#6b625c' : hot ? (Math.sin(T.t * 10) > 0 ? '#ff3b2a' : '#ff8a3d') : k > 0.5 ? '#ff9d2e' : '#ffd23f'; c.fill();
+    txt(c, p.burnT > 0 ? '💨' : '🔥', hx - 8, hy + 2, 10, '#fff', null);
+  }
+  if (p.short && (p.waitT || 0) > 3) {   /* missing second ingredient: a bubble with its picture */
+    const bx = p.x, by = y - 34 + Math.sin(T.t * 4) * 2;
+    circ(c, bx, by, 14, '#fff'); c.strokeStyle = '#ff5b4a'; c.lineWidth = 2.5; c.beginPath(); c.arc(bx, by, 14, 0, TAU); c.stroke();
+    drawItem(c, p.exType, bx, by, 0.9);
+    circ(c, bx + 11, by - 10, 6, '#ff5b4a'); txt(c, '!', bx + 11, by - 9.5, 10, '#fff', null);
+  }
   if (p.working) { rr(c, x0 + 6, y + 13, w - 12, 4, 2); c.fillStyle = 'rgba(0,0,0,.35)'; c.fill(); rr(c, x0 + 6, y + 13, (w - 12) * clamp(st.prog, 0, 1), 4, 2); c.fillStyle = '#ffd23f'; c.fill(); }
 }
 function drawTractor(c, a) {   /* small red tractor under the hero; a puff of smoke while driving */
@@ -1178,7 +1201,7 @@ function render() {
       case 1: drawProc(e.o, false); break;
       case 2: drawProc(e.o, true); break;
       case 3: drawMarket(c, e.o); break;
-      case 4: if (hasTractor()) { drawTractor(c, P); const y0 = P.y; P.y -= 12; drawPerson(c, P, { body: '#2f8f5b', trim: '#1f6e44', hat: 'straw', pants: '#3b5ba5', pill: true }); P.y = y0; } else drawPerson(c, P, { body: '#2f8f5b', trim: '#1f6e44', hat: 'straw', pants: '#3b5ba5', pill: true }); drawSlash(c, P); break;
+      case 4: drawLoad(c, P); if (hasTractor()) { drawTractor(c, P); const y0 = P.y; P.y -= 12; drawPerson(c, P, { body: '#2f8f5b', trim: '#1f6e44', hat: 'straw', pants: '#3b5ba5', pill: true }); P.y = y0; } else drawPerson(c, P, { body: '#2f8f5b', trim: '#1f6e44', hat: 'straw', pants: '#3b5ba5', pill: true }); drawSlash(c, P); break;
       case 5: { const ch = CHAINS[e.o.ch]; if ((e.o.role === 'c1' || e.o.role === 'c2') && hasCarts()) drawCart(c, e.o); if (e.o.role === 'm') { drawPerson(c, e.o, { s: 0.95, body: '#34445c', hatc: '#ffd23f', hatd: '#00000033', pants: '#252c38', skin: SKINS[e.o.id % 4] }); drawMgrTag(c, e.o); break; } drawPerson(c, e.o, { s: 0.88, body: ch.vest, hatc: e.o.role === 'h' ? '#f2c230' : e.o.role === 'c1' ? '#47a7ff' : '#a56cf0', hatd: '#00000033', pants: '#4a4f66', skin: SKINS[e.o.id % 4] }); break; }
       case 6: drawCoverSign(c, e.o); break;
       case 9: drawHanukkiah(c); break;

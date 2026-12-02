@@ -29,6 +29,7 @@ src/05_logic.js    simulation: harvesting, workshops, helpers, market, prestige
 src/06_goals.js    guided task list
 src/06_level.js    player levels (XP from tasks) and endless tasks
 src/06_regions.js  farm regions: region challenges every 6 endless tasks; weather and ground tint
+src/05_load.js     carry weight and stamina, workshop heat and burning, second-ingredient shortages and market buy-in
 src/05_physics.js  ground surfaces (path, grass, field, water, mud), inertia and friction, sliding along walls, bounces, ripples
 src/07_animals.js  lifelike animals: heading-based steering with turn limits, species behaviours (graze, rest, trot, wallow, peck), herds, fish swimming
 src/08_mini.js     mini-games: tap a workshop to play timing, catch or whack; pays money and XP
@@ -84,6 +85,7 @@ node cloud.js      # cloud save (mocked db)
 node board.js      # leaderboard (mocked db)
 node stages.js     # districts, old-save migration
 node animals.js    # animal districts (cows, sheep, hens, fish, pigs, horses): produce and sell
+node load.js      # weight slows, stamina drains and returns, ovens burn when neglected, managers keep them steady, shortages are bought in
 node physics.js   # player inertia per surface, quick turning, wall sliding, crate bounce, stalks, ripples
 node behave.js    # each species: turn limit, smooth speed, trot, toss, peck, wallow, rest, flock
 node wander.js     # animals wander their pens: no overlaps, no trough, no rows, update cost
