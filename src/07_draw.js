@@ -397,8 +397,8 @@ function drawHorse(c, g, t, ph, a) {
 function drawAnimal(c, kind, g, t, ph, a) {
   const lift = a && a.moving && kind !== 'fish' ? Math.abs(Math.sin(a.wk)) * (kind === 'egg' ? 2.2 : 0.6) : 0;   /* a little hop on each step; hens really hop */
   if (a && a.st === 'rest' && a.lie > 0.85) {   /* dozing */
-    const k = (t * 0.6 + ph) % 1; c.save(); c.globalAlpha = 1 - k; c.fillStyle = '#fff'; c.font = 'bold ' + (7 + k * 4) + 'px system-ui'; c.textAlign = 'center';
-    c.fillText('z', 6 + k * 6, -20 - k * 12); c.restore();
+    const k = (t * 0.6 + ph) % 1, zx = 6 + k * 6, zy = -24 - k * 12, zs = 2.5 + k * 1.5;   /* a 'z' drawn as three strokes: cheaper than text */
+    c.save(); c.globalAlpha = 1 - k; c.strokeStyle = '#fff'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(zx - zs, zy - zs); c.lineTo(zx + zs, zy - zs); c.lineTo(zx - zs, zy + zs); c.lineTo(zx + zs, zy + zs); c.stroke(); c.restore();
   }
   c.save(); c.translate(0, -lift);
   if (kind === 'egg') drawHen(c, g, t, ph, a);
@@ -1002,7 +1002,8 @@ function drawProcBadge(c, p) {
     const hx = x0 + 6, hw = w - 12, hy = y + 19, k = clamp(p.heat || 0, 0, 1), hot = k >= 0.75;
     rr(c, hx, hy, hw, 4, 2); c.fillStyle = 'rgba(0,0,0,.35)'; c.fill();
     rr(c, hx, hy, hw * (p.burnT > 0 ? 1 : k), 4, 2); c.fillStyle = p.burnT > 0 ? '#6b625c' : hot ? (Math.sin(T.t * 10) > 0 ? '#ff3b2a' : '#ff8a3d') : k > 0.5 ? '#ff9d2e' : '#ffd23f'; c.fill();
-    txt(c, p.burnT > 0 ? '💨' : '🔥', hx - 8, hy + 2, 10, '#fff', null);
+    if (p.burnT > 0) { circ(c, hx - 9, hy + 2, 3.2, '#8a817b'); circ(c, hx - 6, hy, 2.6, '#a39a94'); }   /* shapes, not emoji text: much cheaper per frame */
+    else { c.fillStyle = hot ? '#ff3b2a' : '#ff9d2e'; c.beginPath(); c.moveTo(hx - 8, hy - 5); c.quadraticCurveTo(hx - 3, hy, hx - 5, hy + 5); c.lineTo(hx - 11, hy + 5); c.quadraticCurveTo(hx - 13, hy, hx - 8, hy - 5); c.fill(); circ(c, hx - 8, hy + 3, 1.8, '#ffe066'); }
   }
   if (p.short && (p.waitT || 0) > 3) {   /* missing second ingredient: a bubble with its picture */
     const bx = p.x, by = y - 34 + Math.sin(T.t * 4) * 2;
@@ -1143,7 +1144,7 @@ function drawFx(c) {
     if (p.kind === 'conf') { c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.fillStyle = p.color; c.fillRect(-p.size, -p.size * 0.5, p.size * 2, p.size); c.restore(); }
     else if (p.kind === 'heart') { c.fillStyle = p.color; const s = p.size; c.beginPath(); c.moveTo(p.x, p.y + s * 0.9); c.bezierCurveTo(p.x - s * 1.6, p.y - s * 0.2, p.x - s * 0.8, p.y - s * 1.3, p.x, p.y - s * 0.4); c.bezierCurveTo(p.x + s * 0.8, p.y - s * 1.3, p.x + s * 1.6, p.y - s * 0.2, p.x, p.y + s * 0.9); c.fill(); }
     else if (p.kind === 'ring') { c.strokeStyle = p.color; c.lineWidth = 1.4; c.beginPath(); c.ellipse(p.x, p.y, p.size, p.size * 0.42, 0, 0, TAU); c.stroke(); }
-    else if (p.kind === 'stalk') { c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.fillStyle = p.color; c.fillRect(-p.size, -0.9, p.size * 2, 1.8); c.restore(); }
+    else if (p.kind === 'stalk') { const dx = Math.cos(p.rot) * p.size, dy = Math.sin(p.rot) * p.size; c.strokeStyle = p.color; c.lineWidth = 1.8; c.beginPath(); c.moveTo(p.x - dx, p.y - dy); c.lineTo(p.x + dx, p.y + dy); c.stroke(); }   /* a plain segment: no save/restore per stalk */
     else { circ(c, p.x, p.y, p.size, p.color); }
   }
   c.globalAlpha = 1;

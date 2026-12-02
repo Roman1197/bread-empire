@@ -228,4 +228,7 @@ EXTRA.update({
  'Покупатели терпеливее': ('Customers are more patient', 'הלקוחות סבלניים יותר'), 'Покупатели спешат': ('Customers are in a hurry', 'הלקוחות ממהרים'),
  'Скользкие дороги': ('Slippery paths', 'שבילים חלקלקים'), 'Без особенностей': ('No special effects', 'ללא השפעות מיוחדות'),
  '⚡ Срочный заказ: ': ('⚡ Rush order: ', '⚡ הזמנה דחופה: '), '📦 Большой заказ: ': ('📦 Big order: ', '📦 הזמנה גדולה: '), 'Штраф −$': ('Fine −$', 'קנס ‎−$'),
+ '<p class="how">Нажми на цех, чтобы сыграть в мини-игру и заработать. Печи и котлы греются без присмотра: заглядывай к ним, иначе подгорит. Тяжёлые мешки замедляют. ⚡ Срочные заказы платят вдвое, 📦 большие просят два товара. Каждая область меняет правила.</p>':
+   ('<p class="how">Tap a workshop to play a mini-game and earn. Ovens and cauldrons heat up when left alone: check on them or the batch burns. Heavy sacks slow you down. ⚡ Rush orders pay double, 📦 big orders ask for two goods. Every region changes the rules.</p>',
+    '<p class="how">הקישו על סדנה כדי לשחק במשחקון ולהרוויח. תנורים וסירים מתחממים כשמשאירים אותם לבד: בקרו אותם, אחרת המנה תישרף. שקים כבדים מאטים. ⚡ הזמנות דחופות משלמות כפול, 📦 הזמנות גדולות מבקשות שני מוצרים. כל אזור משנה את הכללים.</p>'),
 })

@@ -5,7 +5,7 @@
 const REGIONS = [
   { id: 'meadow', name: L('Летний луг'),        tint: null,                       weather: null,   ic: '🌻', mods: {} },
   { id: 'snow',   name: L('Зимняя ферма'),      tint: 'rgba(190,220,255,.26)',    weather: 'snow',  ic: '❄️', mods: { plant: 0.8, heat: 0.6, tip: 1.25, pat: 1.1 } },
-  { id: 'desert', name: L('Оазис в пустыне'),   tint: 'rgba(255,184,90,.24)',     weather: 'sand',  ic: '🏜️', mods: { plant: 0.75, animal: 0.85, heat: 1.4, price: 1.15 } },
+  { id: 'desert', name: L('Оазис в пустыне'),   tint: 'rgba(255,184,90,.24)',     weather: 'sand',  ic: '🏜️', mods: { plant: 0.75, animal: 0.85, heat: 1.4, price: 1.1 } },
   { id: 'rain',   name: L('Дождливые холмы'),   tint: 'rgba(60,84,120,.22)',      weather: 'rain',  ic: '🌧️', mods: { plant: 1.25, heat: 0.7, pat: 0.85, wet: true } },
 ];
 const regionMod = k => { const v = regionNow().mods[k]; return v === undefined ? 1 : v; };
@@ -25,8 +25,9 @@ function regionModText(r) {
   return out.length ? out.join(' · ') : L('Без особенностей');
 }
 const RG_EVERY = 6;   /* one region challenge after every 6 endless tasks */
-const regionNow = () => REGIONS[(S.rg | 0) % REGIONS.length];
-const regionNext = () => REGIONS[((S.rg | 0) + 1) % REGIONS.length];
+const rgIdx = k => (((S && S.rg) | 0) + k) % REGIONS.length;
+const regionNow = () => REGIONS[Math.abs(rgIdx(0))];
+const regionNext = () => REGIONS[Math.abs(rgIdx(1))];
 /* earnings target: grows with income and with every region opened, so each region asks more */
 const regionGoal = () => ltRound(Math.max(1000, inc.rate * 240) * (1 + 0.5 * (S.rg | 0)));
 

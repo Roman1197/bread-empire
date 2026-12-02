@@ -847,6 +847,8 @@ function update(dt) {
 
 /* ---------- prestige & reset ---------- */
 function resetRuntime() {
+  if (typeof miniClose === 'function') miniClose();   /* a new farm or a loaded save never keeps a mini-game open */
+  P.stam = 1; P.tiredShown = false;
   ORD.t = 12; FAIR.t = 150; FAIR.left = 0; FAIR.item = null;
   for (const k in BO) BO[k] = 0;
   P.x = -110; P.y = 56; P.vx = P.vy = 0; P.carry = []; P.hcd = 0; P.tcd = 0;

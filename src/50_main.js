@@ -120,12 +120,27 @@ function titleInfo() {
   if (S.intro) { $('playLabel').textContent = L('Продолжить'); $('startInfo').textContent = L('Накоплено $') + fmt(S.money) + L(' · золото: ') + S.gold; }
 }
 /* saves from before the two extra districts: their end-of-list goals now point into the new content */
+/* repair anything a damaged or hand-edited save (or backup code) could break: numbers, levels, region, cooldowns */
+function sanitizeSave() {
+  const num = (v, lo, hi, d) => (typeof v === 'number' && isFinite(v) ? clamp(v, lo, hi) : d);
+  for (const k of ['money', 'totalEarned', 'runEarned', 'gold', 'prestiges', 'time']) S[k] = num(S[k], 0, Number.MAX_VALUE, 0);
+  S.rg = Math.floor(num(S.rg, 0, 1e6, 0));
+  S.lv = Math.floor(num(S.lv, 1, LV_MAX, 1)); S.xp = num(S.xp, 0, 1e12, 0); S.ltn = Math.floor(num(S.ltn, 0, 1e9, 0));
+  if (!S.upg || typeof S.upg !== 'object') S.upg = {};
+  for (const id in S.upg) { const u = UPGM[id]; if (!u) continue; S.upg[id] = Math.floor(num(S.upg[id], 0, u.max, 0)); }
+  if (!S.mg || typeof S.mg !== 'object' || Array.isArray(S.mg)) S.mg = {};
+  const now = Date.now();
+  for (const k in S.mg) { const t = S.mg[k]; if (typeof t !== 'number' || !isFinite(t) || t > now + 5000) delete S.mg[k]; }   /* the clock went back: playable again */
+  if (!S.stats || typeof S.stats !== 'object') S.stats = newState().stats;
+  for (const k of ['burned', 'bought', 'ordRush', 'ordBulk', 'ordMiss']) S.stats[k] = Math.floor(num(S.stats[k], 0, 1e12, 0));
+}
 function migrateSave(sv) {
   if ((sv.gv | 0) < 2) S.goal = Math.min(S.goal, 18);
   if ((sv.gv | 0) < 3 && S.goal >= 24) S.goal = 24;   /* sixth district (sunflower oil) added before the golden-ear goal */
   S.gv = 3;
   if (!sv.seen) introSeed();
-  if (sv.lv === undefined) lvSeed();   /* saves from before levels get the level their progress earned */   /* saves from before intro cards: only things they have not met yet get one */
+  if (sv.lv === undefined) lvSeed();
+  sanitizeSave();   /* saves from before levels get the level their progress earned */   /* saves from before intro cards: only things they have not met yet get one */
 }
 function loadSave(sv) {
   S = newState(); mergeInto(S, sv); migrateSave(sv);
@@ -267,7 +282,7 @@ window.addEventListener('pagehide', () => { saveGame(); cloudPush(true); boardPu
 if (/[?&]debug/.test(location.search)) {
   window.__g = {
     get S() { return S; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval, drawItem, drawPerson, syncWorkers, GFX, GB, EV, evTick, openEvent, allProcs, notifPlan, notifSchedule, notifClear, giftTime, notifAsk, Sfx, pSpeed, pCap, cSpeed, cCap, wSpeed, wCap, openAch, achCheck, achCount, achAllDone, buzz, Cloud, Board, cloudInit, openBoard, xferMake, xferAsk, cleanName, openDaily, dailyState, dq, claimDaily, claimQuest, dayKey,
-    update, updateAnimals, troughRect, surfaceAt, slideCollide, mudPools, SPECIES, spawnCrate, loadHeavy, loadSpeedMult, orderKind, orderTip, orderFor, orderDone, regionMod, regionGrow, regionModText, heatStep, burn, tend, supplyStep, exSource, itemW, cam, worldToScreen, onWorldTap, openMini, miniFinish, miniClose, MINI, MG, REGIONS, regionNow, regionGoal, ltMake, ltInfo, ltTick, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
+    update, updateAnimals, troughRect, surfaceAt, slideCollide, mudPools, SPECIES, spawnCrate, loadSave, sanitizeSave, newState, loadHeavy, loadSpeedMult, orderKind, orderTip, orderFor, orderDone, regionMod, regionGrow, regionModText, heatStep, burn, tend, supplyStep, exSource, itemW, cam, worldToScreen, onWorldTap, openMini, miniFinish, miniClose, MINI, MG, REGIONS, regionNow, regionGoal, ltMake, ltInfo, ltTick, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
     saveGame, setShop, sinkFor, pCap, wCap, priceMult, applyBoost, spawnCrate, openMenu, openPrestige, applyOffline,
     setPaused: v => { paused = v; }, setRunning: v => { running = v; },
     addXP, xpNeed, lvMult, lvTitle, ltMake, ltInfo, lvSeed, lvCard, openLevel, goalInfo,

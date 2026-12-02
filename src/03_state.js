@@ -14,7 +14,7 @@ function newState() {
       unlocked: i === 0,
       procs: [{ built: false, in: 0, in2: 0, out: 0, prog: 0 }, { built: false, in: 0, in2: 0, out: 0, prog: 0 }],
     })),
-    stats: { harvested: 0, sold: 0, soldBy: {}, made: {}, crates: 0 },
+    stats: { harvested: 0, sold: 0, soldBy: {}, made: {}, crates: 0, burned: 0, bought: 0, ordRush: 0, ordBulk: 0, ordMiss: 0 },
     mix: CHAINS.map(() => [0, 0, 100]),
     perk: {}, gspent: 0,
     prem: {}, gbuy: 0, name: '',
@@ -25,6 +25,7 @@ function newState() {
     autoRate: 0, sound: true, intro: false,
     seen: {},
     appBuild: 0,
+    rg: 0, mg: {},                        /* farm region (kept on a new farm) and mini-game cooldowns per workshop */
     lv: 1, xp: 0, ltn: 0, lt: null,      /* player level (kept on a new farm) and the endless task */                          /* app build that last ran this save */                             /* intro cards already shown (kept on a new farm) */
   };
 }

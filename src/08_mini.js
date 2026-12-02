@@ -180,7 +180,7 @@ function onWorldTap(cx, cy) {
 }
 
 function openMini(pr) {
-  const key = pr.ch + '_' + pr.k, now = Date.now(), last = (S.mg && S.mg[key]) || 0, wait = MG_COOLDOWN * 1000 - (now - last);
+  const key = pr.ch + '_' + pr.k, now = Date.now(), last0 = (S.mg && S.mg[key]) || 0, last = last0 > now ? 0 : last0, wait = MG_COOLDOWN * 1000 - (now - last);   /* a clock set back never locks a workshop */
   if (wait > 0) { toast(L('Скоро снова: ') + Math.ceil(wait / 1000) + ' s'); return; }
   const box = miniEl();
   MINI.open = true; MINI.done = false; MINI.pr = pr; MINI.kind = MG_KIND[pr.style] || 'timing'; MINI.st = MG[MINI.kind].init();
@@ -207,7 +207,8 @@ function miniFrame(ts) {
 function miniFinish() {
   MINI.done = true;
   const q = clamp(MG[MINI.kind].ratio(MINI.st), 0, 1), pr = MINI.pr;
-  const reward = Math.round(Math.max(20, inc.rate * 25 * q)), xp = Math.round(2 + 10 * q);
+  /* early on income is tiny, so a level-based floor keeps the games worth playing; the score scales it all the way */
+  const reward = Math.round(Math.max(10, Math.max(30 + 20 * (S.lv || 1), inc.rate * 30) * q)), xp = Math.round(2 + 10 * q);
   giftMoney(reward); addXP(xp, true);
   tend(pr);   /* tending the workshop cools it down (05_load.js) */
   S.mg = S.mg || {}; S.mg[pr.ch + '_' + pr.k] = Date.now(); saveGame();

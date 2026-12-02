@@ -772,7 +772,8 @@ const I18N = {
 "Без особенностей": "No special effects",
 "⚡ Срочный заказ: ": "⚡ Rush order: ",
 "📦 Большой заказ: ": "📦 Big order: ",
-"Штраф −$": "Fine −$"
+"Штраф −$": "Fine −$",
+"<p class=\"how\">Нажми на цех, чтобы сыграть в мини-игру и заработать. Печи и котлы греются без присмотра: заглядывай к ним, иначе подгорит. Тяжёлые мешки замедляют. ⚡ Срочные заказы платят вдвое, 📦 большие просят два товара. Каждая область меняет правила.</p>": "<p class=\"how\">Tap a workshop to play a mini-game and earn. Ovens and cauldrons heat up when left alone: check on them or the batch burns. Heavy sacks slow you down. ⚡ Rush orders pay double, 📦 big orders ask for two goods. Every region changes the rules.</p>"
 },
   he: {
 " ч ": " ש׳ ",
@@ -1336,7 +1337,8 @@ const I18N = {
 "Без особенностей": "ללא השפעות מיוחדות",
 "⚡ Срочный заказ: ": "⚡ הזמנה דחופה: ",
 "📦 Большой заказ: ": "📦 הזמנה גדולה: ",
-"Штраф −$": "קנס ‎−$"
+"Штраф −$": "קנס ‎−$",
+"<p class=\"how\">Нажми на цех, чтобы сыграть в мини-игру и заработать. Печи и котлы греются без присмотра: заглядывай к ним, иначе подгорит. Тяжёлые мешки замедляют. ⚡ Срочные заказы платят вдвое, 📦 большие просят два товара. Каждая область меняет правила.</p>": "<p class=\"how\">הקישו על סדנה כדי לשחק במשחקון ולהרוויח. תנורים וסירים מתחממים כשמשאירים אותם לבד: בקרו אותם, אחרת המנה תישרף. שקים כבדים מאטים. ⚡ הזמנות דחופות משלמות כפול, 📦 הזמנות גדולות מבקשות שני מוצרים. כל אזור משנה את הכללים.</p>"
 },
 };
 
@@ -1619,7 +1621,7 @@ function newState() {
       unlocked: i === 0,
       procs: [{ built: false, in: 0, in2: 0, out: 0, prog: 0 }, { built: false, in: 0, in2: 0, out: 0, prog: 0 }],
     })),
-    stats: { harvested: 0, sold: 0, soldBy: {}, made: {}, crates: 0 },
+    stats: { harvested: 0, sold: 0, soldBy: {}, made: {}, crates: 0, burned: 0, bought: 0, ordRush: 0, ordBulk: 0, ordMiss: 0 },
     mix: CHAINS.map(() => [0, 0, 100]),
     perk: {}, gspent: 0,
     prem: {}, gbuy: 0, name: '',
@@ -1630,6 +1632,7 @@ function newState() {
     autoRate: 0, sound: true, intro: false,
     seen: {},
     appBuild: 0,
+    rg: 0, mg: {},                        /* farm region (kept on a new farm) and mini-game cooldowns per workshop */
     lv: 1, xp: 0, ltn: 0, lt: null,      /* player level (kept on a new farm) and the endless task */                          /* app build that last ran this save */                             /* intro cards already shown (kept on a new farm) */
   };
 }
@@ -2938,6 +2941,8 @@ function update(dt) {
 
 /* ---------- prestige & reset ---------- */
 function resetRuntime() {
+  if (typeof miniClose === 'function') miniClose();   /* a new farm or a loaded save never keeps a mini-game open */
+  P.stam = 1; P.tiredShown = false;
   ORD.t = 12; FAIR.t = 150; FAIR.left = 0; FAIR.item = null;
   for (const k in BO) BO[k] = 0;
   P.x = -110; P.y = 56; P.vx = P.vy = 0; P.carry = []; P.hcd = 0; P.tcd = 0;
@@ -3339,7 +3344,7 @@ function openLevel() {
 const REGIONS = [
   { id: 'meadow', name: L('Летний луг'),        tint: null,                       weather: null,   ic: '🌻', mods: {} },
   { id: 'snow',   name: L('Зимняя ферма'),      tint: 'rgba(190,220,255,.26)',    weather: 'snow',  ic: '❄️', mods: { plant: 0.8, heat: 0.6, tip: 1.25, pat: 1.1 } },
-  { id: 'desert', name: L('Оазис в пустыне'),   tint: 'rgba(255,184,90,.24)',     weather: 'sand',  ic: '🏜️', mods: { plant: 0.75, animal: 0.85, heat: 1.4, price: 1.15 } },
+  { id: 'desert', name: L('Оазис в пустыне'),   tint: 'rgba(255,184,90,.24)',     weather: 'sand',  ic: '🏜️', mods: { plant: 0.75, animal: 0.85, heat: 1.4, price: 1.1 } },
   { id: 'rain',   name: L('Дождливые холмы'),   tint: 'rgba(60,84,120,.22)',      weather: 'rain',  ic: '🌧️', mods: { plant: 1.25, heat: 0.7, pat: 0.85, wet: true } },
 ];
 const regionMod = k => { const v = regionNow().mods[k]; return v === undefined ? 1 : v; };
@@ -3359,8 +3364,9 @@ function regionModText(r) {
   return out.length ? out.join(' · ') : L('Без особенностей');
 }
 const RG_EVERY = 6;   /* one region challenge after every 6 endless tasks */
-const regionNow = () => REGIONS[(S.rg | 0) % REGIONS.length];
-const regionNext = () => REGIONS[((S.rg | 0) + 1) % REGIONS.length];
+const rgIdx = k => (((S && S.rg) | 0) + k) % REGIONS.length;
+const regionNow = () => REGIONS[Math.abs(rgIdx(0))];
+const regionNext = () => REGIONS[Math.abs(rgIdx(1))];
 /* earnings target: grows with income and with every region opened, so each region asks more */
 const regionGoal = () => ltRound(Math.max(1000, inc.rate * 240) * (1 + 0.5 * (S.rg | 0)));
 
@@ -4037,8 +4043,8 @@ function drawHorse(c, g, t, ph, a) {
 function drawAnimal(c, kind, g, t, ph, a) {
   const lift = a && a.moving && kind !== 'fish' ? Math.abs(Math.sin(a.wk)) * (kind === 'egg' ? 2.2 : 0.6) : 0;   /* a little hop on each step; hens really hop */
   if (a && a.st === 'rest' && a.lie > 0.85) {   /* dozing */
-    const k = (t * 0.6 + ph) % 1; c.save(); c.globalAlpha = 1 - k; c.fillStyle = '#fff'; c.font = 'bold ' + (7 + k * 4) + 'px system-ui'; c.textAlign = 'center';
-    c.fillText('z', 6 + k * 6, -20 - k * 12); c.restore();
+    const k = (t * 0.6 + ph) % 1, zx = 6 + k * 6, zy = -24 - k * 12, zs = 2.5 + k * 1.5;   /* a 'z' drawn as three strokes: cheaper than text */
+    c.save(); c.globalAlpha = 1 - k; c.strokeStyle = '#fff'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(zx - zs, zy - zs); c.lineTo(zx + zs, zy - zs); c.lineTo(zx - zs, zy + zs); c.lineTo(zx + zs, zy + zs); c.stroke(); c.restore();
   }
   c.save(); c.translate(0, -lift);
   if (kind === 'egg') drawHen(c, g, t, ph, a);
@@ -4642,7 +4648,8 @@ function drawProcBadge(c, p) {
     const hx = x0 + 6, hw = w - 12, hy = y + 19, k = clamp(p.heat || 0, 0, 1), hot = k >= 0.75;
     rr(c, hx, hy, hw, 4, 2); c.fillStyle = 'rgba(0,0,0,.35)'; c.fill();
     rr(c, hx, hy, hw * (p.burnT > 0 ? 1 : k), 4, 2); c.fillStyle = p.burnT > 0 ? '#6b625c' : hot ? (Math.sin(T.t * 10) > 0 ? '#ff3b2a' : '#ff8a3d') : k > 0.5 ? '#ff9d2e' : '#ffd23f'; c.fill();
-    txt(c, p.burnT > 0 ? '💨' : '🔥', hx - 8, hy + 2, 10, '#fff', null);
+    if (p.burnT > 0) { circ(c, hx - 9, hy + 2, 3.2, '#8a817b'); circ(c, hx - 6, hy, 2.6, '#a39a94'); }   /* shapes, not emoji text: much cheaper per frame */
+    else { c.fillStyle = hot ? '#ff3b2a' : '#ff9d2e'; c.beginPath(); c.moveTo(hx - 8, hy - 5); c.quadraticCurveTo(hx - 3, hy, hx - 5, hy + 5); c.lineTo(hx - 11, hy + 5); c.quadraticCurveTo(hx - 13, hy, hx - 8, hy - 5); c.fill(); circ(c, hx - 8, hy + 3, 1.8, '#ffe066'); }
   }
   if (p.short && (p.waitT || 0) > 3) {   /* missing second ingredient: a bubble with its picture */
     const bx = p.x, by = y - 34 + Math.sin(T.t * 4) * 2;
@@ -4783,7 +4790,7 @@ function drawFx(c) {
     if (p.kind === 'conf') { c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.fillStyle = p.color; c.fillRect(-p.size, -p.size * 0.5, p.size * 2, p.size); c.restore(); }
     else if (p.kind === 'heart') { c.fillStyle = p.color; const s = p.size; c.beginPath(); c.moveTo(p.x, p.y + s * 0.9); c.bezierCurveTo(p.x - s * 1.6, p.y - s * 0.2, p.x - s * 0.8, p.y - s * 1.3, p.x, p.y - s * 0.4); c.bezierCurveTo(p.x + s * 0.8, p.y - s * 1.3, p.x + s * 1.6, p.y - s * 0.2, p.x, p.y + s * 0.9); c.fill(); }
     else if (p.kind === 'ring') { c.strokeStyle = p.color; c.lineWidth = 1.4; c.beginPath(); c.ellipse(p.x, p.y, p.size, p.size * 0.42, 0, 0, TAU); c.stroke(); }
-    else if (p.kind === 'stalk') { c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.fillStyle = p.color; c.fillRect(-p.size, -0.9, p.size * 2, 1.8); c.restore(); }
+    else if (p.kind === 'stalk') { const dx = Math.cos(p.rot) * p.size, dy = Math.sin(p.rot) * p.size; c.strokeStyle = p.color; c.lineWidth = 1.8; c.beginPath(); c.moveTo(p.x - dx, p.y - dy); c.lineTo(p.x + dx, p.y + dy); c.stroke(); }   /* a plain segment: no save/restore per stalk */
     else { circ(c, p.x, p.y, p.size, p.color); }
   }
   c.globalAlpha = 1;
@@ -5216,7 +5223,7 @@ function onWorldTap(cx, cy) {
 }
 
 function openMini(pr) {
-  const key = pr.ch + '_' + pr.k, now = Date.now(), last = (S.mg && S.mg[key]) || 0, wait = MG_COOLDOWN * 1000 - (now - last);
+  const key = pr.ch + '_' + pr.k, now = Date.now(), last0 = (S.mg && S.mg[key]) || 0, last = last0 > now ? 0 : last0, wait = MG_COOLDOWN * 1000 - (now - last);   /* a clock set back never locks a workshop */
   if (wait > 0) { toast(L('Скоро снова: ') + Math.ceil(wait / 1000) + ' s'); return; }
   const box = miniEl();
   MINI.open = true; MINI.done = false; MINI.pr = pr; MINI.kind = MG_KIND[pr.style] || 'timing'; MINI.st = MG[MINI.kind].init();
@@ -5243,7 +5250,8 @@ function miniFrame(ts) {
 function miniFinish() {
   MINI.done = true;
   const q = clamp(MG[MINI.kind].ratio(MINI.st), 0, 1), pr = MINI.pr;
-  const reward = Math.round(Math.max(20, inc.rate * 25 * q)), xp = Math.round(2 + 10 * q);
+  /* early on income is tiny, so a level-based floor keeps the games worth playing; the score scales it all the way */
+  const reward = Math.round(Math.max(10, Math.max(30 + 20 * (S.lv || 1), inc.rate * 30) * q)), xp = Math.round(2 + 10 * q);
   giftMoney(reward); addXP(xp, true);
   tend(pr);   /* tending the workshop cools it down (05_load.js) */
   S.mg = S.mg || {}; S.mg[pr.ch + '_' + pr.k] = Date.now(); saveGame();
@@ -5325,6 +5333,7 @@ function openMenu() {
     langButtons() +
     L('<p class="how"><b>Как играть.</b> Беги по полю: коса срезает спелый урожай. Неси его на рынок. Копи монеты и вставай на светящиеся плиты, чтобы строить, нанимать помощников и открывать районы. В «Улучшениях» всё качается за монеты.</p>') +
     L('<p class="how">Стой на плите, пока она наполнится. Бонус-ящики дают ускорения. Прогресс сохраняется сам.</p>') +
+    L('<p class="how">Нажми на цех, чтобы сыграть в мини-игру и заработать. Печи и котлы греются без присмотра: заглядывай к ним, иначе подгорит. Тяжёлые мешки замедляют. ⚡ Срочные заказы платят вдвое, 📦 большие просят два товара. Каждая область меняет правила.</p>') +
     '<p class="stat">' + regionNow().ic + ' <b>' + regionNow().name + '</b>: ' + regionModText() + '</p>' +
     L('<p class="stat">Уровень: <b>') + (S.lv || 1) + ' · ' + lvTitle(S.lv || 1) + L('</b><br>Всего заработано: <b>$') + fmt(S.totalEarned) + L('</b><br>Время в игре: <b>') + fmtDur(S.time) + L('</b><br>Золотых колосьев: <b>') + S.gold + L('</b><br>Сохранение: <b>') + cloudLine() + '</b>' + appVer() + '</p>',
     [
@@ -7048,12 +7057,27 @@ function titleInfo() {
   if (S.intro) { $('playLabel').textContent = L('Продолжить'); $('startInfo').textContent = L('Накоплено $') + fmt(S.money) + L(' · золото: ') + S.gold; }
 }
 /* saves from before the two extra districts: their end-of-list goals now point into the new content */
+/* repair anything a damaged or hand-edited save (or backup code) could break: numbers, levels, region, cooldowns */
+function sanitizeSave() {
+  const num = (v, lo, hi, d) => (typeof v === 'number' && isFinite(v) ? clamp(v, lo, hi) : d);
+  for (const k of ['money', 'totalEarned', 'runEarned', 'gold', 'prestiges', 'time']) S[k] = num(S[k], 0, Number.MAX_VALUE, 0);
+  S.rg = Math.floor(num(S.rg, 0, 1e6, 0));
+  S.lv = Math.floor(num(S.lv, 1, LV_MAX, 1)); S.xp = num(S.xp, 0, 1e12, 0); S.ltn = Math.floor(num(S.ltn, 0, 1e9, 0));
+  if (!S.upg || typeof S.upg !== 'object') S.upg = {};
+  for (const id in S.upg) { const u = UPGM[id]; if (!u) continue; S.upg[id] = Math.floor(num(S.upg[id], 0, u.max, 0)); }
+  if (!S.mg || typeof S.mg !== 'object' || Array.isArray(S.mg)) S.mg = {};
+  const now = Date.now();
+  for (const k in S.mg) { const t = S.mg[k]; if (typeof t !== 'number' || !isFinite(t) || t > now + 5000) delete S.mg[k]; }   /* the clock went back: playable again */
+  if (!S.stats || typeof S.stats !== 'object') S.stats = newState().stats;
+  for (const k of ['burned', 'bought', 'ordRush', 'ordBulk', 'ordMiss']) S.stats[k] = Math.floor(num(S.stats[k], 0, 1e12, 0));
+}
 function migrateSave(sv) {
   if ((sv.gv | 0) < 2) S.goal = Math.min(S.goal, 18);
   if ((sv.gv | 0) < 3 && S.goal >= 24) S.goal = 24;   /* sixth district (sunflower oil) added before the golden-ear goal */
   S.gv = 3;
   if (!sv.seen) introSeed();
-  if (sv.lv === undefined) lvSeed();   /* saves from before levels get the level their progress earned */   /* saves from before intro cards: only things they have not met yet get one */
+  if (sv.lv === undefined) lvSeed();
+  sanitizeSave();   /* saves from before levels get the level their progress earned */   /* saves from before intro cards: only things they have not met yet get one */
 }
 function loadSave(sv) {
   S = newState(); mergeInto(S, sv); migrateSave(sv);
@@ -7195,7 +7219,7 @@ window.addEventListener('pagehide', () => { saveGame(); cloudPush(true); boardPu
 if (/[?&]debug/.test(location.search)) {
   window.__g = {
     get S() { return S; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval, drawItem, drawPerson, syncWorkers, GFX, GB, EV, evTick, openEvent, allProcs, notifPlan, notifSchedule, notifClear, giftTime, notifAsk, Sfx, pSpeed, pCap, cSpeed, cCap, wSpeed, wCap, openAch, achCheck, achCount, achAllDone, buzz, Cloud, Board, cloudInit, openBoard, xferMake, xferAsk, cleanName, openDaily, dailyState, dq, claimDaily, claimQuest, dayKey,
-    update, updateAnimals, troughRect, surfaceAt, slideCollide, mudPools, SPECIES, spawnCrate, loadHeavy, loadSpeedMult, orderKind, orderTip, orderFor, orderDone, regionMod, regionGrow, regionModText, heatStep, burn, tend, supplyStep, exSource, itemW, cam, worldToScreen, onWorldTap, openMini, miniFinish, miniClose, MINI, MG, REGIONS, regionNow, regionGoal, ltMake, ltInfo, ltTick, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
+    update, updateAnimals, troughRect, surfaceAt, slideCollide, mudPools, SPECIES, spawnCrate, loadSave, sanitizeSave, newState, loadHeavy, loadSpeedMult, orderKind, orderTip, orderFor, orderDone, regionMod, regionGrow, regionModText, heatStep, burn, tend, supplyStep, exSource, itemW, cam, worldToScreen, onWorldTap, openMini, miniFinish, miniClose, MINI, MG, REGIONS, regionNow, regionGoal, ltMake, ltInfo, ltTick, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
     saveGame, setShop, sinkFor, pCap, wCap, priceMult, applyBoost, spawnCrate, openMenu, openPrestige, applyOffline,
     setPaused: v => { paused = v; }, setRunning: v => { running = v; },
     addXP, xpNeed, lvMult, lvTitle, ltMake, ltInfo, lvSeed, lvCard, openLevel, goalInfo,

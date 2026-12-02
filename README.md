@@ -85,6 +85,7 @@ node cloud.js      # cloud save (mocked db)
 node board.js      # leaderboard (mocked db)
 node stages.js     # districts, old-save migration
 node animals.js    # animal districts (cows, sheep, hens, fish, pigs, horses): produce and sell
+node phase4.js    # save audit (fresh, legacy, damaged, backup code), prestige, Hanukkah mode, EN/HE text, 10-min soak, region economy
 node phase3.js    # rush and bulk orders, region modifiers, mini-game tempo curves
 node load.js      # weight slows, stamina drains and returns, ovens burn when neglected, managers keep them steady, shortages are bought in
 node physics.js   # player inertia per surface, quick turning, wall sliding, crate bounce, stalks, ripples
