@@ -4,7 +4,7 @@
    Each region helps something and hurts something else, so the player shifts priorities instead of waiting. */
 const REGIONS = [
   { id: 'meadow', name: L('Летний луг'),        tint: null,                       weather: null,   ic: '🌻', mods: {} },
-  { id: 'snow',   name: L('Зимняя ферма'),      tint: 'rgba(190,220,255,.26)',    weather: 'snow',  ic: '❄️', mods: { plant: 0.8, heat: 0.6, tip: 1.25, pat: 1.1 } },
+  { id: 'snow',   name: L('Зимняя ферма'),      tint: 'rgba(190,220,255,.26)',    weather: 'snow',  ic: '❄️', mods: { plant: 0.9, heat: 0.6, tip: 1.25, pat: 1.1 } },
   { id: 'desert', name: L('Оазис в пустыне'),   tint: 'rgba(255,184,90,.24)',     weather: 'sand',  ic: '🏜️', mods: { plant: 0.75, animal: 0.85, heat: 1.4, price: 1.1 } },
   { id: 'rain',   name: L('Дождливые холмы'),   tint: 'rgba(60,84,120,.22)',      weather: 'rain',  ic: '🌧️', mods: { plant: 1.25, heat: 0.7, pat: 0.85, wet: true } },
 ];

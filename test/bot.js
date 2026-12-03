@@ -25,10 +25,16 @@ function botMain(opts) {
 
   const dist = (a, b, c, d) => Math.hypot(a - c, b - d);
   let route = null;
+  let unstick = null, prog = null;   /* a short sidestep when the bot makes no headway, like a person stepping round a corner */
   const goTo = (x, y, stopR) => {
     const P = g.P;
-    if (!route || Math.hypot(route.tx - x, route.ty - y) > 30 || route.age > 0.8) route = { tx: x, ty: y, age: 0, pts: g.planRoute(P.x, P.y, x, y) };
+    if (unstick) { unstick.t -= 8 / 30; if (unstick.t > 0) { g.inp.x = unstick.x; g.inp.y = unstick.y; return false; } unstick = null; route = null; }
+    if (!route || Math.hypot(route.tx - x, route.ty - y) > 30 || route.age > 4) route = { tx: x, ty: y, age: 0, pts: g.planRoute(P.x, P.y, x, y) };
     route.age += 8 / 30;
+    if (!prog || Math.hypot(prog.tx - x, prog.ty - y) > 30) prog = { tx: x, ty: y, best: 1e9, bestAt: t };
+    const dNow = Math.hypot(x - P.x, y - P.y);
+    if (dNow < prog.best - 8) { prog.best = dNow; prog.bestAt = t; }
+    else if (t - prog.bestAt > 4 && dNow > (stopR || 4) + 10) { const a = Math.atan2(y - P.y, x - P.x) + (Math.random() < 0.5 ? 1.6 : -1.6); unstick = { x: Math.cos(a), y: Math.sin(a), t: 1.2 }; prog.bestAt = t; prog.best = dNow; }
     while (route.pts.length && Math.hypot(route.pts[0][0] - P.x, route.pts[0][1] - P.y) < 9) route.pts.shift();
     const w = route.pts.length ? route.pts[0] : null;
     const tx = w ? w[0] : x, ty = w ? w[1] : y;
@@ -76,6 +82,9 @@ function botMain(opts) {
     const fc = focusChain(), f = W.fields[fc];
     // crates
     if (W.crates.length) { const c = W.crates[0]; if (dist(P.x, P.y, c.x, c.y) < 360) { goTo(c.x, c.y, 2); mode = 'crate'; return; } }
+    // tired workers: an attentive player goes and cheers them on when not in the middle of a delivery
+    if (P.carry.length < cap * 0.5) { const tw = W.workers.filter(w => w.rest).sort((a, b) => dist(P.x, P.y, a.x, a.y) - dist(P.x, P.y, b.x, b.y))[0];
+      if (tw && dist(P.x, P.y, tw.x, tw.y) < 900) { goTo(tw.x, tw.y, 30); mode = 'cheer'; return; } }
     // stay in a zone while something can still be transferred
     const z = P.zone;
     if (z) {
@@ -119,8 +128,10 @@ function botMain(opts) {
 
   let cur = null, curT = 0;
   const total = Math.round(opts.maxSec / dt);
+  const trail = [];
   for (let n = 0; n < total; n++) {
     const S = g.S, P = g.P;
+    if (n % 30 === 0) { trail.push([Math.round(P.x), Math.round(P.y), mode]); if (trail.length > 12) trail.shift(); }
     if (n % 8 === 0) {
       if (!cur) cur = spendTarget();
       if (cur) {
@@ -145,7 +156,7 @@ function botMain(opts) {
     if (t >= nextSnap) { const sn = lvlSnap(); sn.stk = g.W.procs.map(r => r.map(pr => pr.st.in + '/' + pr.st.out).join(' ')).join(' | '); sn.made = JSON.stringify(g.S.stats.made); sn.hv = g.S.stats.harvested; sn.sold = JSON.stringify(g.S.stats.soldBy); sn.ws = JSON.stringify(g.W.workers.reduce((a, w) => { const k = w.ch + w.role + ':' + w.st; a[k] = (a[k] || 0) + 1; return a; }, {})); sn.mode = mode; sn.mc = JSON.stringify(mc); mc = {}; sn.pos = Math.round(g.P.x) + ',' + Math.round(g.P.y); sn.still = +g.P.still.toFixed(1); sn.cur = cur ? (cur.type === 'pad' ? 'pad:' + cur.pad.id + ' paid=' + Math.round(g.S.pads[cur.pad.id] || 0) + '/' + cur.pad.cost() : 'upg:' + cur.u.id) : '-'; out.snaps.push(sn); nextSnap += 60; }
     if (opts.stuckCheck && n % 900 === 0) {
       const S2 = g.S;
-      if (S2.runEarned - (out._le || 0) < 1 && t > 400 && t - (out._pt || -999) > 120) { out.stuck = { t: Math.round(t), mode, carry: g.P.carry.map(c => c.t).join(','), pos: [Math.round(g.P.x), Math.round(g.P.y)], procs: g.W.procs.map(r => r.map(pr => pr.st.in + '/' + pr.st.out)), workers: g.W.workers.map(w => w.role + ':' + w.st + ':' + w.carry.length) }; break; }
+      if (S2.runEarned - (out._le || 0) < 1 && t > 400 && t - (out._pt || -999) > 120) { out.stuck = { t: Math.round(t), mode, carry: g.P.carry.map(c => c.t).join(','), trail: trail.slice(), near: g.OBST.filter(r => g.P.x > r.x0 - 25 && g.P.x < r.x1 + 25 && g.P.y > r.y0 - 25 && g.P.y < r.y1 + 25).map(r => [r.x0, r.y0, r.x1, r.y1].map(Math.round)), pos: [Math.round(g.P.x), Math.round(g.P.y)], mv: { vx: Math.round(g.P.vx), vy: Math.round(g.P.vy), ix: +g.inp.x.toFixed(2), iy: +g.inp.y.toFixed(2), stam: +(g.P.stam ?? 1).toFixed(2), m: +g.loadSpeedMult().toFixed(2), surf: g.P.surf, zone: g.P.zone ? (g.P.zone.id || g.P.zone.name || 'zone') : null }, procs: g.W.procs.map(r => r.map(pr => pr.st.in + '/' + pr.st.out)), workers: g.W.workers.map(w => w.role + ':' + w.st + ':' + w.carry.length + (w.rest ? ':rest' : '')), pad: cur && cur.pad ? { id: cur.pad.id, cost: cur.pad.cost(), paid: S2.pads[cur.pad.id] || 0, money: Math.round(S2.money), d: Math.round(dist(g.P.x, g.P.y, cur.pad.x, cur.pad.y)), vis: cur.pad.visible() } : null }; break; }
       out._le = S2.runEarned;
     }
     if (opts.all) {

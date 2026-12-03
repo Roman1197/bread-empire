@@ -370,4 +370,7 @@ EXTRA.update({
  'Добавки у бункера, плотность под прессом': ('Add-ins at the hopper, density under the press', 'תוספות ליד המשפך, צפיפות מתחת למכבש'),
  'Закатывай ровно под головкой, мятые пропускай': ('Seal right under the head, let dented ones pass', 'אטמו בדיוק מתחת לראש, תנו למעוכות לעבור'),
  'Мимо корзины!': ('Missed the basket!', 'החטאתם את הסל!'), 'Выпускай яйцо, когда корзина под желобом': ('Let an egg out when the basket is under its chute', 'שחררו ביצה כשהסל מתחת למגלשה'),
+ 'Снова за работу!': ('Back to work!', 'חוזרים לעבודה!'), 'Устал… помоги!': ('Tired… help!', 'עייף… עזרה!'),
+ 'Работник устал: подойди к нему, чтобы он снова взялся за дело': ('A worker is tired: walk up to them to get them going again', 'עובד התעייף: גשו אליו כדי שיחזור לעבודה'),
+ 'Команда стала меньше: возвращено $': ('Your team got smaller: refunded $', 'הצוות הצטמצם: הוחזרו $'),
 })

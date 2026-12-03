@@ -240,9 +240,10 @@ const PATHS = [
 
 /* worker roles (per chain). base price is multiplied by chain scale */
 const ROLES = {
-  h:  { name: L('Сборщик'), max: 6, base: 40,  g: 1.9, ic: '🧑‍🌾' },
-  c1: { name: L('Курьер'),  max: 4, base: 250, g: 1.9, ic: '🚚' },
-  c2: { name: L('Грузчик'), max: 4, base: 800, g: 1.9, ic: '📦' },
+  /* a small team on purpose: the farm needs the player's hands, workers only help (old saves are refunded above the cap) */
+  h:  { name: L('Сборщик'), max: 3, base: 40,  g: 1.9, ic: '🧑‍🌾' },
+  c1: { name: L('Курьер'),  max: 2, base: 250, g: 1.9, ic: '🚚' },
+  c2: { name: L('Грузчик'), max: 2, base: 800, g: 1.9, ic: '📦' },
 };
 
 /* timed boosts that crates give */

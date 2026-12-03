@@ -25,8 +25,10 @@ const check = (ok, name, info) => { if (!ok) fails++; console.log((ok ? 'PASS ' 
     const g = __g, S = g.S;
     S.ch[0].procs[0].built = true; S.ch[0].procs[1].built = true;
     const want = { plots0: 9, hh0: 6, hc1_0: 4, hc2_0: 4, rate1_0: 14, rate2_0: 14, wspd: 12, wcap: 6, grow0: 10 };
-    for (const id in want) while ((S.upg[id] | 0) < want[id]) g.buyUpg(id, true);
+    for (const id in want) while ((S.upg[id] | 0) < Math.min(want[id], g.UPGM[id].max)) g.buyUpg(id, true);   /* teams are capped */
     if (mix) g.setMix(0, mix);
+    for (const w of g.W.workers) { w.tire = 1e9; w.rest = false; }   /* this test is about the mix, not about breaks: a player keeps them going */
+    for (let i = 0; i < 30 * 90; i++) g.update(1 / 30);   /* warm-up: goods left over from the previous mix clear first */
     S.stats.soldBy = {}; S.stats.harvested = 0; S.stats.made = {};
     g.P.x = 0; g.P.y = 600; g.inp.x = 0; g.inp.y = 0;
     for (let i = 0; i < 30 * 900; i++) g.update(1 / 30);

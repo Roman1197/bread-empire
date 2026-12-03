@@ -913,7 +913,11 @@ const I18N = {
 "Добавки у бункера, плотность под прессом": "Add-ins at the hopper, density under the press",
 "Закатывай ровно под головкой, мятые пропускай": "Seal right under the head, let dented ones pass",
 "Мимо корзины!": "Missed the basket!",
-"Выпускай яйцо, когда корзина под желобом": "Let an egg out when the basket is under its chute"
+"Выпускай яйцо, когда корзина под желобом": "Let an egg out when the basket is under its chute",
+"Снова за работу!": "Back to work!",
+"Устал… помоги!": "Tired… help!",
+"Работник устал: подойди к нему, чтобы он снова взялся за дело": "A worker is tired: walk up to them to get them going again",
+"Команда стала меньше: возвращено $": "Your team got smaller: refunded $"
 },
   he: {
 " ч ": " ש׳ ",
@@ -1618,7 +1622,11 @@ const I18N = {
 "Добавки у бункера, плотность под прессом": "תוספות ליד המשפך, צפיפות מתחת למכבש",
 "Закатывай ровно под головкой, мятые пропускай": "אטמו בדיוק מתחת לראש, תנו למעוכות לעבור",
 "Мимо корзины!": "החטאתם את הסל!",
-"Выпускай яйцо, когда корзина под желобом": "שחררו ביצה כשהסל מתחת למגלשה"
+"Выпускай яйцо, когда корзина под желобом": "שחררו ביצה כשהסל מתחת למגלשה",
+"Снова за работу!": "חוזרים לעבודה!",
+"Устал… помоги!": "עייף… עזרה!",
+"Работник устал: подойди к нему, чтобы он снова взялся за дело": "עובד התעייף: גשו אליו כדי שיחזור לעבודה",
+"Команда стала меньше: возвращено $": "הצוות הצטמצם: הוחזרו $"
 },
 };
 
@@ -1865,9 +1873,10 @@ const PATHS = [
 
 /* worker roles (per chain). base price is multiplied by chain scale */
 const ROLES = {
-  h:  { name: L('Сборщик'), max: 6, base: 40,  g: 1.9, ic: '🧑‍🌾' },
-  c1: { name: L('Курьер'),  max: 4, base: 250, g: 1.9, ic: '🚚' },
-  c2: { name: L('Грузчик'), max: 4, base: 800, g: 1.9, ic: '📦' },
+  /* a small team on purpose: the farm needs the player's hands, workers only help (old saves are refunded above the cap) */
+  h:  { name: L('Сборщик'), max: 3, base: 40,  g: 1.9, ic: '🧑‍🌾' },
+  c1: { name: L('Курьер'),  max: 2, base: 250, g: 1.9, ic: '🚚' },
+  c2: { name: L('Грузчик'), max: 2, base: 800, g: 1.9, ic: '📦' },
 };
 
 /* timed boosts that crates give */
@@ -2233,6 +2242,7 @@ function syncWorkers(anim) {
       let have = 0;
       for (const w of W.workers) if (w.ch === i && w.role === role) have++;
       for (let n = have; n < want; n++) spawnWorker(role, i, anim);
+      for (let n = have; n > want; n--) { const k = W.workers.findIndex(w => w.ch === i && w.role === role); if (k >= 0) W.workers.splice(k, 1); }   /* a smaller team after the caps came down */
     });
   });
 }
@@ -2857,10 +2867,35 @@ function updateCourier(w, dt) {
     if (workerDeliver(w, dt)) { w.st = 'idle'; w.wait = 0; }
   }
 }
+/* workers get tired: after a stretch of work they sit down and wait for the player to come by and cheer them on.
+   Left alone they get back up after WORK_NAP seconds, so the farm never stops, it only slows down. Managers never tire. */
+const WORK_SPELL = [70, 130], WORK_NAP = 150, CHEER_R = 75;
+function workerTire(w, dt) {
+  if (w.role === 'm') return false;
+  if (w.rest) {
+    w.restT += dt;
+    if (Math.hypot(P.x - w.x, P.y - w.y) < CHEER_R || w.restT > WORK_NAP) {
+      const cheered = w.restT <= WORK_NAP;
+      w.rest = false; w.work = 0; w.tire = rnd(WORK_SPELL[0], WORK_SPELL[1]);
+      if (cheered) { S.stats.cheered = (S.stats.cheered | 0) + 1; ftext(w.x, w.y - 50, L('Снова за работу!'), { color: '#c8ffb0', size: 13, life: 1.2 }); fxConfetti(w.x, w.y - 30, 8); Sfx.play('pop'); }
+      return false;
+    }
+    return true;
+  }
+  w.work = (w.work || 0) + dt;
+  if (w.tire === undefined) w.tire = rnd(WORK_SPELL[0] * 0.5, WORK_SPELL[1]);   /* staggered so they do not all stop at once */
+  if (w.work > w.tire) {
+    w.rest = true; w.restT = 0;
+    ftext(w.x, w.y - 50, L('Устал… помоги!'), { color: '#ffd9a8', size: 13, life: 1.4 });
+    if (!S.stats.restTip) { S.stats.restTip = 1; toast(L('Работник устал: подойди к нему, чтобы он снова взялся за дело'), 'good'); }
+  }
+  return false;
+}
 function updateWorkers(dt) {
   for (const w of W.workers) {
     if (w.spawn < 1) w.spawn = Math.min(1, w.spawn + dt * 3);
     w.swing = Math.max(0, w.swing - dt * 5);
+    if (workerTire(w, dt)) continue;
     for (const it of w.carry) if (it.a < 1) it.a = Math.min(1, it.a + dt * 4.2);
     if (w.role === 'h') updateHarvester(w, dt); else if (w.role === 'm') updateManager(w, dt); else updateCourier(w, dt);
   }
@@ -3623,7 +3658,7 @@ function openLevel() {
    Each region helps something and hurts something else, so the player shifts priorities instead of waiting. */
 const REGIONS = [
   { id: 'meadow', name: L('Летний луг'),        tint: null,                       weather: null,   ic: '🌻', mods: {} },
-  { id: 'snow',   name: L('Зимняя ферма'),      tint: 'rgba(190,220,255,.26)',    weather: 'snow',  ic: '❄️', mods: { plant: 0.8, heat: 0.6, tip: 1.25, pat: 1.1 } },
+  { id: 'snow',   name: L('Зимняя ферма'),      tint: 'rgba(190,220,255,.26)',    weather: 'snow',  ic: '❄️', mods: { plant: 0.9, heat: 0.6, tip: 1.25, pat: 1.1 } },
   { id: 'desert', name: L('Оазис в пустыне'),   tint: 'rgba(255,184,90,.24)',     weather: 'sand',  ic: '🏜️', mods: { plant: 0.75, animal: 0.85, heat: 1.4, price: 1.1 } },
   { id: 'rain',   name: L('Дождливые холмы'),   tint: 'rgba(60,84,120,.22)',      weather: 'rain',  ic: '🌧️', mods: { plant: 1.25, heat: 0.7, pat: 0.85, wet: true } },
 ];
@@ -4899,6 +4934,15 @@ function drawPadLabel(c, pd) {
   txt(c, s, pd.x + 8, y + 0.5, 14, '#fff', null);
   c.restore();
 }
+/* a tired worker: a bubble with a pulsing "!" and a little sleep line; it fills as the nap goes on */
+function drawRestBubble(c, w, t) {
+  const x = w.x, y = w.y - 58 + Math.sin(t * 3 + w.id) * 1.5, k = 1 + Math.abs(Math.sin(t * 5)) * 0.08;
+  c.save(); c.translate(x, y); c.scale(k, k);
+  circ(c, 0, 0, 11, '#fff'); c.strokeStyle = '#ff9d2e'; c.lineWidth = 2.2; c.beginPath(); c.arc(0, 0, 11, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(w.restT / WORK_NAP, 0, 1)); c.stroke();
+  c.fillStyle = '#ff7a1a'; c.fillRect(-1.6, -6, 3.2, 7.5); circ(c, 0, 4.5, 1.8, '#ff7a1a');
+  c.beginPath(); c.moveTo(4, 12); c.lineTo(0, 16); c.lineTo(-2, 11); c.fillStyle = '#fff'; c.fill();
+  c.restore();
+}
 /* under the player's feet: how full the backpack is (outer arc) and, when tired or heavy, the stamina left (inner arc) */
 function drawLoad(c, a) {
   const n = a.carry.length, cap = Math.max(1, pCap()), st = a.stam ?? 1;
@@ -5137,7 +5181,7 @@ function render() {
       case 2: drawProc(e.o, true); break;
       case 3: drawMarket(c, e.o); break;
       case 4: drawLoad(c, P); if (hasTractor()) { drawTractor(c, P); const y0 = P.y; P.y -= 12; drawPerson(c, P, { body: '#2f8f5b', trim: '#1f6e44', hat: 'straw', pants: '#3b5ba5', pill: true }); P.y = y0; } else drawPerson(c, P, { body: '#2f8f5b', trim: '#1f6e44', hat: 'straw', pants: '#3b5ba5', pill: true }); drawSlash(c, P); break;
-      case 5: { const ch = CHAINS[e.o.ch]; if ((e.o.role === 'c1' || e.o.role === 'c2') && hasCarts()) drawCart(c, e.o); if (e.o.role === 'm') { drawPerson(c, e.o, { s: 0.95, body: '#34445c', hatc: '#ffd23f', hatd: '#00000033', pants: '#252c38', skin: SKINS[e.o.id % 4] }); drawMgrTag(c, e.o); break; } drawPerson(c, e.o, { s: 0.88, body: ch.vest, hatc: e.o.role === 'h' ? '#f2c230' : e.o.role === 'c1' ? '#47a7ff' : '#a56cf0', hatd: '#00000033', pants: '#4a4f66', skin: SKINS[e.o.id % 4] }); break; }
+      case 5: { if (e.o.rest) drawRestBubble(c, e.o, t); const ch = CHAINS[e.o.ch]; if ((e.o.role === 'c1' || e.o.role === 'c2') && hasCarts()) drawCart(c, e.o); if (e.o.role === 'm') { drawPerson(c, e.o, { s: 0.95, body: '#34445c', hatc: '#ffd23f', hatd: '#00000033', pants: '#252c38', skin: SKINS[e.o.id % 4] }); drawMgrTag(c, e.o); break; } drawPerson(c, e.o, { s: 0.88, body: ch.vest, hatc: e.o.role === 'h' ? '#f2c230' : e.o.role === 'c1' ? '#47a7ff' : '#a56cf0', hatd: '#00000033', pants: '#4a4f66', skin: SKINS[e.o.id % 4] }); break; }
       case 6: drawCoverSign(c, e.o); break;
       case 9: drawHanukkiah(c); break;
       case 7: drawPerson(c, e.o, { s: 0.9, body: e.o.col, pants: '#4a4f66', skin: SKINS[e.o.skin], hatc: e.o.col, hatd: '#00000033' }); break;
@@ -8118,7 +8162,14 @@ function sanitizeSave() {
   S.rg = Math.floor(num(S.rg, 0, 1e6, 0));
   S.lv = Math.floor(num(S.lv, 1, LV_MAX, 1)); S.xp = num(S.xp, 0, 1e12, 0); S.ltn = Math.floor(num(S.ltn, 0, 1e9, 0));
   if (!S.upg || typeof S.upg !== 'object') S.upg = {};
-  for (const id in S.upg) { const u = UPGM[id]; if (!u) continue; S.upg[id] = Math.floor(num(S.upg[id], 0, u.max, 0)); }
+  let refund = 0;
+  for (const id in S.upg) {
+    const u = UPGM[id]; if (!u) continue;
+    const v = Math.floor(num(S.upg[id], 0, 1e6, 0));
+    if (v > u.max && u.hire) for (let l = u.max; l < v; l++) refund += u.costF(l);   /* workers hired above today's smaller cap are paid back */
+    S.upg[id] = Math.min(v, u.max);
+  }
+  if (refund > 0 && isFinite(refund)) { S.money += refund; setTimeout(() => toast(L('Команда стала меньше: возвращено $') + fmt(refund), 'good'), 1600); }
   if (!S.mg || typeof S.mg !== 'object' || Array.isArray(S.mg)) S.mg = {};
   const now = Date.now();
   for (const k in S.mg) { const t = S.mg[k]; if (typeof t !== 'number' || !isFinite(t) || t > now + 5000) delete S.mg[k]; }   /* the clock went back: playable again */
@@ -8272,7 +8323,7 @@ window.addEventListener('pagehide', () => { saveGame(); cloudPush(true); boardPu
 
 if (/[?&]debug/.test(location.search)) {
   window.__g = {
-    get S() { return S; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval, drawItem, drawPerson, syncWorkers, GFX, GB, EV, evTick, openEvent, allProcs, notifPlan, notifSchedule, notifClear, giftTime, notifAsk, Sfx, pSpeed, pCap, cSpeed, cCap, wSpeed, wCap, openAch, achCheck, achCount, achAllDone, buzz, Cloud, Board, cloudInit, openBoard, xferMake, xferAsk, cleanName, openDaily, dailyState, dq, claimDaily, claimQuest, dayKey,
+    get S() { return S; }, get OBST() { return OBST; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval, drawItem, drawPerson, syncWorkers, GFX, GB, EV, evTick, openEvent, allProcs, notifPlan, notifSchedule, notifClear, giftTime, notifAsk, Sfx, pSpeed, pCap, cSpeed, cCap, wSpeed, wCap, openAch, achCheck, achCount, achAllDone, buzz, Cloud, Board, cloudInit, openBoard, xferMake, xferAsk, cleanName, openDaily, dailyState, dq, claimDaily, claimQuest, dayKey,
     update, updateAnimals, troughRect, surfaceAt, slideCollide, mudPools, SPECIES, spawnCrate, loadSave, sanitizeSave, newState, loadHeavy, loadSpeedMult, orderKind, orderTip, orderFor, orderDone, regionMod, regionGrow, regionModText, heatStep, burn, tend, supplyStep, exSource, itemW, cam, worldToScreen, onWorldTap, openMini, craftOf, penTarget, MG_CRAFT, miniFinish, miniClose, MINI, MG, REGIONS, regionNow, regionGoal, ltMake, ltInfo, ltTick, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
     saveGame, setShop, sinkFor, pCap, wCap, priceMult, applyBoost, spawnCrate, openMenu, openPrestige, applyOffline,
     setPaused: v => { paused = v; }, setRunning: v => { running = v; },

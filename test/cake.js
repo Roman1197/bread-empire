@@ -46,14 +46,14 @@ const check = (ok, name, info) => { if (!ok) fails++; console.log((ok ? 'PASS ' 
   const r3 = await p.evaluate(() => {
     const g = __g, S = g.S;
     const want = { plots0: 9, hh0: 6, hc1_0: 4, hc2_0: 4, rate1_0: 14, rate2_0: 10, plots1: 9, hh1: 6, hc1_1: 4, hc2_1: 4, rate1_1: 10, rate2_1: 8, wspd: 12, wcap: 6, grow0: 10, grow1: 10 };
-    for (const id in want) while ((S.upg[id] | 0) < want[id]) g.buyUpg(id, true);
+    for (const id in want) while ((S.upg[id] | 0) < Math.min(want[id], g.UPGM[id].max)) g.buyUpg(id, true);   /* teams are capped */
     S.stats.soldBy = {}; S.stats.made = {};
     const cs = g.W.procs[1][1]; cs.st.in = 0; cs.st.in2 = 0; cs.st.out = 0;
     g.P.x = 0; g.P.y = 600; g.inp.x = 0; g.inp.y = 0;
     for (let i = 0; i < 30 * 600; i++) g.update(1 / 30);
     return { made: S.stats.made, sold: S.stats.soldBy, cs: [cs.st.in, cs.st.in2, cs.st.out] };
   });
-  const ok3 = (r3.made.cake | 0) > 200 && (r3.sold.cake | 0) > 150 && (r3.made.bread | 0) > 200;
+  const ok3 = (r3.made.cake | 0) > 200 && (r3.sold.cake | 0) > 150 && (r3.made.bread | 0) > 100;   /* smaller teams that take breaks: less bread, but both keep going */
   check(ok3, '3 helpers keep both cake and bread going', JSON.stringify(r3));
 
   // picture of the cake shop

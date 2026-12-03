@@ -51,7 +51,7 @@ const check = (ok, name, info) => { if (!ok) fails++; console.log((ok ? 'PASS ' 
   const r4 = await p.evaluate(() => {
     const g = __g, S = g.S, st = g.W.ev.st; st.in = 0; st.in2 = 0; st.out = 0;
     const want = { plots0: 9, hh0: 6, hc1_0: 4, hc2_0: 3, plots1: 9, hh1: 6, hc1_1: 4, hc2_1: 3, wspd: 12, wcap: 6, rate1_0: 8, rate1_1: 8 };
-    for (const id in want) while ((S.upg[id] | 0) < want[id]) g.buyUpg(id, true);
+    for (const id in want) while ((S.upg[id] | 0) < Math.min(want[id], g.UPGM[id].max)) g.buyUpg(id, true);   /* teams are capped */
     for (let i = 0; i < 30 * 240; i++) g.update(1 / 30);
     return { made: (S.life.made && S.life.made.sufgan) | 0, out: st.out, bread: S.stats.made.bread | 0, cake: S.stats.made.cake | 0 };
   });

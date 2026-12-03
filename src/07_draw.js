@@ -973,6 +973,15 @@ function drawPadLabel(c, pd) {
   txt(c, s, pd.x + 8, y + 0.5, 14, '#fff', null);
   c.restore();
 }
+/* a tired worker: a bubble with a pulsing "!" and a little sleep line; it fills as the nap goes on */
+function drawRestBubble(c, w, t) {
+  const x = w.x, y = w.y - 58 + Math.sin(t * 3 + w.id) * 1.5, k = 1 + Math.abs(Math.sin(t * 5)) * 0.08;
+  c.save(); c.translate(x, y); c.scale(k, k);
+  circ(c, 0, 0, 11, '#fff'); c.strokeStyle = '#ff9d2e'; c.lineWidth = 2.2; c.beginPath(); c.arc(0, 0, 11, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(w.restT / WORK_NAP, 0, 1)); c.stroke();
+  c.fillStyle = '#ff7a1a'; c.fillRect(-1.6, -6, 3.2, 7.5); circ(c, 0, 4.5, 1.8, '#ff7a1a');
+  c.beginPath(); c.moveTo(4, 12); c.lineTo(0, 16); c.lineTo(-2, 11); c.fillStyle = '#fff'; c.fill();
+  c.restore();
+}
 /* under the player's feet: how full the backpack is (outer arc) and, when tired or heavy, the stamina left (inner arc) */
 function drawLoad(c, a) {
   const n = a.carry.length, cap = Math.max(1, pCap()), st = a.stam ?? 1;
@@ -1211,7 +1220,7 @@ function render() {
       case 2: drawProc(e.o, true); break;
       case 3: drawMarket(c, e.o); break;
       case 4: drawLoad(c, P); if (hasTractor()) { drawTractor(c, P); const y0 = P.y; P.y -= 12; drawPerson(c, P, { body: '#2f8f5b', trim: '#1f6e44', hat: 'straw', pants: '#3b5ba5', pill: true }); P.y = y0; } else drawPerson(c, P, { body: '#2f8f5b', trim: '#1f6e44', hat: 'straw', pants: '#3b5ba5', pill: true }); drawSlash(c, P); break;
-      case 5: { const ch = CHAINS[e.o.ch]; if ((e.o.role === 'c1' || e.o.role === 'c2') && hasCarts()) drawCart(c, e.o); if (e.o.role === 'm') { drawPerson(c, e.o, { s: 0.95, body: '#34445c', hatc: '#ffd23f', hatd: '#00000033', pants: '#252c38', skin: SKINS[e.o.id % 4] }); drawMgrTag(c, e.o); break; } drawPerson(c, e.o, { s: 0.88, body: ch.vest, hatc: e.o.role === 'h' ? '#f2c230' : e.o.role === 'c1' ? '#47a7ff' : '#a56cf0', hatd: '#00000033', pants: '#4a4f66', skin: SKINS[e.o.id % 4] }); break; }
+      case 5: { if (e.o.rest) drawRestBubble(c, e.o, t); const ch = CHAINS[e.o.ch]; if ((e.o.role === 'c1' || e.o.role === 'c2') && hasCarts()) drawCart(c, e.o); if (e.o.role === 'm') { drawPerson(c, e.o, { s: 0.95, body: '#34445c', hatc: '#ffd23f', hatd: '#00000033', pants: '#252c38', skin: SKINS[e.o.id % 4] }); drawMgrTag(c, e.o); break; } drawPerson(c, e.o, { s: 0.88, body: ch.vest, hatc: e.o.role === 'h' ? '#f2c230' : e.o.role === 'c1' ? '#47a7ff' : '#a56cf0', hatd: '#00000033', pants: '#4a4f66', skin: SKINS[e.o.id % 4] }); break; }
       case 6: drawCoverSign(c, e.o); break;
       case 9: drawHanukkiah(c); break;
       case 7: drawPerson(c, e.o, { s: 0.9, body: e.o.col, pants: '#4a4f66', skin: SKINS[e.o.skin], hatc: e.o.col, hatd: '#00000033' }); break;

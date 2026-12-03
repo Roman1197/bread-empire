@@ -483,10 +483,35 @@ function updateCourier(w, dt) {
     if (workerDeliver(w, dt)) { w.st = 'idle'; w.wait = 0; }
   }
 }
+/* workers get tired: after a stretch of work they sit down and wait for the player to come by and cheer them on.
+   Left alone they get back up after WORK_NAP seconds, so the farm never stops, it only slows down. Managers never tire. */
+const WORK_SPELL = [70, 130], WORK_NAP = 150, CHEER_R = 75;
+function workerTire(w, dt) {
+  if (w.role === 'm') return false;
+  if (w.rest) {
+    w.restT += dt;
+    if (Math.hypot(P.x - w.x, P.y - w.y) < CHEER_R || w.restT > WORK_NAP) {
+      const cheered = w.restT <= WORK_NAP;
+      w.rest = false; w.work = 0; w.tire = rnd(WORK_SPELL[0], WORK_SPELL[1]);
+      if (cheered) { S.stats.cheered = (S.stats.cheered | 0) + 1; ftext(w.x, w.y - 50, L('Снова за работу!'), { color: '#c8ffb0', size: 13, life: 1.2 }); fxConfetti(w.x, w.y - 30, 8); Sfx.play('pop'); }
+      return false;
+    }
+    return true;
+  }
+  w.work = (w.work || 0) + dt;
+  if (w.tire === undefined) w.tire = rnd(WORK_SPELL[0] * 0.5, WORK_SPELL[1]);   /* staggered so they do not all stop at once */
+  if (w.work > w.tire) {
+    w.rest = true; w.restT = 0;
+    ftext(w.x, w.y - 50, L('Устал… помоги!'), { color: '#ffd9a8', size: 13, life: 1.4 });
+    if (!S.stats.restTip) { S.stats.restTip = 1; toast(L('Работник устал: подойди к нему, чтобы он снова взялся за дело'), 'good'); }
+  }
+  return false;
+}
 function updateWorkers(dt) {
   for (const w of W.workers) {
     if (w.spawn < 1) w.spawn = Math.min(1, w.spawn + dt * 3);
     w.swing = Math.max(0, w.swing - dt * 5);
+    if (workerTire(w, dt)) continue;
     for (const it of w.carry) if (it.a < 1) it.a = Math.min(1, it.a + dt * 4.2);
     if (w.role === 'h') updateHarvester(w, dt); else if (w.role === 'm') updateManager(w, dt); else updateCourier(w, dt);
   }

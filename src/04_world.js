@@ -177,6 +177,7 @@ function syncWorkers(anim) {
       let have = 0;
       for (const w of W.workers) if (w.ch === i && w.role === role) have++;
       for (let n = have; n < want; n++) spawnWorker(role, i, anim);
+      for (let n = have; n > want; n--) { const k = W.workers.findIndex(w => w.ch === i && w.role === role); if (k >= 0) W.workers.splice(k, 1); }   /* a smaller team after the caps came down */
     });
   });
 }

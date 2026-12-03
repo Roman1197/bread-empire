@@ -76,7 +76,7 @@ const check = (ok, name, info) => { if (!ok) fails++; console.log((ok ? 'PASS ' 
     const none = cf.st.out;
     // automate the honey and chocolate districts and let helpers feed it
     const want = { hh3: 6, hc1_3: 4, hc2_3: 2, plots3: 6, hh4: 6, hc1_4: 4, hc2_4: 2, plots4: 6, grow3: 8, grow4: 8, wspd: 12, wcap: 8 };
-    for (const id in want) while ((S.upg[id] | 0) < want[id]) g.buyUpg(id, true);
+    for (const id in want) while ((S.upg[id] | 0) < Math.min(want[id], g.UPGM[id].max)) g.buyUpg(id, true);   /* teams are capped */
     const m0 = S.stats.made.truffle | 0;
     for (let i = 0; i < 30 * 400; i++) g.update(1 / 30);
     return { none, ex: cf.exType, made: (S.stats.made.truffle | 0) - m0, honeyCake: S.stats.made.medovik | 0, honeyIn: cf.st.in2 };

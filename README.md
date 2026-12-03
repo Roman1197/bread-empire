@@ -92,6 +92,7 @@ node load.js      # weight slows, stamina drains and returns, ovens burn when ne
 node physics.js   # player inertia per surface, quick turning, wall sliding, crate bounce, stalks, ripples
 node behave.js    # each species: turn limit, smooth speed, trot, toss, peck, wallow, rest, flock
 node wander.js     # animals wander their pens: no overlaps, no trough, no rows, update cost
+node workers.js   # smaller teams (3/2/2), refund for old saves, tired workers wait for the player, managers never tire
 node crafts.js    # each workshop plays its craft; sensible play wins, frantic tapping loses; stages and hazards; tap vs drag; pens; payout
 node regions.js    # region challenge: opens the next region, raises the goal, saved
 node intro.js      # intro cards for each new district and upgrade
