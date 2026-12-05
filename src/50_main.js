@@ -266,6 +266,11 @@ function boot(data) {
   $('hint').textContent = window.matchMedia && matchMedia('(pointer:coarse)').matches ? L('Води пальцем по экрану, чтобы бегать') : L('Бегай: WASD или стрелки, либо тяни мышью');
   titleInfo();
   $('bPlay').addEventListener('click', startGame);
+  { const g = $('grains'); if (g) for (let i = 0; i < 16; i++) {   /* golden grains drifting down behind the title */
+    const e = document.createElement('i'); e.style.left = (i * 6.3 + Math.random() * 4) + '%';
+    e.style.animationDuration = (7 + Math.random() * 6) + 's'; e.style.animationDelay = (-Math.random() * 12) + 's';
+    e.style.transform = 'scale(' + (0.6 + Math.random() * 0.7) + ')'; g.appendChild(e);
+  } }
   try {
     if (document.fonts && document.fonts.load) {
       document.fonts.load('900 16px Nunito').catch(() => {});
@@ -289,7 +294,7 @@ window.addEventListener('pagehide', () => { saveGame(); cloudPush(true); boardPu
 if (/[?&]debug/.test(location.search)) {
   window.__g = {
     get S() { return S; }, get OBST() { return OBST; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval, drawItem, drawPerson, syncWorkers, GFX, GB, EV, evTick, openEvent, allProcs, notifPlan, notifSchedule, notifClear, giftTime, notifAsk, Sfx, pSpeed, pCap, cSpeed, cCap, wSpeed, wCap, openAch, achCheck, achCount, achAllDone, buzz, Cloud, Board, cloudInit, openBoard, xferMake, xferAsk, cleanName, openDaily, dailyState, dq, claimDaily, claimQuest, dayKey,
-    update, updateAnimals, troughRect, surfaceAt, slideCollide, mudPools, SPECIES, spawnCrate, loadSave, sanitizeSave, newState, loadHeavy, loadSpeedMult, orderKind, orderTip, orderFor, orderDone, regionMod, regionGrow, regionModText, heatStep, burn, tend, supplyStep, exSource, itemW, cam, worldToScreen, onWorldTap, openMini, craftOf, penTarget, MG_CRAFT, miniFinish, miniClose, MINI, MG, REGIONS, regionNow, regionGoal, ltMake, ltInfo, ltTick, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
+    update, updateAnimals, troughRect, SKY, lamps, camFly, CAMFLY, updateCamera, camSnap, toast, banner, cam, setSky: v => { skyOverride = v; updateSky(0); }, dayPhase, surfaceAt, slideCollide, mudPools, SPECIES, spawnCrate, loadSave, sanitizeSave, newState, loadHeavy, loadSpeedMult, orderKind, orderTip, orderFor, orderDone, regionMod, regionGrow, regionModText, heatStep, burn, tend, supplyStep, exSource, itemW, cam, worldToScreen, onWorldTap, openMini, craftOf, penTarget, MG_CRAFT, miniFinish, miniClose, MINI, MG, REGIONS, regionNow, regionGoal, ltMake, ltInfo, ltTick, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
     saveGame, setShop, sinkFor, pCap, wCap, priceMult, applyBoost, spawnCrate, openMenu, openPrestige, applyOffline,
     setPaused: v => { paused = v; }, setRunning: v => { running = v; },
     addXP, xpNeed, lvMult, lvTitle, ltMake, ltInfo, lvSeed, lvCard, openLevel, goalInfo,

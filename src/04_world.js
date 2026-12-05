@@ -200,6 +200,8 @@ function unlockChain(i) {
   banner(L('Новый район!'), c.name);
   const f = W.fields[i];
   fxConfetti(f.cx, f.cy, 40);
+  if (typeof camFly === 'function' && running) camFly(f.cx, f.cy);   /* show the new district */
+  setTimeout(() => { for (let k = 0; k < 3; k++) setTimeout(() => fxConfetti(f.cx + rnd(-120, 120), f.cy + rnd(-80, 80), 30), k * 350); }, 900);
 }
 
 function obstacleRects() {

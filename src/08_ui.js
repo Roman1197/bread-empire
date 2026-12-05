@@ -17,19 +17,23 @@ function setText(id, v) {
   UI.last[id] = v;
   const e = $(id); if (e) e.textContent = v;
 }
+/* at most two toasts at a time; the same message again refreshes instead of stacking */
 function toast(msg, kind) {
   const box = $('toasts'); if (!box) return;
+  for (const o of [...box.children]) if (o.textContent === msg) o.remove();
   const d = document.createElement('div');
   d.className = 'toast ' + (kind || ''); d.textContent = msg;
   box.appendChild(d);
-  while (box.children.length > 3) box.removeChild(box.firstChild);
+  while (box.children.length > 2) box.removeChild(box.firstChild);
   setTimeout(() => { if (d.parentNode) d.parentNode.removeChild(d); }, 3200);
 }
+/* big news gets the stage: the toasts step back while it shows */
 function banner(title, sub) {
   const b = $('banner'); if (!b) return;
   b.innerHTML = '<b></b><span></span>';
   b.firstChild.textContent = title; b.lastChild.textContent = sub || '';
   b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
+  document.body.classList.add('bannering'); clearTimeout(banner.t); banner.t = setTimeout(() => document.body.classList.remove('bannering'), 2500);
 }
 
 /* ---------- modal ---------- */

@@ -103,7 +103,8 @@ const SCAN = `(function scan(o, path, bad) { if (o === null || o === undefined) 
       out.soakNaN = scan(G.S, 'S', []); out.maxParts = maxParts; out.kinds = Object.keys(kinds); out.earned = G.S.runEarned; out.burned = G.S.stats.burned;
       /* region economy: same farm, five minutes, each region */
       out.reg = {};
-      for (let rg = 0; rg < 4; rg++) { setup(rg); for (let k = 0; k < 30 * 300; k++) G.update(dt); out.reg[G.regionNow().id] = G.S.runEarned; }
+      for (let rg = 0; rg < 4; rg++) { setup(rg); for (const w of G.W.workers) { w.tire = 1e9; w.rest = false; }   /* region effects only: keep the team working */
+        for (let k = 0; k < 30 * 300; k++) G.update(dt); out.reg[G.regionNow().id] = G.S.runEarned; }
       return out;
     }, SCAN);
     console.log(JSON.stringify({ maxParts: r.maxParts, kinds: r.kinds, burned: r.burned, reg: r.reg }));

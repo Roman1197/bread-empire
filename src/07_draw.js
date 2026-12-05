@@ -15,9 +15,20 @@ function resize() {
 }
 function worldToScreen(x, y) { return { x: (x - cam.x) * cam.zoom + cam.sx, y: (y - cam.y) * cam.zoom + cam.sy }; }
 
+/* a short flight to show something new (a district that just opened), then back to the player */
+const CAMFLY = { on: false, x: 0, y: 0, t: 0 };
+function camFly(x, y) { CAMFLY.on = true; CAMFLY.x = x; CAMFLY.y = y; CAMFLY.t = 0; }
 function camTarget() {
   const hw = vw / 2 / cam.zoom, hh = vh / 2 / cam.zoom, mg = 110;
   let tx = P.x + P.vx * 0.22, ty = P.y + P.vy * 0.22 - 14;
+  if (!running) {   /* behind the title: a slow drift over the farm */
+    const a = performance.now() / 1000 * 0.07;
+    tx = P.x + Math.sin(a) * 150; ty = P.y - 40 + Math.sin(a * 1.7) * 80;
+  }
+  if (CAMFLY.on) {   /* out in 0.9 s, hold 1.7 s, back in 0.8 s */
+    const f = CAMFLY.t, e = x => x * x * (3 - 2 * x), w = f < 0.9 ? e(f / 0.9) : f < 2.6 ? 1 : 1 - e(Math.min(1, (f - 2.6) / 0.8));
+    tx += (CAMFLY.x - tx) * w; ty += (CAMFLY.y - ty) * w;
+  }
   const minX = WORLD.x0 - mg + hw, maxX = WORLD.x1 + mg - hw, minY = WORLD.y0 - mg + hh, maxY = WORLD.y1 + mg - hh;
   tx = minX > maxX ? (WORLD.x0 + WORLD.x1) / 2 : clamp(tx, minX, maxX);
   ty = minY > maxY ? (WORLD.y0 + WORLD.y1) / 2 : clamp(ty, minY, maxY);
@@ -25,7 +36,8 @@ function camTarget() {
 }
 function camSnap() { const t = camTarget(); cam.x = t.x; cam.y = t.y; }
 function updateCamera(dt) {
-  const t = camTarget(), k = 1 - Math.exp(-dt * 6);
+  if (CAMFLY.on) { CAMFLY.t += dt; if (CAMFLY.t > 3.4) CAMFLY.on = false; }
+  const t = camTarget(), k = 1 - Math.exp(-dt * (CAMFLY.on ? 4 : 6));
   cam.x += (t.x - cam.x) * k; cam.y += (t.y - cam.y) * k;
   /* when the shop sheet covers part of the screen, slide the world so the hero stays visible */
   const k2 = 1 - Math.exp(-dt * 8);
@@ -677,7 +689,7 @@ function drawHouse(c, p) {
   for (let k = 0; k < 3; k++) { const yy = by - 54 - k * 11, ins = 4 + k * 8; c.beginPath(); c.moveTo(x - w / 2 - 4 + ins, yy); c.lineTo(x + w / 2 + 4 - ins, yy); c.stroke(); }
   c.fillStyle = hs.trim; rr(c, x - w / 2 - 10, by - 49, w + 20, 7, 3.5); c.fill();
   c.fillStyle = '#7a4a22'; rr(c, x - 11, by - 30, 22, 30, 5); c.fill(); circ(c, x + 6, by - 14, 1.8, '#f0c85a');
-  const lit = p.working;
+  const lit = p.working || SKY.night > 0.4;   /* windows glow at night too (07_sky.js) */
   c.fillStyle = lit ? '#ffd45e' : '#bfe3f5'; rr(c, x + 24, by - 38, 20, 18, 3); c.fill(); c.strokeStyle = hs.trim; c.lineWidth = 2; c.stroke();
   c.fillStyle = lit ? '#ffd45e' : '#bfe3f5'; rr(c, x - 44, by - 38, 20, 18, 3); c.fill(); c.stroke();
   circ(c, x, by - 68, 13.5, '#fff9ea'); c.strokeStyle = hs.trim; c.lineWidth = 2.5; c.stroke();
@@ -1207,6 +1219,7 @@ function render() {
   if (W.ev) { drawList.push({ y: W.ev.y + W.ev.h / 2, k: 1, o: W.ev }); drawList.push({ y: HANUK.y, k: 9, o: null }); }
   for (const pd of W.pads) if (pd.kind === 'build' && pd.shown > 0.05) { const pr = W.procs[pd.ch][pd.k]; drawList.push({ y: pr.y + pr.h / 2, k: 2, o: pr }); }
   drawList.push({ y: W.market.y + W.market.h / 2, k: 3, o: W.market });
+  for (const l of lamps()) if (lampShown(l) && inView(l.x, l.y, 60)) drawList.push({ y: l.y, k: 10, o: l });
   drawList.push({ y: P.y, k: 4, o: P });
   for (const w of W.workers) drawList.push({ y: w.y, k: 5, o: w });
   for (const cu of W.customers) drawList.push({ y: cu.y, k: 7, o: cu });
@@ -1223,6 +1236,7 @@ function render() {
       case 5: { if (e.o.rest) drawRestBubble(c, e.o, t); const ch = CHAINS[e.o.ch]; if ((e.o.role === 'c1' || e.o.role === 'c2') && hasCarts()) drawCart(c, e.o); if (e.o.role === 'm') { drawPerson(c, e.o, { s: 0.95, body: '#34445c', hatc: '#ffd23f', hatd: '#00000033', pants: '#252c38', skin: SKINS[e.o.id % 4] }); drawMgrTag(c, e.o); break; } drawPerson(c, e.o, { s: 0.88, body: ch.vest, hatc: e.o.role === 'h' ? '#f2c230' : e.o.role === 'c1' ? '#47a7ff' : '#a56cf0', hatd: '#00000033', pants: '#4a4f66', skin: SKINS[e.o.id % 4] }); break; }
       case 6: drawCoverSign(c, e.o); break;
       case 9: drawHanukkiah(c); break;
+      case 10: drawLamp(c, e.o, t); break;
       case 7: drawPerson(c, e.o, { s: 0.9, body: e.o.col, pants: '#4a4f66', skin: SKINS[e.o.skin], hatc: e.o.col, hatd: '#00000033' }); break;
       case 8: drawCrate(c, e.o); break;
     }
@@ -1247,6 +1261,7 @@ function render() {
   if (W.crates.length) drawArrow(c, W.crates[0].x, W.crates[0].y, 76, '#ff7ab8');
   drawFx(c);
 
+  drawNight(c, t);   /* the hour of the day and its lights (07_sky.js) */
   /* screen space */
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   drawRegionTint(c); drawWeather(c, t);   /* the region's look (06_regions.js) */

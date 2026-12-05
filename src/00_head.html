@@ -80,7 +80,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .toast.bonus{background:var(--plum)}
 @keyframes toastIn{from{opacity:0;transform:translateY(-10px) scale(.95)}to{opacity:1;transform:none}}
 @keyframes toastOut{to{opacity:0;transform:translateY(-6px)}}
-#banner{position:fixed;left:0;right:0;top:27%;z-index:7;text-align:center;pointer-events:none;opacity:0;padding:0 16px}
+#banner{position:fixed;left:0;right:0;top:36%;z-index:7;text-align:center;pointer-events:none;opacity:0;padding:18px 16px;background:radial-gradient(ellipse 60% 50% at 50% 50%,rgba(20,40,28,.55),rgba(20,40,28,0) 70%)}
+body.bannering #toasts{opacity:0;transition:opacity .2s}
+#toasts{transition:opacity .4s}
 #banner b{display:block;font:900 clamp(26px,8vw,44px)/1.1 var(--f-d);color:#fff;text-shadow:0 3px 0 rgba(29,53,39,.85),0 0 22px rgba(255,199,44,.85)}
 #banner span{display:block;margin-top:8px;font-weight:900;font-size:clamp(16px,4.6vw,22px);color:#fff7d0;text-shadow:0 2px 0 rgba(29,53,39,.85)}
 #banner.on{animation:banner 2.6s ease-out forwards}
@@ -272,7 +274,17 @@ body.shop #bAdHud,body.intro #bAdHud{display:none}
 #start.off{opacity:0;pointer-events:none}
 body.intro #hud,body.intro #bShop,body.intro #hint{visibility:hidden}
 #start h1{font:900 clamp(32px,10.5vw,54px)/1.05 var(--f-d);color:#fff;text-shadow:0 4px 0 rgba(20,50,30,.75),0 0 30px rgba(255,199,44,.4)}
-#start h1 span{display:block;color:var(--sun)}
+#start h1 span{display:block;color:var(--sun);animation:glowT 3.2s ease-in-out infinite}
+#start h1{animation:titleIn .9s cubic-bezier(.2,1.4,.4,1) both}
+#start p{animation:fadeUp .8s .35s ease-out both}
+#start #bPlay{animation:fadeUp .7s .6s ease-out both,pulse2 1.6s 1.3s ease-in-out infinite}
+@keyframes titleIn{0%{opacity:0;transform:translateY(-40px) scale(.7)}100%{opacity:1;transform:none}}
+@keyframes fadeUp{0%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:none}}
+@keyframes glowT{0%,100%{text-shadow:0 4px 0 rgba(20,50,30,.75),0 0 24px rgba(255,199,44,.35)}50%{text-shadow:0 4px 0 rgba(20,50,30,.75),0 0 44px rgba(255,214,90,.95)}}
+#grains{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+#grains i{position:absolute;top:-6%;width:7px;height:13px;border-radius:50%;background:linear-gradient(#ffe27a,#e0a52a);opacity:.85;animation:grain linear infinite}
+@keyframes grain{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(26px,55vh) rotate(200deg)}100%{transform:translate(-8px,112vh) rotate(380deg)}}
+@media (prefers-reduced-motion:reduce){#grains{display:none}#start h1,#start h1 span,#start p,#bPlay{animation:none}}
 #start p{margin-top:14px;font-weight:800;font-size:clamp(14px,4vw,18px);color:#eaf7dc;text-shadow:0 2px 0 rgba(20,50,30,.6)}
 #bPlay{display:flex;align-items:center;justify-content:center;gap:10px;min-width:220px;background:linear-gradient(#ffd84a,#ffc72c);color:var(--ink);font:900 20px var(--f-d);padding:18px 40px;border-radius:999px;box-shadow:0 6px 0 var(--sun-d),0 14px 30px rgba(0,0,0,.35);animation:pulse2 1.6s ease-in-out infinite}
 #bPlay:active{transform:translateY(3px);box-shadow:0 3px 0 var(--sun-d)}
@@ -320,6 +332,7 @@ body.intro #hud,body.intro #bShop,body.intro #hint{visibility:hidden}
 <div id="modal"><div id="mbox"></div></div>
 
 <div id="start">
+  <div id="grains"></div>
   <div>
     <h1>Хлебная <span>империя</span></h1>
     <p>Выращивай, перерабатывай, продавай, нанимай помощников и строй империю</p>

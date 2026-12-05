@@ -31,6 +31,7 @@ src/06_level.js    player levels (XP from tasks) and endless tasks
 src/06_regions.js  farm regions: region challenges every 6 endless tasks; weather, ground tint and modifiers (growth, heat, prices, tips, patience, wet paths)
 src/05_load.js     carry weight and stamina, workshop heat and burning, second-ingredient shortages and market buy-in
 src/05_physics.js  ground surfaces (path, grass, field, water, mud), inertia and friction, sliding along walls, bounces, ripples
+src/07_sky.js      the day: golden hour, night with lit windows, lamp posts, fireflies and the player's lantern, dawn (7-minute cycle)
 src/07_animals.js  lifelike animals: heading-based steering with turn limits, species behaviours (graze, rest, trot, wallow, peck), herds, fish swimming
 src/08_mini.js     craft mini-games part 1 (mill, oven, jam vat, press, spinning, smokehouse, hive, animal pen), shared rules, payout
 src/08_mini2.js    part 2: pumpkin sorting, roasting, mayonnaise whisk, egg chutes, cheese moulds, sausage stuffing, oat rollers, muesli bars, can sealing
@@ -92,6 +93,7 @@ node load.js      # weight slows, stamina drains and returns, ovens burn when ne
 node physics.js   # player inertia per surface, quick turning, wall sliding, crate bounce, stalks, ripples
 node behave.js    # each species: turn limit, smooth speed, trot, toss, peck, wallow, rest, flock
 node wander.js     # animals wander their pens: no overlaps, no trough, no rows, update cost
+node sky.js       # day phases, lamp placement, night cost, camera flight to a new district, toast/banner layout, living title
 node workers.js   # smaller teams (3/2/2), refund for old saves, tired workers wait for the player, managers never tire
 node crafts.js    # each workshop plays its craft; sensible play wins, frantic tapping loses; stages and hazards; tap vs drag; pens; payout
 node regions.js    # region challenge: opens the next region, raises the goal, saved

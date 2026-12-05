@@ -857,6 +857,7 @@ function update(dt) {
   updatePads(dt);
   updateFields(dt);
   updateAnimals(dt);
+  updateSky(dt);
   updateProcs(dt);
   updateWorkers(dt);
   updateMarket(dt);
