@@ -82,6 +82,8 @@ function botMain(opts) {
     const fc = focusChain(), f = W.fields[fc];
     // crates
     if (W.crates.length) { const c = W.crates[0]; if (dist(P.x, P.y, c.x, c.y) < 360) { goTo(c.x, c.y, 2); mode = 'crate'; return; } }
+    // crows on a field or a fox at a pen: an attentive player runs over and chases them off
+    { const pt = g.pestTarget && g.pestTarget(); if (pt && dist(P.x, P.y, pt.x, pt.y) < 1400) { goTo(pt.x, pt.y, 40); mode = 'chase'; return; } }
     // tired workers: an attentive player goes and cheers them on when not in the middle of a delivery
     if (P.carry.length < cap * 0.5) { const tw = W.workers.filter(w => w.rest).sort((a, b) => dist(P.x, P.y, a.x, a.y) - dist(P.x, P.y, b.x, b.y))[0];
       if (tw && dist(P.x, P.y, tw.x, tw.y) < 900) { goTo(tw.x, tw.y, 30); mode = 'cheer'; return; } }

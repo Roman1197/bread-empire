@@ -92,3 +92,20 @@ function drawNight(c, t) {
   }
   c.restore();
 }
+
+/* the sound of the hour (01_core.js Sfx.amb): what is near the player is worked out twice a second */
+const FIRE_STYLES = { house: 1, smoke: 1, cauldron: 1, stand: 1 };
+let ambFire = 0, ambWet = false, ambScan = 0;
+function ambTick(dt) {
+  ambScan -= dt;
+  if (ambScan <= 0) {
+    ambScan = 0.5; ambFire = 0; ambWet = regionNow().weather === 'rain';
+    for (let i = 0; i < CHAINS.length; i++) for (let k = 0; k < 2; k++) {
+      const pr = W.procs[i][k];
+      if (!pr.st.built || !FIRE_STYLES[pr.style]) continue;
+      const d = Math.hypot(pr.x - P.x, pr.y - P.y);
+      if (d < 280) ambFire = Math.max(ambFire, Math.min(1, (pr.working ? 0.6 : 0) + 0.6 * (pr.heat || 0)) * (1 - d / 280));
+    }
+  }
+  Sfx.amb(dt, SKY.night, SKY.dawn, ambFire, ambWet);
+}

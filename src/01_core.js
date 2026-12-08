@@ -93,8 +93,10 @@ const Sfx = (() => {
     boost: () => { tone(300, 0.35, 'sawtooth', 0.08, 900); tone(900, 0.2, 'triangle', 0.16, null, 0.3); },
     err: () => tone(150, 0.16, 'sawtooth', 0.1, 95),
     whoosh: () => tone(200, 0.2, 'sine', 0.1, 600),
+    caw: () => { tone(560, 0.16, 'sawtooth', 0.07, 380); tone(540, 0.18, 'sawtooth', 0.06, 360, 0.22); },
+    yip: () => { tone(900, 0.09, 'triangle', 0.12, 1400); tone(1100, 0.12, 'triangle', 0.1, 700, 0.13); },
   };
-  const gap = { pop: 28, coin: 45, drop: 40, tick: 55, buy: 80, unlock: 200, goal: 200, boost: 200, err: 250, whoosh: 120 };
+  const gap = { pop: 28, coin: 45, drop: 40, tick: 55, buy: 80, unlock: 200, goal: 200, boost: 200, err: 250, whoosh: 120, caw: 600, yip: 500 };
   const VIBMAP = { unlock: 'big', goal: 'ok', buy: 'ok', boost: 'ok', err: 'tap' };
   function play(n, p) {
     const now = performance.now();
@@ -150,5 +152,72 @@ const Sfx = (() => {
       if (mGain) mGain.gain.setTargetAtTime(0.0001, ac.currentTime, 0.15);
     }
   }
-  return { init, play, set: v => { on = !!v; music(); }, music, playing: () => mRun };
+
+  /* ---- the sound of the farm: birds by day, a rooster at dawn, crickets and an owl at night, crackling ovens close by,
+     rain in the rainy region. All synthesized; one call per frame only reads numbers and schedules the next sound. ---- */
+  let aGain = null, noise = null, rainSrc = null, rainG = null, aT = { bird: 1, crk: 0.5, owl: 12, fire: 0.2 }, roosted = false;
+  const AMB = { birds: 0, crickets: 0, owls: 0, fire: 0, rooster: 0 };   /* counts, for tests */
+  function aOut() { if (!aGain) { aGain = ac.createGain(); aGain.gain.value = 0.55; aGain.connect(master); } return aGain; }
+  function blip(f, f2, d, type, vol, delay) {   /* a short tone into the ambience bus */
+    const t0 = ac.currentTime + (delay || 0), o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + d);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + Math.min(0.02, d * 0.3)); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+    o.connect(g); g.connect(aOut()); o.start(t0); o.stop(t0 + d + 0.03);
+  }
+  function noiseBuf() {
+    if (noise) return noise;
+    noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+    const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return noise;
+  }
+  function crackle(vol) {   /* a log pops in the oven */
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t0 = ac.currentTime, d = 0.03 + Math.random() * 0.05;
+    s.buffer = noiseBuf(); f.type = 'bandpass'; f.frequency.value = 1800 + Math.random() * 2500; f.Q.value = 1.4;
+    g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+    s.connect(f); f.connect(g); g.connect(aOut()); s.start(t0, Math.random() * 0.8, d + 0.02);
+  }
+  function rain(v) {
+    if (v > 0 && !rainSrc) {
+      rainSrc = ac.createBufferSource(); rainSrc.buffer = noiseBuf(); rainSrc.loop = true;
+      const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1400;
+      rainG = ac.createGain(); rainG.gain.value = 0.0001;
+      rainSrc.connect(f); f.connect(rainG); rainG.connect(aOut()); rainSrc.start();
+    }
+    if (rainG) rainG.gain.setTargetAtTime(v > 0 ? 0.05 * v : 0.0001, ac.currentTime, 0.6);
+    if (v <= 0 && rainSrc && rainG.gain.value < 0.0005) { try { rainSrc.stop(); } catch (e) { /* ignore */ } rainSrc = null; rainG = null; }
+  }
+  const R = (a, b) => a + Math.random() * (b - a);
+  /* night, dawn: 0..1 light from the sky; fire: 0..1 how hot and close the nearest oven is; wet: rain falling */
+  function amb(dt, night, dawn, fire, wet) {
+    if (!ac || !on || document.hidden || ac.state !== 'running') { if (rainG && ac) rain(0); return; }
+    try {
+      const day = 1 - night;
+      aT.bird -= dt; aT.crk -= dt; aT.owl -= dt; aT.fire -= dt;
+      if (aT.bird <= 0) {
+        aT.bird = R(1.4, 4.5) / Math.max(0.15, day * (wet ? 0.4 : 1) + dawn);
+        if (day > 0.4 && Math.random() < day) {
+          AMB.birds++;
+          const f = R(2600, 3800), v = 0.012 + 0.012 * dawn;
+          if (Math.random() < 0.5) { const n = 2 + (Math.random() * 3 | 0); for (let i = 0; i < n; i++) blip(f, f * R(1.1, 1.3), 0.07, 'sine', v, i * 0.11); }
+          else for (let i = 0; i < 6; i++) blip(f * 1.2, f * 1.25, 0.035, 'sine', v * 0.8, i * 0.045);
+        }
+      }
+      if (night > 0.3 && aT.crk <= 0) {
+        aT.crk = R(0.55, 1.2); AMB.crickets++;
+        const f = R(4300, 4900), v = 0.008 * night;
+        for (let i = 0; i < 3; i++) blip(f, 0, 0.022, 'sine', v, i * 0.05);
+      }
+      if (night > 0.7 && aT.owl <= 0) {
+        aT.owl = R(18, 36); AMB.owls++;
+        blip(410, 360, 0.32, 'sine', 0.04); blip(400, 350, 0.2, 'sine', 0.03, 0.55); blip(400, 340, 0.42, 'sine', 0.035, 0.82);
+      } else if (aT.owl <= 0) aT.owl = R(6, 12);
+      if (dawn > 0.5 && !roosted) {   /* the rooster greets the morning, once */
+        roosted = true; AMB.rooster++;
+        [[560, 760, 0.16], [760, 700, 0.14], [880, 820, 0.22], [820, 560, 0.5]].forEach(([a, b, d], i) => blip(a, b, d, 'sawtooth', 0.018, i * 0.17 + (i > 2 ? 0.08 : 0)));
+      } else if (dawn < 0.05 && night < 0.05) roosted = false;
+      if (fire > 0.05 && aT.fire <= 0) { aT.fire = R(0.05, 0.35) / (0.4 + fire); AMB.fire++; crackle(0.05 * fire); }
+      rain(wet ? 1 : 0);
+    } catch (e) { /* audio hiccup */ }
+  }
+  return { init, play, set: v => { on = !!v; music(); }, music, playing: () => mRun, amb, AMB };
 })();

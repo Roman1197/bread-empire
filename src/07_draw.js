@@ -1005,8 +1005,9 @@ function drawLoad(c, a) {
   if (st < 0.98) { c.lineWidth = 4; c.strokeStyle = st < 0.15 ? '#ff5b4a' : st < 0.4 ? '#ffb36b' : '#6fd36a'; c.beginPath(); c.arc(0, 0, 17, -Math.PI / 2, -Math.PI / 2 + TAU * st); c.stroke(); }
   c.restore();
 }
+const badgeY = p => p.y + p.h / 2 - (p.style === 'windmill' ? 122 : p.style === 'house' ? 116 : p.style === 'vat' ? 138 : p.style === 'hives' ? 96 : p.style === 'stand' ? 92 : p.style === 'barn' ? 116 : p.style === 'smoke' ? 116 : 108);
 function drawProcBadge(c, p) {
-  const st = p.st, y = p.y + p.h / 2 - (p.style === 'windmill' ? 122 : p.style === 'house' ? 116 : p.style === 'vat' ? 138 : p.style === 'hives' ? 96 : p.style === 'stand' ? 92 : p.style === 'barn' ? 116 : p.style === 'smoke' ? 116 : 108);
+  const st = p.st, y = badgeY(p);
   const a = String(st.in), b = String(st.out), e = p.exType ? String(st.in2 | 0) : '';
   c.font = '900 12px ' + FONT;
   const wa = c.measureText(a).width, wb = c.measureText(b).width, we = p.exType ? c.measureText(e).width + 30 : 0;
@@ -1221,6 +1222,8 @@ function render() {
   drawList.push({ y: W.market.y + W.market.h / 2, k: 3, o: W.market });
   for (const l of lamps()) if (lampShown(l) && inView(l.x, l.y, 60)) drawList.push({ y: l.y, k: 10, o: l });
   drawList.push({ y: P.y, k: 4, o: P });
+  for (const cr of PEST.crows) if (cr.on && inView(cr.x, cr.y, 60)) drawList.push({ y: cr.y, k: 11, o: cr });
+  if (PEST.fox.on && inView(PEST.fox.x, PEST.fox.y, 60)) drawList.push({ y: PEST.fox.y, k: 12, o: PEST.fox });
   for (const w of W.workers) drawList.push({ y: w.y, k: 5, o: w });
   for (const cu of W.customers) drawList.push({ y: cu.y, k: 7, o: cu });
   for (const o of W.orders) drawList.push({ y: o.y, k: 7, o });
@@ -1237,6 +1240,8 @@ function render() {
       case 6: drawCoverSign(c, e.o); break;
       case 9: drawHanukkiah(c); break;
       case 10: drawLamp(c, e.o, t); break;
+      case 11: drawCrow(c, e.o, t); break;
+      case 12: drawFox(c, e.o); break;
       case 7: drawPerson(c, e.o, { s: 0.9, body: e.o.col, pants: '#4a4f66', skin: SKINS[e.o.skin], hatc: e.o.col, hatd: '#00000033' }); break;
       case 8: drawCrate(c, e.o); break;
     }
@@ -1246,6 +1251,7 @@ function render() {
   /* overlay in world space */
   for (const pd of W.pads) drawPadLabel(c, pd);
   for (const pr of allProcs()) if (pr.st.built && pr.spawn >= 1) drawProcBadge(c, pr);
+  drawMastery(c);   /* stars and today's x2 (08_mastery.js) */
   if (W.ev) drawBunting(c);
   for (const o of W.orders) drawOrderBubble(c, o);
   if (FAIR.left > 0) {   /* fair flag over the market */
@@ -1259,9 +1265,11 @@ function render() {
   if (UI.tg) drawArrow(c, UI.tg.x, UI.tg.y, 58, '#ffd23f');
   else if (P.zone !== W.market && W.orders.some(o => o.st === 'wait' && P.carry.some(it => it.t === o.t || it.t === o.t2))) drawArrow(c, W.market.zx, W.market.zy, 64, '#7ad7ff');
   if (W.crates.length) drawArrow(c, W.crates[0].x, W.crates[0].y, 76, '#ff7ab8');
+  const pt = pestTarget(); if (pt) drawArrow(c, pt.x, pt.y, 90, '#ff5b4a');   /* crows or a fox: run there */
   drawFx(c);
 
   drawNight(c, t);   /* the hour of the day and its lights (07_sky.js) */
+  drawPestGlow(c);
   /* screen space */
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   drawRegionTint(c); drawWeather(c, t);   /* the region's look (06_regions.js) */

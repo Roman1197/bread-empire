@@ -453,13 +453,14 @@ const MG_CSS = '#mini{position:fixed;inset:0;z-index:25;display:none;align-items
   '#mini.on{display:flex}#mini .mgb{width:min(92vw,460px);background:#fffaf0;border-radius:18px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.35);color:#2b2420;font-family:system-ui,sans-serif}' +
   '#mini .mgt{display:flex;align-items:center;gap:8px;margin-bottom:6px}#mini .mgt b{flex:1;font-size:16px}#mini .mgt button{border:0;background:#eadfc8;border-radius:10px;width:34px;height:34px;font-size:16px;cursor:pointer}' +
   '#mini canvas{width:100%;height:auto;aspect-ratio:1/1;display:block;border-radius:12px;background:linear-gradient(#bfe6ff,#e9f7d6);touch-action:none}' +
+  '#mini .mgs{font-style:normal;color:#e0a100;font-weight:800;font-size:13px;white-space:nowrap}#mini .mgnew{color:#c25a12;font-weight:800;min-height:1.2em}' +
   '#mini .mgr{margin-top:10px;text-align:center;font-size:15px;line-height:1.5}#mini .mgr button{margin-top:8px;border:0;background:#2f8a4d;color:#fff;border-radius:12px;padding:10px 18px;font-size:15px;cursor:pointer}';
 
 function miniEl() {
   if (MINI.box) return MINI.box;
   const st = document.createElement('style'); st.textContent = MG_CSS; document.head.appendChild(st);
   const box = document.createElement('div'); box.id = 'mini';
-  box.innerHTML = '<div class="mgb"><div class="mgt"><b></b><button type="button" aria-label="close">✕</button></div><canvas></canvas><div class="mgr"></div></div>';
+  box.innerHTML = '<div class="mgb"><div class="mgt"><b></b><i class="mgs"></i><button type="button" aria-label="close">✕</button></div><canvas></canvas><div class="mgr"></div></div>';
   document.body.appendChild(box);
   box.querySelector('button').addEventListener('click', miniClose);
   const cv = box.querySelector('canvas'); MINI.cv = cv; MINI.c = cv.getContext('2d');
@@ -503,7 +504,9 @@ function openMini(pr) {
   const box = miniEl();
   MINI.open = true; MINI.done = false; MINI.pr = pr; MINI.kind = craftOf(pr);
   MINI.st = MG[MINI.kind].init({ out: pr.outType || (pr.c && pr.c.it1) || 'bread', an: pr.pen ? pr.f.c.animal : null });
-  box.querySelector('b').textContent = pr.name + ' · ' + MG_TITLE[MINI.kind]();
+  const rec = mgRec(key);
+  box.querySelector('b').textContent = pr.name + ' · ' + MG_TITLE[MINI.kind]() + (key === mgFeatured() ? ' · ×2' : '');
+  box.querySelector('.mgs').textContent = starText(rec ? rec.s | 0 : 0) + (rec && rec.b ? '  ' + L('Рекорд: ') + rec.b + '%' : '');
   box.querySelector('.mgr').textContent = '';
   const rect = MINI.cv.getBoundingClientRect(), dpr2 = Math.min(window.devicePixelRatio || 1, 2);
   MINI.cv.width = Math.round((rect.width || 320) * dpr2); MINI.cv.height = Math.round((rect.height || 320) * dpr2);
@@ -519,6 +522,7 @@ function miniFrame(ts) {
   const c = MINI.c, w = MINI.cv.width, h = MINI.cv.height;
   c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h);
   if (!MINI.done && MINI.st) { c.save(); c.setTransform(w / 100, 0, 0, h / 100, 0, 0); g.draw(c, MINI.st); mgHud(c, MINI.st, MINI.kind); c.restore(); }
+  else if (MINI.done && MINI.res) { MINI.res.t = (MINI.res.t || 0) + dt; c.save(); c.setTransform(w / 100, 0, 0, h / 100, 0, 0); drawMgResult(c, MINI.res); c.restore(); }
   if (MINI.open) MINI.raf = requestAnimationFrame(miniFrame);
 }
 
@@ -528,16 +532,21 @@ function miniFinish() {
   /* early on income is tiny, so a level-based floor keeps the games worth playing; the score scales it all the way;
      a clean streak adds up to +50 % */
   const bonus = Math.min(0.5, 0.08 * st.best);
-  const reward = Math.round(Math.max(10, Math.max(30 + 20 * (S.lv || 1), inc.rate * 30) * q * (1 + bonus))), xp = Math.round((2 + 10 * q) * (1 + bonus));
+  const key = pr.ch + '_' + pr.k, feat = key === mgFeatured() ? 2 : 1, ms = mgRecord(key, st, q);
+  const reward = Math.round(Math.max(10, Math.max(30 + 20 * (S.lv || 1), inc.rate * 30) * q * (1 + bonus)) * feat), xp = Math.round((2 + 10 * q) * (1 + bonus)) + 5 * ms.newStars;
   giftMoney(reward); addXP(xp, true);
   tend(pr);   /* tending the workshop cools it down (05_load.js) */
   S.mg = S.mg || {}; S.mg[pr.ch + '_' + pr.k] = Date.now(); saveGame();
-  MINI.res = { q, reward, xp, bonus, best: st.best };
+  MINI.res = { q, reward, xp, bonus, best: st.best, stars: ms.s, pct: ms.pct, feat, newStars: ms.newStars, rec: ms.best, isRec: ms.record, t: 0 };
   S.stats.mgPlayed = (S.stats.mgPlayed | 0) + 1;
   const r = MINI.box.querySelector('.mgr');
-  r.innerHTML = '<div></div><button type="button">' + L('Закрыть') + '</button>';
-  r.firstChild.textContent = L('Результат: ') + Math.round(q * 100) + '%' + (bonus > 0 ? ' · ' + L('серия +') + Math.round(bonus * 100) + '%' : '') + '.  ' + L('Заработано: ') + fmt(reward) + ' · XP +' + xp;
+  r.innerHTML = '<div></div><div class="mgnew"></div><button type="button">' + L('Закрыть') + '</button>';
+  r.children[0].textContent = L('Результат: ') + ms.pct + '%' + (bonus > 0 ? ' · ' + L('серия +') + Math.round(bonus * 100) + '%' : '') + (feat > 1 ? ' · ×2' : '') + '.  ' + L('Заработано: ') + fmt(reward) + ' · XP +' + xp;
+  r.children[1].textContent = ms.mastered ? (pr.pen ? L('Три звезды! Животные работают на 10% быстрее') : L('Три звезды! Мастерская работает на 10% быстрее'))
+    : ms.newStars ? L('Новая звезда!') : ms.record ? L('Новый рекорд: ') + ms.pct + '%' : ms.s < 3 ? L('До следующей звезды: ') + [50, 80, 100][ms.s] + '%' + (ms.s === 2 ? L(', не больше 3 ошибок') : '') : '';
   r.querySelector('button').addEventListener('click', miniClose);
+  MINI.box.querySelector('.mgs').textContent = '';
+  if (ms.newStars) { Sfx.play('goal'); fxConfetti(pr.zx || pr.x, (pr.zy || pr.y) - 40, 18); }
   if (q >= 0.8) toast(L('Отличная работа!'), 'good');
 }
 

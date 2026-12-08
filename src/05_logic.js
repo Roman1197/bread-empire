@@ -180,7 +180,7 @@ function harvest(a, f, t) {
 function updateFields(dt) {
   for (const f of W.fields) {
     if (!S.ch[f.ch].unlocked) continue;
-    const k = dt / growTime(f.ch) * regionGrow(f);   /* the region speeds or slows growth (06_regions.js) */
+    const k = dt / growTime(f.ch) * regionGrow(f) * (f.c.animal ? mgMaster(MGKEYS[f.ch][2]) : 1);   /* the region speeds or slows growth (06_regions.js) */
     for (const t of f.tiles) {
       if (!t.active) continue;
       if (t.g < 1) t.g = Math.min(1, t.g + k);
@@ -858,6 +858,9 @@ function update(dt) {
   updateFields(dt);
   updateAnimals(dt);
   updateSky(dt);
+  updatePests(dt);   /* crows and the fox (07_pests.js) */
+  masteryTick(dt);
+  ambTick(dt);   /* birds, crickets, ovens (07_sky.js) */
   updateProcs(dt);
   updateWorkers(dt);
   updateMarket(dt);
@@ -875,6 +878,7 @@ function update(dt) {
 function resetRuntime() {
   if (typeof miniClose === 'function') miniClose();   /* a new farm or a loaded save never keeps a mini-game open */
   P.stam = 1; P.tiredShown = false;
+  pestsReset();
   ORD.t = 12; FAIR.t = 150; FAIR.left = 0; FAIR.item = null;
   for (const k in BO) BO[k] = 0;
   P.x = -110; P.y = 56; P.vx = P.vy = 0; P.carry = []; P.hcd = 0; P.tcd = 0;
@@ -895,7 +899,8 @@ function doPrestige() {
   S.name = old.name || '';
   S.seen = old.seen || {};
   S.appBuild = old.appBuild || 0;
-  S.lv = old.lv || 1; S.xp = old.xp || 0; S.ltn = old.ltn | 0; S.rg = old.rg | 0;   /* the region (farm look) is kept on a new farm too */
+  S.lv = old.lv || 1; S.xp = old.xp || 0; S.ltn = old.ltn | 0; S.rg = old.rg | 0;
+  S.mgs = old.mgs || {}; S.mgDay = old.mgDay || { d: '', key: '' };   /* mini-game stars stay with the player */   /* the region (farm look) is kept on a new farm too */
   S.ev = old.ev || null;
   S.life = old.life || {}; S.ach = old.ach || {}; S.vib = old.vib !== false; S.music = old.music !== false; S.notif = old.notif !== false; S.notifAsked = !!old.notifAsked;
   S.money = pval('pstart');

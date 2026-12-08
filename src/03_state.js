@@ -14,7 +14,7 @@ function newState() {
       unlocked: i === 0,
       procs: [{ built: false, in: 0, in2: 0, out: 0, prog: 0 }, { built: false, in: 0, in2: 0, out: 0, prog: 0 }],
     })),
-    stats: { harvested: 0, sold: 0, soldBy: {}, made: {}, crates: 0, burned: 0, bought: 0, ordRush: 0, ordBulk: 0, ordMiss: 0, mgPlayed: 0 },
+    stats: { harvested: 0, sold: 0, soldBy: {}, made: {}, crates: 0, burned: 0, bought: 0, ordRush: 0, ordBulk: 0, ordMiss: 0, mgPlayed: 0, scared: 0, pecked: 0, foxStole: 0 },
     mix: CHAINS.map(() => [0, 0, 100]),
     perk: {}, gspent: 0,
     prem: {}, gbuy: 0, name: '',
@@ -25,7 +25,8 @@ function newState() {
     autoRate: 0, sound: true, intro: false,
     seen: {},
     appBuild: 0,
-    rg: 0, mg: {},                        /* farm region (kept on a new farm) and mini-game cooldowns per workshop */
+    rg: 0, mg: {}, mgs: {}, mgDay: { d: '', key: '' },   /* mgs: best stars and score per mini-game, mgDay: today's featured game (both kept) */
+                           /* farm region (kept on a new farm) and mini-game cooldowns per workshop */
     lv: 1, xp: 0, ltn: 0, lt: null,      /* player level (kept on a new farm) and the endless task */                          /* app build that last ran this save */                             /* intro cards already shown (kept on a new farm) */
   };
 }
@@ -132,7 +133,7 @@ const cCap = () => Math.round(wCap() * (hasCarts() ? 1.5 : 1));
 const priceMult = () => regionMod('price') * uval('price') * (1 + PRESTIGE_BONUS * S.gold) * (BO.income > 0 ? 2 : 1) * (BO.ad > 0 ? 2 : 1) * (premX2() ? 2 : 1) * lvMult();
 const growTime = i => uval('grow' + i) / (BO.grow > 0 ? 3 : 1);
 const nPlots = i => Math.round(uval('plots' + i));
-const procRate = (i, k) => uval((k === 0 ? 'rate1_' : 'rate2_') + i) * pval('pproc');
+const procRate = (i, k) => uval((k === 0 ? 'rate1_' : 'rate2_') + i) * pval('pproc') * mgMaster(MGKEYS[i][k]);   /* 3 stars in its mini-game: +10 % (08_mastery.js) */
 /* production mix: share (0..1) of items at stage st (0 crop, 1 product 1) that should go on to the next workshop */
 function mixOf(i) { const m = S.mix && S.mix[i]; return m && m.length === 3 ? m : [0, 0, 100]; }
 function mixQ(i, st) {

@@ -54,7 +54,7 @@ const check = (ok, name, info) => { if (!ok) fails++; console.log((ok ? 'PASS ' 
 
   await p.evaluate(() => { __g.openAch(); }); await p.waitForTimeout(300);
   const rows = await p.$$eval('.achs .dq', x => x.length);
-  check(rows === 11 + await p.evaluate(() => __g.CHAINS.length), '6 screen lists every achievement family', rows);
+  check(rows === 13 + await p.evaluate(() => __g.CHAINS.length), '6 screen lists every achievement family', rows);
   await p.screenshot({ path: '/tmp/shots/ach.png' });
   check(errs.length === 0, '7 no page errors', errs.join('\n'));
   console.log(fails ? fails + ' FAILED' : 'ALL PASS');
