@@ -478,6 +478,7 @@ function miniEl() {
 function onWorldTap(cx, cy) {
   if (!running || !S || UI.shopOpen || MINI.open || $('modal').classList.contains('on')) return;
   const wx = (cx - cam.sx) / cam.zoom + cam.x, wy = (cy - cam.sy) / cam.zoom + cam.y;
+  if (DOG.on && Math.hypot(wx - DOG.x, wy - (DOG.y - 12)) < 26) { dogPet(); return; }
   let best = null, bd = 1e9;
   for (const pr of allProcs()) {
     if (!pr.st.built) continue;

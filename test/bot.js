@@ -82,6 +82,9 @@ function botMain(opts) {
     const fc = focusChain(), f = W.fields[fc];
     // crates
     if (W.crates.length) { const c = W.crates[0]; if (dist(P.x, P.y, c.x, c.y) < 360) { goTo(c.x, c.y, 2); mode = 'crate'; return; } }
+    // a full meter: start a rush with a loaded backpack; treasure the dog found nearby: go and dig
+    if (g.RUSH && g.RUSH.ready && P.carry.length >= cap * 0.6) g.rushStart();
+    if (g.TREAS && g.TREAS.on && !g.RUSH.on && dist(P.x, P.y, g.TREAS.x, g.TREAS.y) < 900) { goTo(g.TREAS.x, g.TREAS.y, 20); mode = 'dig'; return; }
     // crows on a field or a fox at a pen: an attentive player runs over and chases them off
     { const pt = g.pestTarget && g.pestTarget(); if (pt && dist(P.x, P.y, pt.x, pt.y) < 1400) { goTo(pt.x, pt.y, 40); mode = 'chase'; return; } }
     // tired workers: an attentive player goes and cheers them on when not in the middle of a delivery

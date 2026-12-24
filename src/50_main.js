@@ -46,6 +46,7 @@ cv.addEventListener('contextmenu', e => e.preventDefault());
 window.addEventListener('keydown', e => {
   if (e.code === 'ArrowUp' || e.code === 'ArrowDown' || e.code === 'ArrowLeft' || e.code === 'ArrowRight' || e.code === 'Space') e.preventDefault();
   keys[e.code] = true;
+  if (e.code === 'KeyR' && running) rushStart();
   if (e.code === 'KeyU' || e.code === 'KeyE') { if (running) setShop(!UI.shopOpen); }
 });
 window.addEventListener('keyup', e => { keys[e.code] = false; });
@@ -141,6 +142,11 @@ function sanitizeSave() {
   if (!S.stats || typeof S.stats !== 'object') S.stats = newState().stats;
   if (!S.mgs || typeof S.mgs !== 'object' || Array.isArray(S.mgs)) S.mgs = {};
   for (const k in S.mgs) { const r = S.mgs[k]; if (!r || typeof r !== 'object' || !/^\d+_[01f]$/.test(k)) { delete S.mgs[k]; continue; } r.s = Math.floor(num(r.s, 0, 3, 0)); r.b = Math.floor(num(r.b, 0, 999, 0)); }
+  if (!S.alb || typeof S.alb !== 'object' || Array.isArray(S.alb)) S.alb = {};
+  for (const k in S.alb) { const v = Math.floor(num(S.alb[k], 0, 9999, 0)); if (v < 1 || !ALB_ITEMS.includes(k)) delete S.alb[k]; else S.alb[k] = v; }
+  S.albMiss = Math.floor(num(S.albMiss, 0, 1e9, 0));
+  if (!S.fitGot || typeof S.fitGot !== 'object' || Array.isArray(S.fitGot)) S.fitGot = {};
+  if (typeof S.fit !== 'string' || !FITM[S.fit] || !fitGot(S.fit)) S.fit = 'farmer';
   if (!S.mgDay || typeof S.mgDay !== 'object' || typeof S.mgDay.d !== 'string' || typeof S.mgDay.key !== 'string') S.mgDay = { d: '', key: '' };
   for (const k of ['burned', 'bought', 'ordRush', 'ordBulk', 'ordMiss', 'mgPlayed', 'scared', 'pecked', 'foxStole']) S.stats[k] = Math.floor(num(S.stats[k], 0, 1e12, 0));
 }
@@ -297,6 +303,7 @@ window.addEventListener('pagehide', () => { saveGame(); cloudPush(true); boardPu
 if (/[?&]debug/.test(location.search)) {
   window.__g = {
     get S() { return S; }, get OBST() { return OBST; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval, drawItem, drawPerson, syncWorkers, GFX, GB, EV, evTick, openEvent, allProcs, notifPlan, notifSchedule, notifClear, giftTime, notifAsk, Sfx, pSpeed, pCap, cSpeed, cCap, wSpeed, wCap, openAch, achCheck, achCount, achAllDone, buzz, Cloud, Board, cloudInit, openBoard, xferMake, xferAsk, cleanName, openDaily, dailyState, dq, claimDaily, claimQuest, dayKey,
+    RUSH, rushAdd, rushStart, updateRush, DOG, TREAS, treasSpawn, treasTake, dogPet, GF, goldRoll, goldFind, albCount, albMult, ALB_ITEMS, openAlbum, FITS, fitGot, fitWear, fitCheck, heroLook,
     update, updateAnimals, troughRect, PEST, spawnCrows, spawnFox, pestTarget, pestsReset, updatePests, mgStars, mgRecord, mgFeatured, mgStarOf, mgMaster, MGKEYS, mgPlayable, mgStarTotal, procRate, get mgFeatKey() { return mgFeatKey; }, SKY, lamps, camFly, CAMFLY, updateCamera, camSnap, toast, banner, cam, setSky: v => { skyOverride = v; updateSky(0); }, dayPhase, surfaceAt, slideCollide, mudPools, SPECIES, spawnCrate, loadSave, sanitizeSave, newState, loadHeavy, loadSpeedMult, orderKind, orderTip, orderFor, orderDone, regionMod, regionGrow, regionModText, heatStep, burn, tend, supplyStep, exSource, itemW, cam, worldToScreen, onWorldTap, openMini, craftOf, penTarget, MG_CRAFT, miniFinish, miniClose, MINI, MG, REGIONS, regionNow, regionGoal, ltMake, ltInfo, ltTick, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
     saveGame, setShop, sinkFor, pCap, wCap, priceMult, applyBoost, spawnCrate, openMenu, openPrestige, applyOffline,
     setPaused: v => { paused = v; }, setRunning: v => { running = v; },

@@ -28,7 +28,7 @@ function loadHeavy(a) {
 const stamVal = () => uval('stam');
 /* speed factor for the player: a little slower when heavy, more when out of breath */
 function loadSpeedMult() {
-  if (hasTractor()) return 1;
+  if (hasTractor() || RUSH.on) return 1;
   const h = loadHeavy(P), soft = 1 / stamVal();
   let m = 1 - 0.15 * h * soft;
   if ((P.stam ?? 1) < 0.15) m *= 0.9;

@@ -55,7 +55,7 @@ const CHAINS = [
     field: { cx: -390, cy: 40, ent: 'e' },
     b1: { x: -300, y: -218, w: 110, h: 48, zx: -300, zy: -144 },
     b2: { x: -100, y: -240, w: 120, h: 50, zx: -100, zy: -160 },
-    pads: { h: [-175, 150], c1: [-395, -144], c2: [-195, -160] },
+    pads: { h: [-178, -45], c1: [-395, -144], c2: [-195, -160] },
     cover: null, col: '#f2c230', vest: '#f08a24',
   },
   {
@@ -68,7 +68,7 @@ const CHAINS = [
     field: { cx: 390, cy: 40, ent: 'w' },
     b1: { x: 300, y: -218, w: 110, h: 48, zx: 300, zy: -144 },
     b2: { x: 100, y: -240, w: 120, h: 50, zx: 100, zy: -160 },
-    pads: { h: [175, 150], c1: [395, -144], c2: [195, -160], unlock: [140, 100] },
+    pads: { h: [178, -45], c1: [395, -144], c2: [195, -160], unlock: [140, 100] },
     cover: { x0: 190, y0: -330, x1: 610, y1: 210 }, col: '#e63950', vest: '#e85d9a',
   },
   {
@@ -199,6 +199,10 @@ const CHAINS = [
     cover: { x0: 950, y0: -1132, x1: 1400, y1: -620 }, col: '#c9a06b', vest: '#7a4a22',
   },
 ];
+
+/* the farmer's book pays up to +36 % income (47_album.js): from the third district on, everything costs more,
+   so the pace stays as it was (bot: first new farm after about 3.3 hours of play) */
+CHAINS.forEach((c, i) => { if (i > 1) for (const k of ['unlock', 'cost1', 'cost2']) c[k] = +(c[k] * 2).toPrecision(2); if (i > 1) c.cs *= 1.5; });
 
 /* decorative dirt paths (world coords) */
 const PATHS = [

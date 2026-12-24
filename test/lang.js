@@ -66,7 +66,7 @@ const CYR = /[А-Яа-яЁё]/;
   await p2.screenshot({ path: '/tmp/shots/l_he_shop.png' });
 
   // 3. existing Russian player on an English phone keeps Russian; menu switch changes language and keeps progress
-  const p3 = await mk('en-US', () => { if (!sessionStorage.getItem('x')) { localStorage.setItem('bread-empire-v1', JSON.stringify({ v: 1, money: 1234, intro: true, saved: Date.now() })); sessionStorage.setItem('x', '1'); } });
+  const p3 = await mk('en-US', () => { if (!sessionStorage.getItem('x')) { localStorage.setItem('bread-empire-v1', JSON.stringify({ v: 1, ch: [], money: 1234, intro: true, saved: Date.now() })); sessionStorage.setItem('x', '1'); } });
   await p3.goto('file:///home/claude/game/index.html?debug', { waitUntil: 'domcontentloaded' }); await p3.waitForTimeout(500);
   const t3 = await p3.evaluate(() => document.documentElement.lang);
   check(t3 === 'ru', '3a existing player keeps Russian', t3);

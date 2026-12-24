@@ -123,9 +123,9 @@ function transfer(a, dt, fn, interval) {
 function doSell(a, force) {
   const it = takeOne(a, force ? () => true : t => marketAccepts(t) || (a.isP && orderFor(t)));
   if (!it) return false;
-  const m = W.market, v = ITEMS[it.t].v * priceMult() * fairMult(it.t);
+  const m = W.market, v0 = ITEMS[it.t].v * priceMult() * fairMult(it.t), v = a.isP && RUSH.on ? v0 * 2 : v0;   /* a rush doubles what the player sells by hand */
   addMoney(v, a);
-  if (a.isP) orderProgress(it.t);
+  if (a.isP) { if (RUSH.on) RUSH.earned += v0; else rushLoad(0.055); orderProgress(it.t); }
   S.stats.sold++; dq('sell', 1, it.t); evSold(it.t); S.stats.soldBy[it.t] = (S.stats.soldBy[it.t] | 0) + 1;
   m.bounce = 1; m.pend += v; m.pendN++;
   const top = stackTop(a);
@@ -138,6 +138,7 @@ function doSell(a, force) {
 function doDeposit(a, pr) {
   const it = takeOne(a, t => takes(pr, t));
   if (!it) return false;
+  if (a.isP) rushLoad(0.035);
   if (it.t === pr.inType) pr.st.in++; else pr.st.in2++;
   pr.pulse = 1;
   const top = stackTop(a);
@@ -149,6 +150,7 @@ function doCollect(a, pr) {
   if (pr.st.out < 1 || a.carry.length >= capOf(a)) return false;
   pr.st.out--;
   giveItem(a, pr.outType, pr.x, pr.y + pr.h / 2 + 8);
+  if (a.isP) goldRoll(pr.outType);
   Sfx.play('tick', 1 + Math.min(0.5, a.carry.length * 0.02));
   return true;
 }
@@ -172,6 +174,7 @@ function harvest(a, f, t) {
   t.g = 0; t.shake = 0.25;
   S.stats.harvested++; dq('harvest', 1);
   giveItem(a, f.c.crop, t.x, t.y);
+  if (a.isP) { rushLoad(0.055); goldRoll(f.c.crop); }
   if (f.c.animal) { for (let i = 0; i < 4; i++) part(t.x, t.y - 6, { vx: rnd(-55, 55), vy: rnd(-95, -35), g: 280, life: rnd(0.35, 0.6), size: rnd(2, 3.6), color: i % 2 ? f.c.col : '#fff6c0' }); return; }
   /* cut stalks fly up, land and bounce on the bed */
   for (let i = 0; i < 5; i++) part(t.x + rnd(-4, 4), t.y, { kind: 'stalk', vx: rnd(-60, 60), vy: rnd(-130, -60), g: 420, life: rnd(0.7, 1), size: rnd(3, 5), rot: rnd(TAU), vr: rnd(-14, 14), color: i % 2 ? f.c.col : '#d9b44a', gy: t.y + 6 + rnd(-3, 3), bn: 0.42 });
@@ -493,7 +496,7 @@ function workerTire(w, dt) {
     if (Math.hypot(P.x - w.x, P.y - w.y) < CHEER_R || w.restT > WORK_NAP) {
       const cheered = w.restT <= WORK_NAP;
       w.rest = false; w.work = 0; w.tire = rnd(WORK_SPELL[0], WORK_SPELL[1]);
-      if (cheered) { S.stats.cheered = (S.stats.cheered | 0) + 1; ftext(w.x, w.y - 50, L('Снова за работу!'), { color: '#c8ffb0', size: 13, life: 1.2 }); fxConfetti(w.x, w.y - 30, 8); Sfx.play('pop'); }
+      if (cheered) { rushAdd(0.06); S.stats.cheered = (S.stats.cheered | 0) + 1; ftext(w.x, w.y - 50, L('Снова за работу!'), { color: '#c8ffb0', size: 13, life: 1.2 }); fxConfetti(w.x, w.y - 30, 8); Sfx.play('pop'); }
       return false;
     }
     return true;
@@ -615,6 +618,7 @@ function orderProgress(t, a) {
   if (!orderDone(o)) return;
   const tip = orderTip(o);
   addMoney(tip, a || P);
+  if (!a) rushAdd(0.15);
   S.stats.orders = (S.stats.orders | 0) + 1; dq('order', 1);
   if (o.kind === 'rush') S.stats.ordRush = (S.stats.ordRush | 0) + 1;
   if (o.kind === 'bulk') S.stats.ordBulk = (S.stats.ordBulk | 0) + 1;
@@ -860,6 +864,7 @@ function update(dt) {
   updateSky(dt);
   updatePests(dt);   /* crows and the fox (07_pests.js) */
   masteryTick(dt);
+  updateRush(dt); updateDog(dt); updateGoldFx(dt);   /* 05_rush.js, 07_dog.js, 47_album.js */
   ambTick(dt);   /* birds, crickets, ovens (07_sky.js) */
   updateProcs(dt);
   updateWorkers(dt);
@@ -878,7 +883,7 @@ function update(dt) {
 function resetRuntime() {
   if (typeof miniClose === 'function') miniClose();   /* a new farm or a loaded save never keeps a mini-game open */
   P.stam = 1; P.tiredShown = false;
-  pestsReset();
+  pestsReset(); rushReset(); dogReset(); GF.on = false;
   ORD.t = 12; FAIR.t = 150; FAIR.left = 0; FAIR.item = null;
   for (const k in BO) BO[k] = 0;
   P.x = -110; P.y = 56; P.vx = P.vy = 0; P.carry = []; P.hcd = 0; P.tcd = 0;
@@ -901,6 +906,7 @@ function doPrestige() {
   S.appBuild = old.appBuild || 0;
   S.lv = old.lv || 1; S.xp = old.xp || 0; S.ltn = old.ltn | 0; S.rg = old.rg | 0;
   S.mgs = old.mgs || {}; S.mgDay = old.mgDay || { d: '', key: '' };   /* mini-game stars stay with the player */   /* the region (farm look) is kept on a new farm too */
+  S.alb = old.alb || {}; S.albMiss = old.albMiss | 0; S.fit = old.fit || 'farmer'; S.fitGot = old.fitGot || {}; S.dogMet = old.dogMet | 0;   /* the book, the wardrobe and the dog move along */
   S.ev = old.ev || null;
   S.life = old.life || {}; S.ach = old.ach || {}; S.vib = old.vib !== false; S.music = old.music !== false; S.notif = old.notif !== false; S.notifAsked = !!old.notifAsked;
   S.money = pval('pstart');

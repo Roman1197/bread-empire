@@ -83,6 +83,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 #banner{position:fixed;left:0;right:0;top:36%;z-index:7;text-align:center;pointer-events:none;opacity:0;padding:18px 16px;background:radial-gradient(ellipse 60% 50% at 50% 50%,rgba(20,40,28,.55),rgba(20,40,28,0) 70%)}
 body.bannering #toasts{opacity:0;transition:opacity .2s}
 #toasts{transition:opacity .4s}
+#banner.hi{top:19%}
+#banner img{display:block;width:104px;height:104px;margin:0 auto 4px;padding:12px;border-radius:50%;background:radial-gradient(circle,#fffdf0 40%,#ffe28a);box-shadow:0 0 0 5px #ffc72c,0 0 44px 12px rgba(255,214,90,.8)}
 #banner b{display:block;font:900 clamp(26px,8vw,44px)/1.1 var(--f-d);color:#fff;text-shadow:0 3px 0 rgba(29,53,39,.85),0 0 22px rgba(255,199,44,.85)}
 #banner span{display:block;margin-top:8px;font-weight:900;font-size:clamp(16px,4.6vw,22px);color:#fff7d0;text-shadow:0 2px 0 rgba(29,53,39,.85)}
 #banner.on{animation:banner 2.6s ease-out forwards}
@@ -96,6 +98,44 @@ body.bannering #toasts{opacity:0;transition:opacity .2s}
 #bAdHud.on{display:flex}
 body.shop #bAdHud,body.intro #bAdHud{display:none}
 @keyframes adpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+#bRush{position:fixed;inset-inline-end:14px;bottom:calc(var(--sab) + 18px);z-index:6;display:none;width:66px;height:66px;border-radius:50%;padding:5px;background:conic-gradient(#ffb627 calc(var(--p,0)*1%),rgba(29,53,39,.55) 0);box-shadow:var(--sh)}
+#bRush.show{display:block}
+#bRush span{position:relative;display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#fff;color:#a9b8a0}
+#bRush svg{width:32px;height:32px;fill:currentColor}
+#bRush b{position:absolute;inset:0;display:grid;place-items:center;font:900 24px var(--f-d);color:#7a3d00}
+#bRush.ready span{background:linear-gradient(#ffe066,#ffb020);color:#7a3d00}
+#bRush.ready{animation:rushP .8s ease-in-out infinite}
+#bRush.run span{background:linear-gradient(#fff3b0,#ffc72c)}
+#bRush.run svg{opacity:.16}
+#bRush:active{transform:scale(.93)}
+@keyframes rushP{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,190,40,.75),var(--sh)}50%{transform:scale(1.1);box-shadow:0 0 0 13px rgba(255,190,40,0),var(--sh)}}
+#bBook{position:fixed;inset-inline-start:14px;bottom:calc(var(--sab) + 78px);z-index:6;display:none}
+#bBook.show{display:grid}
+#bBook.dot::after{content:'';position:absolute;top:1px;right:1px;width:12px;height:12px;border-radius:50%;background:#ff5b4a;box-shadow:0 0 0 2px #fff}
+body.shop #bRush,body.shop #bBook,body.intro #bRush,body.intro #bBook{display:none}
+#rushGlow{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .35s;box-shadow:inset 0 0 38px 4px rgba(255,190,40,.8)}
+body.rushing #rushGlow{opacity:1}
+.atabs{display:flex;gap:6px;background:#e3edd9;border-radius:13px;padding:4px;margin-bottom:12px}
+.atabs button{flex:1;padding:9px 6px;border-radius:10px;font-weight:900;font-size:14px;color:var(--ink2)}
+.atabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.albt{background:#fff4c8;border-radius:12px;padding:9px 12px;font-weight:800;font-size:14px;text-align:center;margin-bottom:10px}
+.albr{background:#fff;border-radius:16px;padding:10px;margin-bottom:8px;box-shadow:0 0 0 1.5px var(--line)}
+.albr.full{background:linear-gradient(#fffbe8,#fff1bd);box-shadow:0 0 0 2px #ffc72c}
+.albn{font-weight:900;font-size:13.5px;margin-bottom:7px}
+.albi{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.albi div{position:relative;text-align:center;background:#eef4e6;border-radius:12px;padding:7px 4px 6px}
+.albi div.on{background:radial-gradient(circle at 50% 35%,#fff8d8,#ffe28a)}
+.albi img{width:44px;height:44px;display:block;margin:0 auto 3px}
+.albi span{display:block;font-weight:800;font-size:11.5px;line-height:1.15;color:var(--ink2)}
+.albi .on span{color:#6b4300}
+.albi em{position:absolute;top:4px;inset-inline-end:6px;font:900 11px var(--f-d);color:#a86400}
+.fits{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.fitc{background:#fff;border-radius:16px;padding:8px 6px 10px;box-shadow:0 0 0 1.5px var(--line);text-align:center}
+.fitc canvas{width:66px;height:70px;display:block;margin:0 auto}
+.fitc b{display:block;font-weight:900;font-size:14px}
+.fitc span{display:block;font-weight:800;font-size:11.5px;line-height:1.25;color:var(--leaf-d);margin-top:2px}
+.fitc.lock span{color:var(--ink2)}
+.fitc.on{background:#fff8dc;box-shadow:0 0 0 2.5px var(--sun)}
 .lnk{display:block;margin:6px auto 10px;padding:8px 14px;font-weight:800;font-size:13px;color:var(--ink2);text-decoration:underline}
 .gnote.demo{background:#fff4c8;border-radius:10px;padding:8px 10px;margin:8px 0 4px;color:#6b5300}
 #bShop{position:fixed;left:50%;bottom:calc(var(--sab) + 18px);transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:9px;background:linear-gradient(#ffd84a,#ffc72c);color:var(--ink);font-weight:900;font-size:16px;padding:13px 26px;border-radius:999px;box-shadow:0 5px 0 var(--sun-d),0 10px 22px rgba(20,50,30,.3);transition:transform .2s,opacity .2s}
@@ -319,6 +359,10 @@ body.intro #hud,body.intro #bShop,body.intro #hint{visibility:hidden}
 <button id="bShop"><span>Улучшения</span><i id="shopDot"></i></button>
 <button id="bAdHud" aria-label="Доход ×2 за рекламу">📺<b>×2</b></button>
 
+<button id="bRush" aria-label="Аврал"><span><b id="rushT"></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 1.5 4 13.6h6.2L8.6 22.5 20 9.4h-7z"/></svg></span></button>
+<button id="bBook" class="rbtn" aria-label="Книга фермера">📖</button>
+<div id="rushGlow"></div>
+
 <div id="sheet" aria-label="Улучшения">
   <div class="shd">
     <h3>Улучшения</h3>
@@ -443,9 +487,10 @@ const Sfx = (() => {
     err: () => tone(150, 0.16, 'sawtooth', 0.1, 95),
     whoosh: () => tone(200, 0.2, 'sine', 0.1, 600),
     caw: () => { tone(560, 0.16, 'sawtooth', 0.07, 380); tone(540, 0.18, 'sawtooth', 0.06, 360, 0.22); },
+    bark: () => { tone(420, 0.07, 'square', 0.07, 260); tone(480, 0.08, 'square', 0.07, 250, 0.13); },
     yip: () => { tone(900, 0.09, 'triangle', 0.12, 1400); tone(1100, 0.12, 'triangle', 0.1, 700, 0.13); },
   };
-  const gap = { pop: 28, coin: 45, drop: 40, tick: 55, buy: 80, unlock: 200, goal: 200, boost: 200, err: 250, whoosh: 120, caw: 600, yip: 500 };
+  const gap = { pop: 28, coin: 45, drop: 40, tick: 55, buy: 80, unlock: 200, goal: 200, boost: 200, err: 250, whoosh: 120, caw: 600, yip: 500, bark: 400 };
   const VIBMAP = { unlock: 'big', goal: 'ok', buy: 'ok', boost: 'ok', err: 'tap' };
   function play(n, p) {
     const now = performance.now();
@@ -1353,7 +1398,51 @@ const I18N = {
 "Мастер на все руки": "Jack of all trades",
 "Собери звёзды в мини-играх": "Earn stars in mini-games",
 "Новый рекорд!": "New best!",
-"Игра дня ×2": "Game of the day ×2"
+"Игра дня ×2": "Game of the day ×2",
+"Аврал готов!": "Rush ready!",
+"Аврал": "Rush",
+"Нажми на молнию: 12 секунд скорости и двойной оплаты!": "Tap the lightning: 12 seconds of speed and double pay!",
+"Работай своими руками: коси, носи и продавай, и молния зарядится": "Work by hand to charge it: cut, carry and sell",
+"АВРАЛ!": "RUSH!",
+"Скорость и двойная оплата": "Speed and double pay",
+"Аврал принёс ещё +$": "The rush earned an extra $",
+"На ферме новый друг: пёс Бублик! Погладь его": "A new friend on the farm: Bagel the dog! Tap to pet him",
+"Бублик учуял клад! Беги за ним и копай": "Bagel smells treasure! Follow him and dig",
+"Клад! ": "Treasure! ",
+"Книга фермера": "Farmer's book",
+"Устрой авралы": "Start rushes",
+"Ударник": "Rush hour",
+"Кладоискатель": "Treasure hunter",
+"Выкопай клады": "Dig up treasure",
+"Коллекционер": "Collector",
+"Собери золотые находки": "Collect golden finds",
+"Снова золотая находка: ": "Golden find again: ",
+"Золотая находка!": "Golden find!",
+"к доходу навсегда": "income forever",
+"Страница собрана!": "Page complete!",
+"Находки": "Finds",
+"Наряды": "Outfits",
+"Золотые товары попадаются, когда ты сам косишь и забираешь товар из цехов. Каждый новый: +1% к доходу навсегда. Страница: ": "Golden goods turn up when you cut crops and collect from workshops yourself. Each new one: +1% income forever. A full page: ",
+"Бонус к доходу: ": "Income bonus: ",
+"Новый район": "New district",
+"Твой первый наряд": "Your first outfit",
+"Достигни 5 уровня": "Reach level 5",
+"Ковбой": "Cowboy",
+"Зимний": "Winter",
+"Забери подарок 3 дня подряд": "Claim the gift 3 days in a row",
+"Пират": "Pirate",
+"Джентльмен": "Gentleman",
+"Летний венок": "Summer wreath",
+"Волшебник": "Wizard",
+"Собери 15 звёзд в мини-играх": "Earn mini-game stars",
+"Король": "King",
+"Золотой фермер": "Golden farmer",
+"Собери все золотые находки": "Collect every golden find",
+"Новый наряд: ": "New outfit: ",
+"Он в книге фермера": "It's in the farmer's book",
+"Наряды открываются за игру. Нажми, чтобы надеть.": "Outfits unlock as you play. Tap one to wear it.",
+"Надет": "Wearing",
+"Надеть": "Wear"
 },
   he: {
 " ч ": " ש׳ ",
@@ -2083,7 +2172,51 @@ const I18N = {
 "Мастер на все руки": "ידי זהב",
 "Собери звёзды в мини-играх": "אספו כוכבים במיני-משחקים",
 "Новый рекорд!": "שיא חדש!",
-"Игра дня ×2": "משחק היום ×2"
+"Игра дня ×2": "משחק היום ×2",
+"Аврал готов!": "הטירוף מוכן!",
+"Аврал": "טירוף",
+"Нажми на молнию: 12 секунд скорости и двойной оплаты!": "הקישו על הברק: 12 שניות של מהירות ותשלום כפול!",
+"Работай своими руками: коси, носи и продавай, и молния зарядится": "עבדו בעצמכם כדי לטעון: קצרו, סחבו ומכרו",
+"АВРАЛ!": "טירוף!",
+"Скорость и двойная оплата": "מהירות ותשלום כפול",
+"Аврал принёс ещё +$": "הטירוף הכניס עוד $",
+"На ферме новый друг: пёс Бублик! Погладь его": "חבר חדש בחווה: הכלב בייגל! הקישו כדי ללטף אותו",
+"Бублик учуял клад! Беги за ним и копай": "בייגל הריח אוצר! רוצו אחריו וחפרו",
+"Клад! ": "אוצר! ",
+"Книга фермера": "ספר החקלאי",
+"Устрой авралы": "הפעילו טירופים",
+"Ударник": "שעת טירוף",
+"Кладоискатель": "צייד אוצרות",
+"Выкопай клады": "חפרו אוצרות",
+"Коллекционер": "אספן",
+"Собери золотые находки": "אספו מציאות זהב",
+"Снова золотая находка: ": "שוב מציאת זהב: ",
+"Золотая находка!": "מציאת זהב!",
+"к доходу навсегда": "הכנסה לתמיד",
+"Страница собрана!": "העמוד הושלם!",
+"Находки": "מציאות",
+"Наряды": "תלבושות",
+"Золотые товары попадаются, когда ты сам косишь и забираешь товар из цехов. Каждый новый: +1% к доходу навсегда. Страница: ": "מוצרי זהב מופיעים כשאתם קוצרים ואוספים מבתי המלאכה בעצמכם. כל מוצר חדש: +1% הכנסה לתמיד. עמוד מלא: ",
+"Бонус к доходу: ": "בונוס הכנסה: ",
+"Новый район": "אזור חדש",
+"Твой первый наряд": "התלבושת הראשונה",
+"Достигни 5 уровня": "הגיעו לרמה 5",
+"Ковбой": "קאובוי",
+"Зимний": "חורפי",
+"Забери подарок 3 дня подряд": "קחו מתנה 3 ימים ברצף",
+"Пират": "פיראט",
+"Джентльмен": "ג'נטלמן",
+"Летний венок": "זר קיץ",
+"Волшебник": "קוסם",
+"Собери 15 звёзд в мини-играх": "אספו כוכבים במיני-משחקים",
+"Король": "מלך",
+"Золотой фермер": "חקלאי הזהב",
+"Собери все золотые находки": "אספו את כל מציאות הזהב",
+"Новый наряд: ": "תלבושת חדשה: ",
+"Он в книге фермера": "היא בספר החקלאי",
+"Наряды открываются за игру. Нажми, чтобы надеть.": "תלבושות נפתחות תוך כדי משחק. הקישו כדי ללבוש.",
+"Надет": "לבוש",
+"Надеть": "ללבוש"
 },
 };
 
@@ -2145,7 +2278,7 @@ const CHAINS = [
     field: { cx: -390, cy: 40, ent: 'e' },
     b1: { x: -300, y: -218, w: 110, h: 48, zx: -300, zy: -144 },
     b2: { x: -100, y: -240, w: 120, h: 50, zx: -100, zy: -160 },
-    pads: { h: [-175, 150], c1: [-395, -144], c2: [-195, -160] },
+    pads: { h: [-178, -45], c1: [-395, -144], c2: [-195, -160] },
     cover: null, col: '#f2c230', vest: '#f08a24',
   },
   {
@@ -2158,7 +2291,7 @@ const CHAINS = [
     field: { cx: 390, cy: 40, ent: 'w' },
     b1: { x: 300, y: -218, w: 110, h: 48, zx: 300, zy: -144 },
     b2: { x: 100, y: -240, w: 120, h: 50, zx: 100, zy: -160 },
-    pads: { h: [175, 150], c1: [395, -144], c2: [195, -160], unlock: [140, 100] },
+    pads: { h: [178, -45], c1: [395, -144], c2: [195, -160], unlock: [140, 100] },
     cover: { x0: 190, y0: -330, x1: 610, y1: 210 }, col: '#e63950', vest: '#e85d9a',
   },
   {
@@ -2290,6 +2423,10 @@ const CHAINS = [
   },
 ];
 
+/* the farmer's book pays up to +36 % income (47_album.js): from the third district on, everything costs more,
+   so the pace stays as it was (bot: first new farm after about 3.3 hours of play) */
+CHAINS.forEach((c, i) => { if (i > 1) for (const k of ['unlock', 'cost1', 'cost2']) c[k] = +(c[k] * 2).toPrecision(2); if (i > 1) c.cs *= 1.5; });
+
 /* decorative dirt paths (world coords) */
 const PATHS = [
   [[0, 80], [-110, 62], [-214, 40]],
@@ -2378,6 +2515,7 @@ function newState() {
     autoRate: 0, sound: true, intro: false,
     seen: {},
     appBuild: 0,
+    alb: {}, albMiss: 0, fit: 'farmer', fitGot: {}, dogMet: 0,   /* golden finds, outfits, the dog (all kept on a new farm) */
     rg: 0, mg: {}, mgs: {}, mgDay: { d: '', key: '' },   /* mgs: best stars and score per mini-game, mgDay: today's featured game (both kept) */
                            /* farm region (kept on a new farm) and mini-game cooldowns per workshop */
     lv: 1, xp: 0, ltn: 0, lt: null,      /* player level (kept on a new farm) and the endless task */                          /* app build that last ran this save */                             /* intro cards already shown (kept on a new farm) */
@@ -2475,15 +2613,15 @@ const upgCost = id => UPGM[id].costF(lvl(id));
 const upgMaxed = id => lvl(id) >= UPGM[id].max;
 const hasTractor = () => (S.upg.tractor | 0) >= 1;
 const hasCarts = () => (S.upg.carts | 0) >= 1;
-const pSpeed = () => uval('spd') * (BO.speed > 0 ? 1.45 : 1) * (hasTractor() ? 1.35 : 1);
+const pSpeed = () => uval('spd') * (RUSH.on ? 1.35 : 1) * (BO.speed > 0 ? 1.45 : 1) * (hasTractor() ? 1.35 : 1);
 const pCap = () => Math.round((Math.round(uval('cap')) + pval('pbag')) * (hasTractor() ? 1.5 : 1));
-const pHInt = () => uval('hrate');
-const pHRad = () => uval('hrad');
+const pHInt = () => uval('hrate') * (RUSH.on ? 0.35 : 1);
+const pHRad = () => uval('hrad') * (RUSH.on ? 1.6 : 1);
 const wSpeed = () => uval('wspd') * pval('pteam') * (BO.work > 0 ? 1.5 : 1);
 const wCap = () => Math.round(uval('wcap'));
 const cSpeed = () => wSpeed() * (hasCarts() ? 1.5 : 1);   /* couriers and porters push carts */
 const cCap = () => Math.round(wCap() * (hasCarts() ? 1.5 : 1));
-const priceMult = () => regionMod('price') * uval('price') * (1 + PRESTIGE_BONUS * S.gold) * (BO.income > 0 ? 2 : 1) * (BO.ad > 0 ? 2 : 1) * (premX2() ? 2 : 1) * lvMult();
+const priceMult = () => albMult() * regionMod('price') * uval('price') * (1 + PRESTIGE_BONUS * S.gold) * (BO.income > 0 ? 2 : 1) * (BO.ad > 0 ? 2 : 1) * (premX2() ? 2 : 1) * lvMult();
 const growTime = i => uval('grow' + i) / (BO.grow > 0 ? 3 : 1);
 const nPlots = i => Math.round(uval('plots' + i));
 const procRate = (i, k) => uval((k === 0 ? 'rate1_' : 'rate2_') + i) * pval('pproc') * mgMaster(MGKEYS[i][k]);   /* 3 stars in its mini-game: +10 % (08_mastery.js) */
@@ -2780,7 +2918,7 @@ function loadHeavy(a) {
 const stamVal = () => uval('stam');
 /* speed factor for the player: a little slower when heavy, more when out of breath */
 function loadSpeedMult() {
-  if (hasTractor()) return 1;
+  if (hasTractor() || RUSH.on) return 1;
   const h = loadHeavy(P), soft = 1 / stamVal();
   let m = 1 - 0.15 * h * soft;
   if ((P.stam ?? 1) < 0.15) m *= 0.9;
@@ -2967,9 +3105,9 @@ function transfer(a, dt, fn, interval) {
 function doSell(a, force) {
   const it = takeOne(a, force ? () => true : t => marketAccepts(t) || (a.isP && orderFor(t)));
   if (!it) return false;
-  const m = W.market, v = ITEMS[it.t].v * priceMult() * fairMult(it.t);
+  const m = W.market, v0 = ITEMS[it.t].v * priceMult() * fairMult(it.t), v = a.isP && RUSH.on ? v0 * 2 : v0;   /* a rush doubles what the player sells by hand */
   addMoney(v, a);
-  if (a.isP) orderProgress(it.t);
+  if (a.isP) { if (RUSH.on) RUSH.earned += v0; else rushLoad(0.055); orderProgress(it.t); }
   S.stats.sold++; dq('sell', 1, it.t); evSold(it.t); S.stats.soldBy[it.t] = (S.stats.soldBy[it.t] | 0) + 1;
   m.bounce = 1; m.pend += v; m.pendN++;
   const top = stackTop(a);
@@ -2982,6 +3120,7 @@ function doSell(a, force) {
 function doDeposit(a, pr) {
   const it = takeOne(a, t => takes(pr, t));
   if (!it) return false;
+  if (a.isP) rushLoad(0.035);
   if (it.t === pr.inType) pr.st.in++; else pr.st.in2++;
   pr.pulse = 1;
   const top = stackTop(a);
@@ -2993,6 +3132,7 @@ function doCollect(a, pr) {
   if (pr.st.out < 1 || a.carry.length >= capOf(a)) return false;
   pr.st.out--;
   giveItem(a, pr.outType, pr.x, pr.y + pr.h / 2 + 8);
+  if (a.isP) goldRoll(pr.outType);
   Sfx.play('tick', 1 + Math.min(0.5, a.carry.length * 0.02));
   return true;
 }
@@ -3016,6 +3156,7 @@ function harvest(a, f, t) {
   t.g = 0; t.shake = 0.25;
   S.stats.harvested++; dq('harvest', 1);
   giveItem(a, f.c.crop, t.x, t.y);
+  if (a.isP) { rushLoad(0.055); goldRoll(f.c.crop); }
   if (f.c.animal) { for (let i = 0; i < 4; i++) part(t.x, t.y - 6, { vx: rnd(-55, 55), vy: rnd(-95, -35), g: 280, life: rnd(0.35, 0.6), size: rnd(2, 3.6), color: i % 2 ? f.c.col : '#fff6c0' }); return; }
   /* cut stalks fly up, land and bounce on the bed */
   for (let i = 0; i < 5; i++) part(t.x + rnd(-4, 4), t.y, { kind: 'stalk', vx: rnd(-60, 60), vy: rnd(-130, -60), g: 420, life: rnd(0.7, 1), size: rnd(3, 5), rot: rnd(TAU), vr: rnd(-14, 14), color: i % 2 ? f.c.col : '#d9b44a', gy: t.y + 6 + rnd(-3, 3), bn: 0.42 });
@@ -3337,7 +3478,7 @@ function workerTire(w, dt) {
     if (Math.hypot(P.x - w.x, P.y - w.y) < CHEER_R || w.restT > WORK_NAP) {
       const cheered = w.restT <= WORK_NAP;
       w.rest = false; w.work = 0; w.tire = rnd(WORK_SPELL[0], WORK_SPELL[1]);
-      if (cheered) { S.stats.cheered = (S.stats.cheered | 0) + 1; ftext(w.x, w.y - 50, L('Снова за работу!'), { color: '#c8ffb0', size: 13, life: 1.2 }); fxConfetti(w.x, w.y - 30, 8); Sfx.play('pop'); }
+      if (cheered) { rushAdd(0.06); S.stats.cheered = (S.stats.cheered | 0) + 1; ftext(w.x, w.y - 50, L('Снова за работу!'), { color: '#c8ffb0', size: 13, life: 1.2 }); fxConfetti(w.x, w.y - 30, 8); Sfx.play('pop'); }
       return false;
     }
     return true;
@@ -3459,6 +3600,7 @@ function orderProgress(t, a) {
   if (!orderDone(o)) return;
   const tip = orderTip(o);
   addMoney(tip, a || P);
+  if (!a) rushAdd(0.15);
   S.stats.orders = (S.stats.orders | 0) + 1; dq('order', 1);
   if (o.kind === 'rush') S.stats.ordRush = (S.stats.ordRush | 0) + 1;
   if (o.kind === 'bulk') S.stats.ordBulk = (S.stats.ordBulk | 0) + 1;
@@ -3704,6 +3846,7 @@ function update(dt) {
   updateSky(dt);
   updatePests(dt);   /* crows and the fox (07_pests.js) */
   masteryTick(dt);
+  updateRush(dt); updateDog(dt); updateGoldFx(dt);   /* 05_rush.js, 07_dog.js, 47_album.js */
   ambTick(dt);   /* birds, crickets, ovens (07_sky.js) */
   updateProcs(dt);
   updateWorkers(dt);
@@ -3722,7 +3865,7 @@ function update(dt) {
 function resetRuntime() {
   if (typeof miniClose === 'function') miniClose();   /* a new farm or a loaded save never keeps a mini-game open */
   P.stam = 1; P.tiredShown = false;
-  pestsReset();
+  pestsReset(); rushReset(); dogReset(); GF.on = false;
   ORD.t = 12; FAIR.t = 150; FAIR.left = 0; FAIR.item = null;
   for (const k in BO) BO[k] = 0;
   P.x = -110; P.y = 56; P.vx = P.vy = 0; P.carry = []; P.hcd = 0; P.tcd = 0;
@@ -3745,6 +3888,7 @@ function doPrestige() {
   S.appBuild = old.appBuild || 0;
   S.lv = old.lv || 1; S.xp = old.xp || 0; S.ltn = old.ltn | 0; S.rg = old.rg | 0;
   S.mgs = old.mgs || {}; S.mgDay = old.mgDay || { d: '', key: '' };   /* mini-game stars stay with the player */   /* the region (farm look) is kept on a new farm too */
+  S.alb = old.alb || {}; S.albMiss = old.albMiss | 0; S.fit = old.fit || 'farmer'; S.fitGot = old.fitGot || {}; S.dogMet = old.dogMet | 0;   /* the book, the wardrobe and the dog move along */
   S.ev = old.ev || null;
   S.life = old.life || {}; S.ach = old.ach || {}; S.vib = old.vib !== false; S.music = old.music !== false; S.notif = old.notif !== false; S.notifAsked = !!old.notifAsked;
   S.money = pval('pstart');
@@ -3838,6 +3982,70 @@ function updateCrateFall(c, dt) {
     else c.vz = 0;
   }
   c.sq = Math.max(0, (c.sq || 0) - dt * 4);
+}
+
+/* >>> 05_rush.js */
+/* ===== 05 rush: the harvest rush =====
+   Everything the player does by hand charges a meter: cutting, feeding workshops, selling, orders, chasing pests off,
+   cheering workers on. When it is full a button lights up and the player picks the moment: 12 seconds of a wide, fast
+   scythe, quick feet, no weight, and double pay for everything sold by hand. Workers never charge it and never profit from it.
+   Loads are measured against the backpack, so about eight full trips fill the meter at any stage of the game.
+   Not saved: a reload starts with an empty meter. */
+const RUSH_DUR = 12, RUSH_FADE = 25;
+const RUSH = { v: 0, on: false, left: 0, idle: 0, earned: 0, trail: 0, ready: false };
+const rushOn = () => RUSH.on;
+function rushReset() { RUSH.v = 0; RUSH.on = false; RUSH.left = 0; RUSH.idle = 0; RUSH.earned = 0; RUSH.ready = false; }
+function rushAdd(k) {
+  if (RUSH.on || !S) return;
+  RUSH.idle = 0;
+  RUSH.v = Math.min(1, RUSH.v + k * (life('rush') ? 1 : 2));   /* the very first one comes quickly, to show what it is */
+  if (RUSH.v >= 1 && !RUSH.ready) {
+    RUSH.ready = true; Sfx.play('goal'); buzz('ok');
+    ftext(P.x, P.y - 84, L('Аврал готов!'), { color: '#ffd23f', size: 19, life: 1.6 });
+    if (!life('rush')) toast(L('Нажми на молнию: 12 секунд скорости и двойной оплаты!'), 'bonus');
+  }
+}
+const rushLoad = k => rushAdd(k / Math.max(1, pCap()));   /* k: share of the meter that one full backpack gives */
+function rushStart() {
+  if (RUSH.on) return false;
+  if (!RUSH.ready) { toast(L('Работай своими руками: коси, носи и продавай, и молния зарядится')); return false; }
+  Object.assign(RUSH, { on: true, left: RUSH_DUR, earned: 0, ready: false, v: 1 });
+  P.stam = 1; dq('rush', 1);
+  banner(L('АВРАЛ!'), L('Скорость и двойная оплата'), '');
+  Sfx.play('boost'); buzz('big'); FX.shake = 6; fxConfetti(P.x, P.y - 30, 26);
+  return true;
+}
+function updateRush(dt) {
+  if (MINI.open) return;
+  if (RUSH.on) {
+    RUSH.left -= dt; RUSH.v = Math.max(0, RUSH.left / RUSH_DUR);
+    RUSH.trail -= dt;
+    if (RUSH.trail <= 0 && P.vx * P.vx + P.vy * P.vy > 900) {
+      RUSH.trail = 0.05;
+      part(P.x + rnd(-7, 7), P.y - rnd(2, 26), { vx: -P.vx * 0.12 + rnd(-10, 10), vy: rnd(-26, -6), life: rnd(0.35, 0.6), size: rnd(2, 4), color: Math.random() < 0.5 ? '#ffd23f' : '#fff3b0' });
+    }
+    if (RUSH.left <= 0) {
+      RUSH.on = false; RUSH.v = 0; RUSH.idle = 0;
+      if (RUSH.earned > 0) toast(L('Аврал принёс ещё +$') + fmt(RUSH.earned), 'bonus');
+    }
+    return;
+  }
+  RUSH.idle += dt;
+  if (!RUSH.ready && RUSH.idle > RUSH_FADE && RUSH.v > 0) RUSH.v = Math.max(0, RUSH.v - dt * 0.01);   /* cools slowly when nothing is done by hand; a full one waits */
+}
+
+/* ---------- the button ---------- */
+let rushSig = '';
+function rushHud() {
+  const b = $('bRush'); if (!b) return;
+  const show = running && (S.stats.harvested >= 10 || S.prestiges > 0), p = Math.round(RUSH.v * 100);
+  const sig = show + '|' + p + '|' + RUSH.on + '|' + RUSH.ready;
+  if (sig === rushSig) return;
+  rushSig = sig;
+  b.classList.toggle('show', show); b.classList.toggle('ready', RUSH.ready); b.classList.toggle('run', RUSH.on);
+  b.style.setProperty('--p', p);
+  $('rushT').textContent = RUSH.on ? String(Math.ceil(RUSH.left)) : '';
+  document.body.classList.toggle('rushing', RUSH.on);
 }
 
 /* >>> 06_goals.js */
@@ -4422,6 +4630,134 @@ function stepFish(f, tl, sp, live, dt) {
   a.face = Math.cos(a.h) >= 0 ? 1 : -1;
   if (animalFx > 0 && a.st === 'dart' && Math.random() < dt * 0.8) { animalFx--; fxRipple(a.x, a.y - 4, false, false); }
   tl.x = a.x; tl.y = a.y;
+}
+
+/* >>> 07_dog.js */
+/* ===== 07 dog: the farm dog =====
+   A puppy moves in once the mill stands. He trots after the player, sits down when nothing happens, and earns his keep:
+   he runs at crows and foxes and holds them up (chasing them off stays the player's job), and every few minutes he smells
+   something buried and leads the way. Dig it up for coins, or for a golden find that is still missing from the book.
+   A tap pets him. Nothing here is saved except S.dogMet and the lifetime counters. */
+const DOG = { on: false, isDog: true, x: 0, y: 0, vx: 0, vy: 0, face: 1, walk: 0, st: 'sit', still: 0, bark: 0, happy: 0, petCd: 0, rt: null };
+const TREAS = { on: false, x: 0, y: 0, left: 0, dig: 0, t: 90 };
+const DIG_TIME = 1, TREAS_LIFE = 75, DOG_HOLD = 9;
+const dogHome = () => S.ch[0].procs[0].built || S.prestiges > 0 || S.dogMet;
+function dogReset() { DOG.on = false; DOG.rt = null; DOG.bark = DOG.happy = DOG.petCd = 0; TREAS.on = false; TREAS.t = 90; TREAS.dig = 0; }
+function dogArrive() {
+  Object.assign(DOG, { on: true, x: P.x - 60, y: P.y + 14, vx: 0, vy: 0, st: 'sit', still: 0, rt: null });
+  collideCircle(DOG, 9, OBST);
+  if (S.dogMet) return;
+  S.dogMet = 1; DOG.happy = 3; fxPoof(DOG.x, DOG.y, 8); Sfx.play('bark');
+  setTimeout(() => { if (running) { toast('🐶 ' + L('На ферме новый друг: пёс Бублик! Погладь его'), 'bonus'); } }, 2600);
+}
+function dogPet() {
+  DOG.happy = 2.5; Sfx.play('bark'); buzz('ok');
+  for (let i = 0; i < 4; i++) part(DOG.x + rnd(-12, 12), DOG.y - 26, { vx: rnd(-10, 10), vy: rnd(-46, -24), life: rnd(0.7, 1.1), size: rnd(4, 6), color: '#ff5b7a', kind: 'heart' });
+  if (DOG.petCd <= 0) { DOG.petCd = 60; rushAdd(0.1); lifeAdd('pet', 1); }
+}
+/* where to bury it: any free patch of meadow a short run away */
+function treasSpawn() {
+  for (let n = 0; n < 40; n++) {
+    const d = W.decor[rndi(0, W.decor.length - 1)]; if (!d) return false;
+    const r = Math.hypot(d.x - P.x, d.y - P.y);
+    if (r < 220 || r > 640 || Math.abs(d.x) > WORLD.x1 - 60 || Math.abs(d.y) > WORLD.y1 - 60) continue;
+    if (nearPads(d.x, d.y) || insideRects(d.x, d.y, OBST, 30)) continue;
+    Object.assign(TREAS, { on: true, x: d.x, y: d.y, left: TREAS_LIFE, dig: 0 });
+    toast('🐾 ' + L('Бублик учуял клад! Беги за ним и копай'), 'bonus'); Sfx.play('bark'); DOG.bark = 1.2;
+    return true;
+  }
+  return false;
+}
+function treasTake() {
+  TREAS.on = false; TREAS.t = rnd(150, 230);
+  lifeAdd('dig', 1); rushAdd(0.2); DOG.happy = 3; Sfx.play('unlock'); buzz('ok'); FX.shake = 4;
+  for (let i = 0; i < 14; i++) part(TREAS.x, TREAS.y, { vx: rnd(-90, 90), vy: rnd(-190, -70), g: 480, life: rnd(0.6, 1), size: rnd(2, 4.5), color: i % 3 ? '#8a5a2b' : '#ffd23f', gy: TREAS.y + rnd(0, 10), bn: 0.35 });
+  const miss = ALB_ITEMS.filter(t => {
+    if (albHas(t)) return false;
+    const k = ITEM_CHAIN[t], c = S.ch[k.ch]; return c.unlocked && (k.st === 0 || c.procs[k.st - 1].built);
+  });
+  if (miss.length && Math.random() < 0.35) { goldFind(miss[rndi(0, miss.length - 1)]); return; }
+  const v = Math.round(Math.max(60 + 25 * (S.lv || 1), inc.rate * 30));
+  giftMoney(v); coinsToHud(9, TREAS.x, TREAS.y - 10);
+  ftext(TREAS.x, TREAS.y - 40, '+$' + fmt(v), { color: '#ffe066', size: 22, life: 1.6 });
+  toast('💰 ' + L('Клад! ') + '+$' + fmt(v), 'bonus');
+}
+function updateTreasure(dt) {
+  if (!TREAS.on) {
+    TREAS.t -= dt;
+    if (TREAS.t <= 0) TREAS.t = treasSpawn() ? 0 : 10;
+    return;
+  }
+  TREAS.left -= dt;
+  if (TREAS.left <= 0) { TREAS.on = false; TREAS.t = rnd(120, 180); return; }
+  if (Math.hypot(P.x - TREAS.x, P.y - TREAS.y) < 40) {
+    TREAS.dig += dt;
+    if (Math.random() < dt * 22) part(TREAS.x + rnd(-8, 8), TREAS.y, { vx: rnd(-60, 60), vy: rnd(-130, -50), g: 420, life: 0.6, size: rnd(2, 4), color: '#8a5a2b', gy: TREAS.y + 5, bn: 0.3 });
+    if (TREAS.dig >= DIG_TIME) treasTake();
+  } else TREAS.dig = Math.max(0, TREAS.dig - dt);
+}
+function updateDog(dt) {
+  if (!dogHome()) return;
+  if (!DOG.on) dogArrive();
+  if (MINI.open) return;
+  updateTreasure(dt);
+  DOG.bark = Math.max(0, DOG.bark - dt); DOG.happy = Math.max(0, DOG.happy - dt); DOG.petCd = Math.max(0, DOG.petCd - dt);
+  const dp = Math.hypot(P.x - DOG.x, P.y - DOG.y);
+  if (dp > 1100 && !TREAS.on) { DOG.x = P.x - 50; DOG.y = P.y + 10; collideCircle(DOG, 9, OBST); fxPoof(DOG.x, DOG.y, 6); return; }
+  let tx, ty, stop = 10, sp = Math.max(190, pSpeed() * 1.12), job = '';
+  const pt = pestTarget();
+  if (pt && Math.hypot(pt.x - DOG.x, pt.y - DOG.y) < 700) { tx = pt.x + (DOG.x < pt.x ? -34 : 34); ty = pt.y + 4; job = 'guard'; }
+  else if (TREAS.on) { tx = TREAS.x - 26; ty = TREAS.y + 2; job = 'dig'; }
+  else { const s = P.face || 1; tx = P.x - s * 44; ty = P.y + 12; stop = DOG.st === 'sit' ? 74 : 16; if (dp < 130) sp = Math.min(sp, 150 + dp); }
+  const d = Math.hypot(tx - DOG.x, ty - DOG.y);
+  if (d > stop) {
+    walkTo(DOG, tx, ty, sp, dt); collideCircle(DOG, 8, OBST);
+    DOG.st = 'run'; DOG.still = 0;
+  } else {
+    DOG.vx = DOG.vy = 0; DOG.still += dt;
+    DOG.st = job === 'dig' ? 'dig' : job === 'guard' ? 'guard' : 'sit';
+    if (job === 'guard') { DOG.face = pt.x > DOG.x ? 1 : -1; if (DOG.bark <= 0) { DOG.bark = 1.3; Sfx.play('bark'); } }
+    else if (job === 'dig') { DOG.face = 1; if (Math.random() < dt * 9) part(DOG.x + 14, DOG.y, { vx: rnd(-90, -30), vy: rnd(-90, -40), g: 420, life: 0.5, size: rnd(1.5, 3), color: '#8a5a2b', gy: DOG.y + 5, bn: 0.3 }); if (DOG.bark <= 0) { DOG.bark = 4; if (dp < 500) Sfx.play('bark'); } }
+    else if (dp > 4) DOG.face = P.x > DOG.x ? 1 : -1;
+  }
+}
+/* pests near a barking dog hesitate, for a while: crows peck at half speed, the fox waits up to DOG_HOLD seconds */
+const dogNear = (x, y) => DOG.on && DOG.st === 'guard' && Math.hypot(DOG.x - x, DOG.y - y) < 110;
+
+function drawTreasure(c, t) {
+  const x = TREAS.x, y = TREAS.y, p = TREAS.dig / DIG_TIME;
+  ell(c, x, y + 3, 19, 8, '#6f4520'); ell(c, x, y, 17, 7.5, '#94622f'); ell(c, x - 4, y - 2, 8, 3, '#b07a41');
+  c.strokeStyle = '#d9382c'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 7, y - 5); c.lineTo(x + 7, y + 3); c.moveTo(x + 7, y - 5); c.lineTo(x - 7, y + 3); c.stroke();
+  star(c, x + 11, y - 12, 5 + Math.sin(t * 5) * 2, t); c.fillStyle = '#fff3b0'; c.fill();
+  if (p > 0) { c.strokeStyle = 'rgba(20,32,24,.5)'; c.lineWidth = 6; c.beginPath(); c.arc(x, y - 34, 11, 0, TAU); c.stroke(); c.strokeStyle = '#ffd23f'; c.lineWidth = 4; c.beginPath(); c.arc(x, y - 34, 11, -Math.PI / 2, -Math.PI / 2 + TAU * p); c.stroke(); }
+}
+function drawDog(c, o, t) {
+  const run = o.st === 'run', sit = o.st === 'sit', dig = o.st === 'dig', w = o.walk * 8, up = run ? Math.abs(Math.sin(w)) * 3 : 0;
+  const A = '#c98242', B = '#f7e3c4', D = '#8a5226';
+  ell(c, o.x, o.y + 1, 14, 4.5, 'rgba(18,48,14,.2)');
+  c.save(); c.translate(o.x, o.y - up); c.scale(o.face, 1); c.lineCap = 'round';
+  /* tail: wags faster when happy */
+  const wag = Math.sin(t * (o.happy > 0 ? 24 : 9)) * (o.happy > 0 ? 6 : 3), bx = sit ? -8 : -10, by = sit ? -5 : -12;
+  c.strokeStyle = A; c.lineWidth = 4; c.beginPath(); c.moveTo(bx, by); c.quadraticCurveTo(bx - 7, by - 3, bx - 6 + wag * 0.5, by - 11 + Math.abs(wag) * 0.3); c.stroke();
+  /* legs */
+  c.strokeStyle = B; c.lineWidth = 3.6;
+  const l = run ? Math.sin(w) * 5 : dig ? Math.sin(t * 22) * 3 : 0;
+  c.beginPath();
+  if (sit) { c.moveTo(5, -8); c.lineTo(6, -1); c.moveTo(1, -7); c.lineTo(2, -1); c.moveTo(-6, -2); c.lineTo(-1, -1); }
+  else { c.moveTo(-7, -7); c.lineTo(-7 - l, -1); c.moveTo(-4, -7); c.lineTo(-4 + l, -1); c.moveTo(6, -7); c.lineTo(6 + l, -1); c.moveTo(9, -7); c.lineTo(9 - l, -1); }
+  c.stroke();
+  /* body */
+  if (sit) { c.save(); c.translate(-1, -9); c.rotate(-0.75); ell(c, 0, 0, 10.5, 7, A); ell(c, 4, 2, 6, 4, B); c.restore(); }
+  else { ell(c, 0, -10, 12, 6.6, A); ell(c, 3, -7.5, 8, 3.4, B); }
+  /* head */
+  const hx = sit ? 7 : 12, hy = (sit ? -23 : dig ? -10 + Math.sin(t * 11) * 2 : -18) - (o.bark > 0.9 ? 2 : 0);
+  c.fillStyle = '#e0413a'; rr(c, hx - 7, hy + 5, 11, 3.4, 1.7); c.fill(); circ(c, hx - 1, hy + 9.4, 1.9, '#ffd23f');
+  circ(c, hx, hy, 8, A); ell(c, hx + 5, hy + 2.6, 5.6, 4, B);
+  ell(c, hx - 5.5, hy + 0.5, 3.2, 6.6, D);
+  circ(c, hx + 9.6, hy + 0.8, 1.9, '#2b1b0e');
+  if (o.happy > 0) { c.strokeStyle = '#2b1b0e'; c.lineWidth = 1.4; c.beginPath(); c.arc(hx + 2.6, hy - 1.4, 1.9, Math.PI, 0); c.stroke(); } else { circ(c, hx + 2.6, hy - 1.8, 1.5, '#2b1b0e'); circ(c, hx + 3.1, hy - 2.3, 0.5, '#fff'); }
+  if (o.bark > 0.9) ell(c, hx + 7, hy + 6.4, 3, 2.4, '#8a2f2f'); else if (o.happy > 0 || run) { c.fillStyle = '#ff7f8f'; rr(c, hx + 4, hy + 5, 3.2, 5.2, 1.6); c.fill(); }
+  c.restore();
 }
 
 /* >>> 07_draw.js */
@@ -5244,8 +5580,10 @@ function drawMarket(c, m) {
     c.beginPath(); c.moveTo(x0 + (k - 4) * 0.8 - 1, top); c.lineTo(x0 + sw + (k - 3) * 0.8 + 1, top); c.lineTo(x0 + sw + (k - 3) * 1.4, top + ah); c.lineTo(x0 + (k - 4) * 1.4, top + ah); c.closePath(); c.fill();
     circ(c, x0 + sw / 2 + (k - 3.5) * 1.4, top + ah, sw / 2, k % 2 ? '#fff6e8' : '#ef4b4b'); c.fill();
   }
-  c.fillStyle = '#7a4a22'; rr(c, x - 31, by - 134, 62, 22, 6); c.fill();
-  txt(c, L('РЫНОК'), x, by - 123, 14, '#fff3d2', null);
+  c.font = '900 14px ' + FONT;
+  const sgn = L('РЫНОК'), sg = Math.max(62, c.measureText(sgn).width + 20);   /* the board fits the word in every language */
+  c.fillStyle = '#7a4a22'; rr(c, x - sg / 2, by - 134, sg, 22, 6); c.fill();
+  txt(c, sgn, x, by - 122.5, 14, '#fff3d2', null);
 }
 
 /* ---------- people ---------- */
@@ -5270,11 +5608,8 @@ function drawPerson(c, a, o) {
   circ(c, -5.2, -29 - bob, 1.9, 'rgba(255,120,110,.35)'); circ(c, 5.2, -29 - bob, 1.9, 'rgba(255,120,110,.35)');
   circ(c, face * 1.6 - 2.9, -31.5 - bob, 1.35, '#2b1b0e'); circ(c, face * 1.6 + 2.9, -31.5 - bob, 1.35, '#2b1b0e');
   c.strokeStyle = '#8a4b2a'; c.lineWidth = 1.1; c.beginPath(); c.arc(face * 1.2, -28.8 - bob, 2.2, 0.2, Math.PI - 0.2); c.stroke();
-  if (o.hat === 'straw') {
-    ell(c, 0, -36.5 - bob, 14, 4.6, '#e2b13a'); ell(c, 0, -37.2 - bob, 13, 3.8, '#f4c542');
-    c.fillStyle = '#ffd966'; rr(c, -7.6, -45 - bob, 15.2, 9, 5); c.fill();
-    c.fillStyle = '#d94b3a'; rr(c, -7.8, -39 - bob, 15.6, 3, 1.5); c.fill();
-  } else {
+  if (HATS[o.hat]) HATS[o.hat](c, bob, face);   /* 48_outfits.js */
+  else {
     c.fillStyle = o.hatc || '#3a86ff'; rr(c, -8.4, -42 - bob, 16.8, 10, 5); c.fill();
     ell(c, face * 5.5, -35 - bob, 6.4, 2.6, o.hatd || '#2a63c4');
   }
@@ -5634,6 +5969,9 @@ function render() {
   for (const f of W.fields) if (S.ch[f.ch].unlocked && inView((f.x0 + f.x1) / 2, (f.y0 + f.y1) / 2, 260)) drawField(f);
   for (const pd of W.pads) drawPadPlate(c, pd);
 
+  if (TREAS.on && inView(TREAS.x, TREAS.y, 60)) drawTreasure(c, t);
+  if (RUSH.on) { const k = 1 + Math.sin(t * 14) * 0.06, R = pHRad() * k; ell(c, P.x, P.y, R, R * 0.62, 'rgba(255,210,63,.2)'); c.strokeStyle = 'rgba(255,240,150,.8)'; c.lineWidth = 2.5; c.stroke(); }
+
   /* y-sorted layer */
   drawList.length = 0;
   for (const tr of W.trees) if (inView(tr.x, tr.y, 70)) drawList.push({ y: tr.y, k: 0, o: tr });
@@ -5650,6 +5988,7 @@ function render() {
   for (const l of lamps()) if (lampShown(l) && inView(l.x, l.y, 60)) drawList.push({ y: l.y, k: 10, o: l });
   drawList.push({ y: P.y, k: 4, o: P });
   for (const cr of PEST.crows) if (cr.on && inView(cr.x, cr.y, 60)) drawList.push({ y: cr.y, k: 11, o: cr });
+  if (DOG.on && inView(DOG.x, DOG.y, 60)) drawList.push({ y: DOG.y, k: 13, o: DOG });
   if (PEST.fox.on && inView(PEST.fox.x, PEST.fox.y, 60)) drawList.push({ y: PEST.fox.y, k: 12, o: PEST.fox });
   for (const w of W.workers) drawList.push({ y: w.y, k: 5, o: w });
   for (const cu of W.customers) drawList.push({ y: cu.y, k: 7, o: cu });
@@ -5662,13 +6001,14 @@ function render() {
       case 1: drawProc(e.o, false); break;
       case 2: drawProc(e.o, true); break;
       case 3: drawMarket(c, e.o); break;
-      case 4: drawLoad(c, P); if (hasTractor()) { drawTractor(c, P); const y0 = P.y; P.y -= 12; drawPerson(c, P, { body: '#2f8f5b', trim: '#1f6e44', hat: 'straw', pants: '#3b5ba5', pill: true }); P.y = y0; } else drawPerson(c, P, { body: '#2f8f5b', trim: '#1f6e44', hat: 'straw', pants: '#3b5ba5', pill: true }); drawSlash(c, P); break;
+      case 4: drawLoad(c, P); if (hasTractor()) { drawTractor(c, P); const y0 = P.y; P.y -= 12; drawPerson(c, P, heroLook()); P.y = y0; } else drawPerson(c, P, heroLook()); drawSlash(c, P); break;
       case 5: { if (e.o.rest) drawRestBubble(c, e.o, t); const ch = CHAINS[e.o.ch]; if ((e.o.role === 'c1' || e.o.role === 'c2') && hasCarts()) drawCart(c, e.o); if (e.o.role === 'm') { drawPerson(c, e.o, { s: 0.95, body: '#34445c', hatc: '#ffd23f', hatd: '#00000033', pants: '#252c38', skin: SKINS[e.o.id % 4] }); drawMgrTag(c, e.o); break; } drawPerson(c, e.o, { s: 0.88, body: ch.vest, hatc: e.o.role === 'h' ? '#f2c230' : e.o.role === 'c1' ? '#47a7ff' : '#a56cf0', hatd: '#00000033', pants: '#4a4f66', skin: SKINS[e.o.id % 4] }); break; }
       case 6: drawCoverSign(c, e.o); break;
       case 9: drawHanukkiah(c); break;
       case 10: drawLamp(c, e.o, t); break;
       case 11: drawCrow(c, e.o, t); break;
       case 12: drawFox(c, e.o); break;
+      case 13: drawDog(c, e.o, t); break;
       case 7: drawPerson(c, e.o, { s: 0.9, body: e.o.col, pants: '#4a4f66', skin: SKINS[e.o.skin], hatc: e.o.col, hatd: '#00000033' }); break;
       case 8: drawCrate(c, e.o); break;
     }
@@ -5693,10 +6033,11 @@ function render() {
   else if (P.zone !== W.market && W.orders.some(o => o.st === 'wait' && P.carry.some(it => it.t === o.t || it.t === o.t2))) drawArrow(c, W.market.zx, W.market.zy, 64, '#7ad7ff');
   if (W.crates.length) drawArrow(c, W.crates[0].x, W.crates[0].y, 76, '#ff7ab8');
   const pt = pestTarget(); if (pt) drawArrow(c, pt.x, pt.y, 90, '#ff5b4a');   /* crows or a fox: run there */
+  if (TREAS.on && !pt) drawArrow(c, TREAS.x, TREAS.y, 90, '#ffb35c');
   drawFx(c);
 
   drawNight(c, t);   /* the hour of the day and its lights (07_sky.js) */
-  drawPestGlow(c);
+  drawPestGlow(c); drawGoldFind(c);
   /* screen space */
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   drawRegionTint(c); drawWeather(c, t);   /* the region's look (06_regions.js) */
@@ -5876,7 +6217,7 @@ const pestReward = k => Math.round(Math.max(15 + 6 * (S.lv || 1), inc.rate * k))
 function pestPay(x, y, k, msg) {
   const v = pestReward(k);
   giftMoney(v); coinsToHud(6, x, y); ftext(x, y - 30, '+' + fmt(v), { color: '#ffd23f', size: 17 });
-  S.stats.scared = (S.stats.scared | 0) + 1; lifeAdd('guard', 1); PEST.scared++;
+  S.stats.scared = (S.stats.scared | 0) + 1; lifeAdd('guard', 1); rushAdd(0.15); PEST.scared++;
   toast(msg, 'good'); buzz('ok');
 }
 
@@ -5945,7 +6286,7 @@ function updateCrows(dt) {
       c.z = Math.max(0, Math.min(c.z, d * 0.35));
       c.st = c.z > 1 ? 'in' : 'hop';
     } else {
-      c.z = 0; c.st = 'peck'; c.peck += dt;
+      c.z = 0; c.st = 'peck'; c.peck += dogNear(c.x, c.y) ? dt * 0.5 : dt;
       if (!fl.landed) { fl.landed = true; toast(L('Вороны клюют урожай! Беги прогони их'), 'warn'); }
       if (c.peck >= CROW_PECK) {
         const t = c.t; t.g = 0; t.shake = 0.3; c.t = null; c.peck = 0; fl.eaten++;
@@ -5964,7 +6305,7 @@ function spawnFox(fi) {
   const f = cand[Math.floor(Math.random() * cand.length)];
   if (!f || PEST.fox.on) return false;
   const fx = PEST.fox, side = f.cx - WORLD.x0 > WORLD.x1 - f.cx ? -1 : 1;   /* it comes out of the woods on the side with room to sneak */
-  Object.assign(fx, { on: true, st: 'sneak', f, t: 0, ph: 0, gone: 0, face: -side });
+  Object.assign(fx, { on: true, st: 'sneak', f, t: 0, ph: 0, gone: 0, held: 0, face: -side });
   fx.x = clamp(f.cx + side * 560, WORLD.x0 + 30, WORLD.x1 - 30); fx.y = clamp(f.cy + rnd(-160, 160), WORLD.y0 + 30, WORLD.y1 - 30);
   toast(L('Лиса крадётся к загону! Догони и прогони её'), 'warn');
   Sfx.play('yip'); buzz('ok');
@@ -5987,6 +6328,7 @@ function updateFox(dt) {
     pestPay(fx.x, fx.y, 15, L('Лиса убежала! Животные целы'));
     Sfx.play('yip'); foxFlee(); return;
   }
+  if (dogNear(fx.x, fx.y) && (fx.held || 0) < DOG_HOLD) { fx.held = (fx.held || 0) + dt; return; }   /* the dog holds it up: time to run over */
   const f = fx.f, tx = clamp(fx.x, f.x0 - 18, f.x1 + 18), ty = clamp(fx.y, f.y0 - 18, f.y1 + 18), d = Math.hypot(tx - fx.x, ty - fx.y);
   if (fx.st === 'sneak') {
     if (d > 4) { const sp = 46; fx.x += (tx - fx.x) / d * sp * dt; fx.y += (ty - fx.y) / d * sp * dt; if (Math.abs(tx - fx.x) > 1) fx.face = tx > fx.x ? 1 : -1; }
@@ -6779,6 +7121,7 @@ function miniEl() {
 function onWorldTap(cx, cy) {
   if (!running || !S || UI.shopOpen || MINI.open || $('modal').classList.contains('on')) return;
   const wx = (cx - cam.sx) / cam.zoom + cam.x, wy = (cy - cam.sy) / cam.zoom + cam.y;
+  if (DOG.on && Math.hypot(wx - DOG.x, wy - (DOG.y - 12)) < 26) { dogPet(); return; }
   let best = null, bd = 1e9;
   for (const pr of allProcs()) {
     if (!pr.st.built) continue;
@@ -7341,10 +7684,12 @@ function toast(msg, kind) {
   setTimeout(() => { if (d.parentNode) d.parentNode.removeChild(d); }, 3200);
 }
 /* big news gets the stage: the toasts step back while it shows */
-function banner(title, sub) {
+function banner(title, sub, img) {   /* img: a picture above the title; '' only lifts the banner clear of the player */
   const b = $('banner'); if (!b) return;
   b.innerHTML = '<b></b><span></span>';
   b.firstChild.textContent = title; b.lastChild.textContent = sub || '';
+  if (img) { const i = document.createElement('img'); i.alt = ''; i.src = img; b.prepend(i); }
+  b.classList.toggle('hi', img !== undefined);
   b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
   document.body.classList.add('bannering'); clearTimeout(banner.t); banner.t = setTimeout(() => document.body.classList.remove('bannering'), 2500);
 }
@@ -7384,6 +7729,7 @@ function openMenu() {
     [
       ...(Monet.mode === 'demo' ? [{ label: EV.preview ? L('Выключить предпросмотр Хануки') : '🕎 ' + L('Предпросмотр Хануки (видишь только ты)'), fn: () => { EV.preview = !EV.preview; EV.shown = false; evTick(); } }] : []),
       { label: '🏆 ' + L('Достижения') + ' ' + achCount().join('/'), fn: () => setTimeout(openAch, 0) },
+      { label: '📖 ' + L('Книга фермера'), fn: () => setTimeout(openAlbum, 0) },
       { label: L('Таблица лидеров'), fn: () => setTimeout(openBoard, 0) },
       ...(xferOn() ? [{ label: L('Перенести на другой телефон'), fn: () => setTimeout(xferMake, 0) }, { label: L('У меня есть код'), fn: () => setTimeout(xferAsk, 0) }] : []),
       { label: '💾 ' + L('Резервная копия'), fn: () => setTimeout(bkMake, 0) },
@@ -7693,6 +8039,7 @@ function uiSlow() {
   dailyTick();
   introTick();
   achCheck();
+  fitCheck(); albHud();
   setText('rate', '+' + fmt(inc.rate) + L('/с'));
   const gi = goalInfo();
   UI.tg = gi.tg;
@@ -7717,6 +8064,7 @@ function uiFrame(dt) {
   UI.dm += (S.money - UI.dm) * Math.min(1, dt * 10);
   if (Math.abs(S.money - UI.dm) < 0.5) UI.dm = S.money;
   setText('money', fmt(UI.dm));
+  rushHud();
   UI.t += dt;
   if (UI.t > 0.25) { UI.t = 0; uiSlow(); }
 }
@@ -7730,6 +8078,8 @@ function uiInit() {
   $('bSound').addEventListener('click', () => { Sfx.init(); toggleSound(); });
   $('bMenu').addEventListener('click', () => { Sfx.init(); openMenu(); });
   $('bLevel').addEventListener('click', e => { e.stopPropagation(); Sfx.init(); openLevel(); });
+  $('bRush').addEventListener('click', () => { Sfx.init(); rushStart(); });
+  $('bBook').addEventListener('click', () => { Sfx.init(); openAlbum(S.fitNew && !S.albNew ? 'fit' : 'gold'); });
   $('bEvent').addEventListener('click', () => { Sfx.init(); openEvent(); });
   $('modal').addEventListener('click', e => { if (e.target === $('modal')) hideModal(); });
   $('tabs').addEventListener('click', e => {
@@ -8593,6 +8943,7 @@ const QK = {
   order:   { ic: '🙋', t: () => L('Выполни заказы покупателей') },
   earn:    { ic: '💰', t: () => L('Заработай деньги') },
   crate:   { ic: '🎁', t: () => L('Открой бонус-ящики') },
+  rush:    { ic: '⚡', t: () => L('Устрой авралы') },
   upg:     { ic: '⬆️', t: () => L('Купи улучшения') },
   make:    { ic: '🏭', t: q => L('Сделай: ') + ITEMS[q.t].n },
 };
@@ -8605,6 +8956,7 @@ function pickQuests(day) {
     { k: 'harvest', n: 90 * k },
     { k: 'earn', n: Math.round(Math.max(2000, rate * 900)) },
     { k: 'crate', n: 3 },
+    { k: 'rush', n: 3 },
     { k: 'upg', n: 4 + k },
   ];
   if (lastBuilt) pool.push({ k: 'make', n: 30 * k, t: lastBuilt });   /* only products made in a workshop */
@@ -8716,6 +9068,9 @@ const ACHF = [
   { id: 'loyal', ic: '📅', n: () => L('Верный фермер'), d: () => L('Дней подряд с подарком'), v: () => Math.max(life('streak'), (S.daily && S.daily.streak) || 0), tiers: [[3, 2], [7, 4]] },
   { id: 'guard', ic: '🦊', n: () => L('Сторож'), d: () => L('Прогони ворон и лис'), v: () => life('guard'), tiers: [[5, 1], [25, 2], [100, 4]] },
   { id: 'star', ic: '⭐', n: () => L('Мастер на все руки'), d: () => L('Собери звёзды в мини-играх'), v: () => (S.mgs ? mgStarTotal() : 0), tiers: [[5, 1], [20, 3], [45, 5], [90, 10]] },
+  { id: 'rush', ic: '⚡', n: () => L('Ударник'), d: () => L('Устрой авралы'), v: () => life('rush'), tiers: [[3, 1], [25, 2], [100, 4]] },
+  { id: 'dig', ic: '🐾', n: () => L('Кладоискатель'), d: () => L('Выкопай клады'), v: () => life('dig'), tiers: [[1, 1], [10, 2], [50, 4]] },
+  { id: 'alb', ic: '📖', n: () => L('Коллекционер'), d: () => L('Собери золотые находки'), v: () => albCount(), tiers: [[3, 1], [12, 3], [24, 5], [36, 10]] },
   { id: 'fair', ic: '🎪', n: () => L('Ярмарочный день'), d: () => L('Продай товары на ярмарке'), v: () => life('fair'), tiers: [[50, 1], [500, 3]] },
   ...CHAINS.map((c, i) => ({ id: 'make' + i, ic: c.ic, n: () => L('Мастер: ') + ITEMS[c.it2].n, d: () => L('Сделай: ') + ITEMS[c.it2].n, v: () => lifeMade(c.it2), tiers: [[[1000, 500, 500, 300, 200, 100, 100, 80, 60, 50][i] || 50, [2, 2, 3, 3, 4, 5, 5, 6, 6, 7][i] || 7]] })),
 ];
@@ -8770,6 +9125,112 @@ function openAch() {
       (all ? '<span class="dok">✓</span>' : '<span class="drew">+' + ears + ' 🌟</span>') + '</div>';
   }
   showModal(L('Достижения'), h + '</div>', [{ label: L('Закрыть'), cls: 'main' }]);
+}
+
+/* >>> 47_album.js */
+/* ===== 47 album: golden finds =====
+   Now and then the player cuts or picks up a golden one: every product has a golden twin to collect.
+   A new find adds 1 % to all income for good, a full district page adds golden ears. Finding one again pays coins.
+   Only what the player handles himself can be golden. The book is kept on a new farm. */
+const ALB_ITEMS = []; CHAINS.forEach(c => ALB_ITEMS.push(c.crop, c.it1, c.it2));
+const ALB_BONUS = 0.01, ALB_SET_EARS = 3, ALB_FIRST = 25, ALB_NEW = 1 / 320, ALB_DUP = 1 / 1100;
+const albHas = t => !!(S && S.alb && S.alb[t]);
+function albCount() { let n = 0; if (S && S.alb) for (const k in S.alb) n++; return n; }
+const albMult = () => 1 + ALB_BONUS * albCount();
+const GF = { on: false, t: '', age: 0, fresh: false };   /* the find being shown over the player */
+/* chance per item handled: a fresh one gets likelier the longer the wait (S.albMiss), so nobody is left without */
+function goldRoll(t) {
+  if (ITEM_CHAIN[t] === undefined || ITEM_CHAIN[t].ch < 0) return;
+  S.albMiss = (S.albMiss | 0) + 1;
+  const fresh = !albHas(t);
+  if (albCount() === 0) { if (S.albMiss >= ALB_FIRST) goldFind(t); return; }   /* the first one soon, to show what it is */
+  const ch = fresh ? ALB_NEW * (0.5 + Math.min(3, S.albMiss / 400)) : ALB_DUP;
+  if (Math.random() < ch) goldFind(t);
+}
+function goldFind(t) {
+  const fresh = !albHas(t);
+  S.alb = S.alb || {}; S.alb[t] = Math.min(9999, (S.alb[t] | 0) + 1);
+  Object.assign(GF, { on: !fresh, t, age: 0, fresh });   /* a new one is shown large in the banner */
+  fxConfetti(P.x, P.y - 60, fresh ? 34 : 14); buzz('ok');
+  for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; part(P.x, P.y - 70, { vx: Math.cos(a) * 90, vy: Math.sin(a) * 90, life: 0.6, size: 3, color: '#ffe066' }); }
+  if (!fresh) {
+    const v = Math.round(Math.max(40 + 10 * (S.lv || 1), inc.rate * 15));
+    giftMoney(v); coinsToHud(6, P.x, P.y - 50); Sfx.play('goal');
+    toast(L('Снова золотая находка: ') + ITEMS[t].n + ' · +$' + fmt(v), 'bonus');
+    return;
+  }
+  S.albMiss = 0; S.albNew = 1;
+  lifeAdd('gold', 1); Sfx.play('unlock'); addXP(15, true);
+  banner(L('Золотая находка!'), ITEMS[t].n + ' · +1% ' + L('к доходу навсегда'), goldImg(t, true));
+  const c = CHAINS[ITEM_CHAIN[t].ch];
+  if (albHas(c.crop) && albHas(c.it1) && albHas(c.it2)) {
+    S.gbuy = (S.gbuy | 0) + ALB_SET_EARS;
+    setTimeout(() => { banner(L('Страница собрана!'), c.name + ' · +' + ALB_SET_EARS + ' 🌟'); Sfx.play('unlock'); fxConfetti(P.x, P.y - 40, 40); }, 2700);
+  }
+  saveGame();
+}
+/* golden twin of an item, or its dark outline while it is not found yet; painted once per item */
+const goldCache = {};
+function goldIcon(t, found) {
+  const k = t + (found ? 1 : 0);
+  if (!goldCache[k]) {
+    const cv2 = document.createElement('canvas'); cv2.width = cv2.height = 72;
+    const c = cv2.getContext('2d'); drawItem(c, t, 36, 36, 3.3);
+    c.globalCompositeOperation = 'source-atop';
+    if (found) {
+      const m = document.createElement('canvas'); m.width = m.height = 72; m.getContext('2d').drawImage(cv2, 0, 0);   /* the item's own shape, to cut the tint to */
+      c.globalCompositeOperation = 'color'; c.fillStyle = '#ffb800'; c.fillRect(0, 0, 72, 72);
+      c.globalCompositeOperation = 'destination-in'; c.drawImage(m, 0, 0);
+      c.globalCompositeOperation = 'source-atop';
+      const g = c.createLinearGradient(10, 6, 60, 66); g.addColorStop(0, 'rgba(255,250,200,.75)'); g.addColorStop(0.45, 'rgba(255,200,40,.35)'); g.addColorStop(1, 'rgba(210,130,0,.45)');
+      c.fillStyle = g; c.fillRect(0, 0, 72, 72);
+    } else { c.fillStyle = '#b9c7ae'; c.fillRect(0, 0, 72, 72); }
+    goldCache[k] = cv2;
+  }
+  return goldCache[k];
+}
+const goldUrl = {};
+const goldImg = (t, found) => { const k = t + (found ? 1 : 0); return goldUrl[k] || (goldUrl[k] = goldIcon(t, found).toDataURL()); };
+function updateGoldFx(dt) { if (GF.on) { GF.age += dt; if (GF.age > 2.2) GF.on = false; } }
+function drawGoldFind(c) {
+  if (!GF.on) return;
+  const a = GF.age, k = easeBack(Math.min(1, a / 0.4)), al = a > 1.8 ? 1 - (a - 1.8) / 0.4 : 1, x = P.x, y = P.y - 118 - Math.min(14, a * 10);
+  c.save(); c.globalAlpha = Math.max(0, al); c.translate(x, y); c.scale(k, k);
+  c.save(); c.rotate(a * 0.8); c.fillStyle = 'rgba(255,220,90,.35)';
+  for (let i = 0; i < 8; i++) { c.rotate(TAU / 8); c.beginPath(); c.moveTo(0, 0); c.lineTo(46, -8); c.lineTo(46, 8); c.closePath(); c.fill(); }
+  c.restore();
+  circ(c, 0, 0, 25, 'rgba(255,250,225,.92)'); c.strokeStyle = '#ffc21a'; c.lineWidth = 3; c.stroke();
+  c.drawImage(goldIcon(GF.t, true), -21, -21, 42, 42);
+  c.restore();
+}
+
+/* ---------- the book: two pages, finds and outfits ---------- */
+function openAlbum(tab) {
+  const fit = tab === 'fit', n = albCount();
+  let h = '<div class="atabs"><button data-a="gold" class="' + (fit ? '' : 'on') + '">' + L('Находки') + ' ' + n + '/' + ALB_ITEMS.length + '</button><button data-a="fit" class="' + (fit ? 'on' : '') + '">' + L('Наряды') + ' ' + fitCount() + '/' + FITS.length + '</button></div>';
+  if (fit) h += fitHtml();
+  else {
+    h += '<p class="how">' + L('Золотые товары попадаются, когда ты сам косишь и забираешь товар из цехов. Каждый новый: +1% к доходу навсегда. Страница: ') + '+' + ALB_SET_EARS + ' 🌟</p><div class="albt">' + L('Бонус к доходу: ') + '<b>+' + Math.round(n * ALB_BONUS * 100) + '%</b></div>';
+    CHAINS.forEach((c, i) => {
+      const its = [c.crop, c.it1, c.it2], open = S.ch[i].unlocked || its.some(albHas), full = its.every(albHas);
+      h += '<div class="albr' + (full ? ' full' : '') + '"><div class="albn">' + (open ? c.ic + ' ' + c.name : '🔒 ' + L('Новый район')) + (full ? ' ✓' : '') + '</div><div class="albi">' +
+        its.map(t => '<div class="' + (albHas(t) ? 'on' : '') + '"><img alt="" src="' + goldImg(t, albHas(t)) + '"><span>' + (albHas(t) || open ? ITEMS[t].n : '?') + '</span>' + (S.alb && S.alb[t] > 1 ? '<em>×' + S.alb[t] + '</em>' : '') + '</div>').join('') + '</div></div>';
+    });
+  }
+  showModal(L('Книга фермера'), h, [{ label: L('Закрыть'), cls: 'main' }]);
+  if (fit) { S.fitNew = 0; fitPaint(); } else S.albNew = 0;
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('.atabs button'); if (t) { openAlbum(t.dataset.a); return; }
+  const f = e.target.closest('.fitc'); if (f) fitWear(f.dataset.f);
+});
+let albSig = '';
+function albHud() {
+  const b = $('bBook'); if (!b) return;
+  const sig = (running && (albCount() > 0 || fitCount() > 1)) + '|' + !!(S.albNew || S.fitNew);
+  if (sig === albSig) return;
+  albSig = sig;
+  b.classList.toggle('show', sig.startsWith('true')); b.classList.toggle('dot', !!(S.albNew || S.fitNew));
 }
 
 /* >>> 47_notif.js */
@@ -8981,6 +9442,68 @@ async function bkUse() {
   banner(L('Игра восстановлена!'), L('Накоплено $') + fmt(S.money));
 }
 
+/* >>> 48_outfits.js */
+/* ===== 48 outfits: looks for the farmer, unlocked by playing (never sold) =====
+   S.fit: what is worn, S.fitGot: what is unlocked. Both are kept on a new farm. Looks change nothing in the economy. */
+const FITS = [
+  { id: 'farmer', n: () => L('Фермер'), d: () => L('Твой первый наряд'), v: () => 1, t: 1, o: { body: '#2f8f5b', trim: '#1f6e44', pants: '#3b5ba5', hat: 'straw' } },
+  { id: 'baker', n: () => L('Пекарь'), d: () => L('Достигни 5 уровня'), v: () => S.lv || 1, t: 5, o: { body: '#ffffff', trim: '#ff8a5c', pants: '#5b6a86', hat: 'chef' } },
+  { id: 'cowboy', n: () => L('Ковбой'), d: () => L('Прогони ворон и лис'), v: () => life('guard'), t: 10, o: { body: '#b5482f', trim: '#6b3a1e', pants: '#3f5f94', hat: 'cowboy' } },
+  { id: 'winter', n: () => L('Зимний'), d: () => L('Забери подарок 3 дня подряд'), v: () => Math.max(life('streak'), (S.daily && S.daily.streak) || 0), t: 3, o: { body: '#d6394c', trim: '#ffffff', pants: '#2f4570', hat: 'beanie' } },
+  { id: 'pirate', n: () => L('Пират'), d: () => L('Выкопай клады'), v: () => life('dig'), t: 8, o: { body: '#f3f3f3', trim: '#c0283a', pants: '#2b2b38', hat: 'pirate' } },
+  { id: 'gent', n: () => L('Джентльмен'), d: () => L('Выполни заказы покупателей'), v: () => life('order'), t: 40, o: { body: '#39324f', trim: '#e3b23c', pants: '#26213a', hat: 'top' } },
+  { id: 'flower', n: () => L('Летний венок'), d: () => L('Устрой авралы'), v: () => life('rush'), t: 25, o: { body: '#ff9ac1', trim: '#ffffff', pants: '#6bb7d9', hat: 'wreath' } },
+  { id: 'wizard', n: () => L('Волшебник'), d: () => L('Собери 15 звёзд в мини-играх'), v: () => mgStarTotal(), t: 15, o: { body: '#5b3fa8', trim: '#ffd23f', pants: '#3b2a75', hat: 'wizard' } },
+  { id: 'king', n: () => L('Король'), d: () => L('Начни новую ферму'), v: () => S.prestiges || 0, t: 1, o: { body: '#a3203a', trim: '#ffe9b0', pants: '#4a2a6b', hat: 'crown' } },
+  { id: 'gold', n: () => L('Золотой фермер'), d: () => L('Собери все золотые находки'), v: () => albCount(), t: 36, o: { body: '#ffc21a', trim: '#fff3b0', pants: '#d99a00', hat: 'goldstraw' } },
+];
+const FITM = {}; FITS.forEach(f => { FITM[f.id] = f; f.o.pill = true; });
+const fitGot = id => id === 'farmer' || !!(S.fitGot && S.fitGot[id]);
+function fitCount() { let n = 0; for (const f of FITS) if (fitGot(f.id)) n++; return n; }
+const heroLook = () => (FITM[S && S.fit] || FITS[0]).o;
+/* a few times a second with the HUD: a newly earned look is announced once */
+function fitCheck() {
+  if (!running) return;
+  S.fitGot = S.fitGot || {};
+  for (const f of FITS) {
+    if (fitGot(f.id) || f.v() < f.t) continue;
+    S.fitGot[f.id] = 1; S.fitNew = 1;
+    toast('👕 ' + L('Новый наряд: ') + f.n() + '. ' + L('Он в книге фермера'), 'bonus'); Sfx.play('goal');
+    return;
+  }
+}
+function fitWear(id) {
+  if (!fitGot(id)) { Sfx.play('err'); return; }
+  S.fit = id; Sfx.play('pop'); fxPoof(P.x, P.y - 10, 10); saveGame(); openAlbum('fit');
+}
+function fitHtml() {
+  return '<p class="how">' + L('Наряды открываются за игру. Нажми, чтобы надеть.') + '</p><div class="fits">' + FITS.map(f => {
+    const g = fitGot(f.id), on = (S.fit || 'farmer') === f.id;
+    return '<button class="fitc' + (g ? '' : ' lock') + (on ? ' on' : '') + '" data-f="' + f.id + '"><canvas width="132" height="140"></canvas><b>' + f.n() + '</b><span>' + (on ? L('Надет') : g ? L('Надеть') : f.d() + ' · ' + fmt(Math.min(f.v(), f.t)) + '/' + f.t) + '</span></button>';
+  }).join('') + '</div>';
+}
+function fitPaint() {
+  document.querySelectorAll('.fitc').forEach(b => {
+    const c = b.querySelector('canvas').getContext('2d'), f = FITM[b.dataset.f];
+    c.setTransform(2.35, 0, 0, 2.35, 66, 136);
+    drawPerson(c, { x: 0, y: 0, vx: 0, vy: 0, face: 1, walk: 0, id: 0, swing: 0 }, Object.assign({}, f.o, { pill: false }));
+    if (!fitGot(f.id)) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(120,140,115,.82)'; c.fillRect(0, 0, 132, 140); }
+  });
+}
+/* hats: drawn over the head, b = how far the head has bobbed up, f = facing */
+const HATS = {
+  straw(c, b) { ell(c, 0, -36.5 - b, 14, 4.6, '#e2b13a'); ell(c, 0, -37.2 - b, 13, 3.8, '#f4c542'); c.fillStyle = '#ffd966'; rr(c, -7.6, -45 - b, 15.2, 9, 5); c.fill(); c.fillStyle = '#d94b3a'; rr(c, -7.8, -39 - b, 15.6, 3, 1.5); c.fill(); },
+  goldstraw(c, b) { ell(c, 0, -36.5 - b, 15, 4.8, '#d99a00'); ell(c, 0, -37.2 - b, 14, 4, '#ffc21a'); c.fillStyle = '#ffdf6b'; rr(c, -7.6, -45 - b, 15.2, 9, 5); c.fill(); c.fillStyle = '#fff6cf'; rr(c, -7.8, -39 - b, 15.6, 3, 1.5); c.fill(); star(c, 5, -43 - b, 4.5 + Math.sin(T.t * 4) * 1.5, T.t); c.fillStyle = '#fff'; c.fill(); },
+  chef(c, b) { circ(c, -5.5, -45 - b, 5.6, '#f1f1ee'); circ(c, 5.5, -45 - b, 5.6, '#f1f1ee'); circ(c, 0, -47.5 - b, 6.6, '#fff'); c.fillStyle = '#fff'; rr(c, -8, -43 - b, 16, 8, 2); c.fill(); c.fillStyle = '#d5dad3'; c.fillRect(-8, -37 - b, 16, 1.8); },
+  cowboy(c, b) { c.fillStyle = '#7a4a22'; c.beginPath(); c.moveTo(-16, -40 - b); c.quadraticCurveTo(-9, -34 - b, 0, -34.5 - b); c.quadraticCurveTo(9, -34 - b, 16, -40 - b); c.quadraticCurveTo(10, -31.5 - b, 0, -31.8 - b); c.quadraticCurveTo(-10, -31.5 - b, -16, -40 - b); c.fill(); c.fillStyle = '#93602f'; c.beginPath(); c.moveTo(-8, -35 - b); c.lineTo(-7, -46 - b); c.quadraticCurveTo(-3, -48 - b, 0, -45 - b); c.quadraticCurveTo(3, -48 - b, 7, -46 - b); c.lineTo(8, -35 - b); c.closePath(); c.fill(); c.fillStyle = '#ffd23f'; c.fillRect(-8, -38.5 - b, 16, 2.4); },
+  beanie(c, b) { c.fillStyle = '#d6394c'; c.beginPath(); c.arc(0, -35 - b, 9, Math.PI, 0); c.closePath(); c.fill(); c.fillStyle = '#fff'; rr(c, -9.6, -37 - b, 19.2, 4.6, 2.3); c.fill(); circ(c, 0, -45 - b, 3.6, '#fff'); },
+  pirate(c, b, f) { c.fillStyle = '#c0283a'; c.beginPath(); c.arc(0, -34 - b, 9.2, Math.PI, 0); c.closePath(); c.fill(); for (const [x, y] of [[-4, -38], [2, -40], [5, -36.5]]) circ(c, x, y - b, 1.1, '#fff'); c.fillStyle = '#c0283a'; c.beginPath(); c.moveTo(-f * 8, -35 - b); c.lineTo(-f * 15, -32 - b); c.lineTo(-f * 13, -37.5 - b); c.closePath(); c.fill(); circ(c, f * 1.6 + 2.9 * f, -31.5 - b, 2.7, '#1d1d26'); c.strokeStyle = '#1d1d26'; c.lineWidth = 1; c.beginPath(); c.moveTo(-8.5, -33.5 - b); c.lineTo(8.5, -33 - b); c.stroke(); },
+  top(c, b) { ell(c, 0, -37 - b, 12.5, 3.2, '#1d1930'); c.fillStyle = '#2b2542'; rr(c, -7.5, -51 - b, 15, 14, 2); c.fill(); c.fillStyle = '#e3b23c'; c.fillRect(-7.5, -41 - b, 15, 2.8); },
+  wreath(c, b) { const col = ['#ff6fa5', '#ffd23f', '#fff', '#a56cf0', '#ff8a5c']; for (let i = 0; i < 7; i++) { const x = -9 + i * 3, y = -37 - b - Math.sin(i / 6 * Math.PI) * 3; circ(c, x, y + 1, 2.6, '#4caf50'); circ(c, x, y, 2.2, col[i % 5]); circ(c, x, y, 0.8, '#fff3b0'); } },
+  wizard(c, b, f) { ell(c, 0, -37 - b, 14, 3.8, '#3b2a75'); c.fillStyle = '#5b3fa8'; c.beginPath(); c.moveTo(-9, -37 - b); c.quadraticCurveTo(-3, -48 - b, -f * 4, -57 - b); c.quadraticCurveTo(4, -48 - b, 9, -37 - b); c.closePath(); c.fill(); star5(c, 0, -43 - b, 3); c.fillStyle = '#ffd23f'; c.fill(); },
+  crown(c, b) { c.fillStyle = '#ffc21a'; c.beginPath(); c.moveTo(-9, -36 - b); c.lineTo(-10, -47 - b); c.lineTo(-5, -42 - b); c.lineTo(0, -49 - b); c.lineTo(5, -42 - b); c.lineTo(10, -47 - b); c.lineTo(9, -36 - b); c.closePath(); c.fill(); c.fillStyle = '#e09a00'; c.fillRect(-9, -38.5 - b, 18, 2.6); circ(c, 0, -41.5 - b, 1.7, '#e63950'); circ(c, -5.5, -40.5 - b, 1.2, '#47a7ff'); circ(c, 5.5, -40.5 - b, 1.2, '#38c26b'); },
+};
+
 /* >>> 50_main.js */
 /* ===== 09 main: input, save/load, loop, boot ===== */
 const joy = { id: null, on: false, ox: 0, oy: 0, x: 0, y: 0 };
@@ -9030,6 +9553,7 @@ cv.addEventListener('contextmenu', e => e.preventDefault());
 window.addEventListener('keydown', e => {
   if (e.code === 'ArrowUp' || e.code === 'ArrowDown' || e.code === 'ArrowLeft' || e.code === 'ArrowRight' || e.code === 'Space') e.preventDefault();
   keys[e.code] = true;
+  if (e.code === 'KeyR' && running) rushStart();
   if (e.code === 'KeyU' || e.code === 'KeyE') { if (running) setShop(!UI.shopOpen); }
 });
 window.addEventListener('keyup', e => { keys[e.code] = false; });
@@ -9125,6 +9649,11 @@ function sanitizeSave() {
   if (!S.stats || typeof S.stats !== 'object') S.stats = newState().stats;
   if (!S.mgs || typeof S.mgs !== 'object' || Array.isArray(S.mgs)) S.mgs = {};
   for (const k in S.mgs) { const r = S.mgs[k]; if (!r || typeof r !== 'object' || !/^\d+_[01f]$/.test(k)) { delete S.mgs[k]; continue; } r.s = Math.floor(num(r.s, 0, 3, 0)); r.b = Math.floor(num(r.b, 0, 999, 0)); }
+  if (!S.alb || typeof S.alb !== 'object' || Array.isArray(S.alb)) S.alb = {};
+  for (const k in S.alb) { const v = Math.floor(num(S.alb[k], 0, 9999, 0)); if (v < 1 || !ALB_ITEMS.includes(k)) delete S.alb[k]; else S.alb[k] = v; }
+  S.albMiss = Math.floor(num(S.albMiss, 0, 1e9, 0));
+  if (!S.fitGot || typeof S.fitGot !== 'object' || Array.isArray(S.fitGot)) S.fitGot = {};
+  if (typeof S.fit !== 'string' || !FITM[S.fit] || !fitGot(S.fit)) S.fit = 'farmer';
   if (!S.mgDay || typeof S.mgDay !== 'object' || typeof S.mgDay.d !== 'string' || typeof S.mgDay.key !== 'string') S.mgDay = { d: '', key: '' };
   for (const k of ['burned', 'bought', 'ordRush', 'ordBulk', 'ordMiss', 'mgPlayed', 'scared', 'pecked', 'foxStole']) S.stats[k] = Math.floor(num(S.stats[k], 0, 1e12, 0));
 }
@@ -9281,6 +9810,7 @@ window.addEventListener('pagehide', () => { saveGame(); cloudPush(true); boardPu
 if (/[?&]debug/.test(location.search)) {
   window.__g = {
     get S() { return S; }, get OBST() { return OBST; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval, drawItem, drawPerson, syncWorkers, GFX, GB, EV, evTick, openEvent, allProcs, notifPlan, notifSchedule, notifClear, giftTime, notifAsk, Sfx, pSpeed, pCap, cSpeed, cCap, wSpeed, wCap, openAch, achCheck, achCount, achAllDone, buzz, Cloud, Board, cloudInit, openBoard, xferMake, xferAsk, cleanName, openDaily, dailyState, dq, claimDaily, claimQuest, dayKey,
+    RUSH, rushAdd, rushStart, updateRush, DOG, TREAS, treasSpawn, treasTake, dogPet, GF, goldRoll, goldFind, albCount, albMult, ALB_ITEMS, openAlbum, FITS, fitGot, fitWear, fitCheck, heroLook,
     update, updateAnimals, troughRect, PEST, spawnCrows, spawnFox, pestTarget, pestsReset, updatePests, mgStars, mgRecord, mgFeatured, mgStarOf, mgMaster, MGKEYS, mgPlayable, mgStarTotal, procRate, get mgFeatKey() { return mgFeatKey; }, SKY, lamps, camFly, CAMFLY, updateCamera, camSnap, toast, banner, cam, setSky: v => { skyOverride = v; updateSky(0); }, dayPhase, surfaceAt, slideCollide, mudPools, SPECIES, spawnCrate, loadSave, sanitizeSave, newState, loadHeavy, loadSpeedMult, orderKind, orderTip, orderFor, orderDone, regionMod, regionGrow, regionModText, heatStep, burn, tend, supplyStep, exSource, itemW, cam, worldToScreen, onWorldTap, openMini, craftOf, penTarget, MG_CRAFT, miniFinish, miniClose, MINI, MG, REGIONS, regionNow, regionGoal, ltMake, ltInfo, ltTick, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,
     saveGame, setShop, sinkFor, pCap, wCap, priceMult, applyBoost, spawnCrate, openMenu, openPrestige, applyOffline,
     setPaused: v => { paused = v; }, setRunning: v => { running = v; },

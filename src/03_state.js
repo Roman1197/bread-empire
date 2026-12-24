@@ -25,6 +25,7 @@ function newState() {
     autoRate: 0, sound: true, intro: false,
     seen: {},
     appBuild: 0,
+    alb: {}, albMiss: 0, fit: 'farmer', fitGot: {}, dogMet: 0,   /* golden finds, outfits, the dog (all kept on a new farm) */
     rg: 0, mg: {}, mgs: {}, mgDay: { d: '', key: '' },   /* mgs: best stars and score per mini-game, mgDay: today's featured game (both kept) */
                            /* farm region (kept on a new farm) and mini-game cooldowns per workshop */
     lv: 1, xp: 0, ltn: 0, lt: null,      /* player level (kept on a new farm) and the endless task */                          /* app build that last ran this save */                             /* intro cards already shown (kept on a new farm) */
@@ -122,15 +123,15 @@ const upgCost = id => UPGM[id].costF(lvl(id));
 const upgMaxed = id => lvl(id) >= UPGM[id].max;
 const hasTractor = () => (S.upg.tractor | 0) >= 1;
 const hasCarts = () => (S.upg.carts | 0) >= 1;
-const pSpeed = () => uval('spd') * (BO.speed > 0 ? 1.45 : 1) * (hasTractor() ? 1.35 : 1);
+const pSpeed = () => uval('spd') * (RUSH.on ? 1.35 : 1) * (BO.speed > 0 ? 1.45 : 1) * (hasTractor() ? 1.35 : 1);
 const pCap = () => Math.round((Math.round(uval('cap')) + pval('pbag')) * (hasTractor() ? 1.5 : 1));
-const pHInt = () => uval('hrate');
-const pHRad = () => uval('hrad');
+const pHInt = () => uval('hrate') * (RUSH.on ? 0.35 : 1);
+const pHRad = () => uval('hrad') * (RUSH.on ? 1.6 : 1);
 const wSpeed = () => uval('wspd') * pval('pteam') * (BO.work > 0 ? 1.5 : 1);
 const wCap = () => Math.round(uval('wcap'));
 const cSpeed = () => wSpeed() * (hasCarts() ? 1.5 : 1);   /* couriers and porters push carts */
 const cCap = () => Math.round(wCap() * (hasCarts() ? 1.5 : 1));
-const priceMult = () => regionMod('price') * uval('price') * (1 + PRESTIGE_BONUS * S.gold) * (BO.income > 0 ? 2 : 1) * (BO.ad > 0 ? 2 : 1) * (premX2() ? 2 : 1) * lvMult();
+const priceMult = () => albMult() * regionMod('price') * uval('price') * (1 + PRESTIGE_BONUS * S.gold) * (BO.income > 0 ? 2 : 1) * (BO.ad > 0 ? 2 : 1) * (premX2() ? 2 : 1) * lvMult();
 const growTime = i => uval('grow' + i) / (BO.grow > 0 ? 3 : 1);
 const nPlots = i => Math.round(uval('plots' + i));
 const procRate = (i, k) => uval((k === 0 ? 'rate1_' : 'rate2_') + i) * pval('pproc') * mgMaster(MGKEYS[i][k]);   /* 3 stars in its mini-game: +10 % (08_mastery.js) */

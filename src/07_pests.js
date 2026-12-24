@@ -20,7 +20,7 @@ const pestReward = k => Math.round(Math.max(15 + 6 * (S.lv || 1), inc.rate * k))
 function pestPay(x, y, k, msg) {
   const v = pestReward(k);
   giftMoney(v); coinsToHud(6, x, y); ftext(x, y - 30, '+' + fmt(v), { color: '#ffd23f', size: 17 });
-  S.stats.scared = (S.stats.scared | 0) + 1; lifeAdd('guard', 1); PEST.scared++;
+  S.stats.scared = (S.stats.scared | 0) + 1; lifeAdd('guard', 1); rushAdd(0.15); PEST.scared++;
   toast(msg, 'good'); buzz('ok');
 }
 
@@ -89,7 +89,7 @@ function updateCrows(dt) {
       c.z = Math.max(0, Math.min(c.z, d * 0.35));
       c.st = c.z > 1 ? 'in' : 'hop';
     } else {
-      c.z = 0; c.st = 'peck'; c.peck += dt;
+      c.z = 0; c.st = 'peck'; c.peck += dogNear(c.x, c.y) ? dt * 0.5 : dt;
       if (!fl.landed) { fl.landed = true; toast(L('Вороны клюют урожай! Беги прогони их'), 'warn'); }
       if (c.peck >= CROW_PECK) {
         const t = c.t; t.g = 0; t.shake = 0.3; c.t = null; c.peck = 0; fl.eaten++;
@@ -108,7 +108,7 @@ function spawnFox(fi) {
   const f = cand[Math.floor(Math.random() * cand.length)];
   if (!f || PEST.fox.on) return false;
   const fx = PEST.fox, side = f.cx - WORLD.x0 > WORLD.x1 - f.cx ? -1 : 1;   /* it comes out of the woods on the side with room to sneak */
-  Object.assign(fx, { on: true, st: 'sneak', f, t: 0, ph: 0, gone: 0, face: -side });
+  Object.assign(fx, { on: true, st: 'sneak', f, t: 0, ph: 0, gone: 0, held: 0, face: -side });
   fx.x = clamp(f.cx + side * 560, WORLD.x0 + 30, WORLD.x1 - 30); fx.y = clamp(f.cy + rnd(-160, 160), WORLD.y0 + 30, WORLD.y1 - 30);
   toast(L('Лиса крадётся к загону! Догони и прогони её'), 'warn');
   Sfx.play('yip'); buzz('ok');
@@ -131,6 +131,7 @@ function updateFox(dt) {
     pestPay(fx.x, fx.y, 15, L('Лиса убежала! Животные целы'));
     Sfx.play('yip'); foxFlee(); return;
   }
+  if (dogNear(fx.x, fx.y) && (fx.held || 0) < DOG_HOLD) { fx.held = (fx.held || 0) + dt; return; }   /* the dog holds it up: time to run over */
   const f = fx.f, tx = clamp(fx.x, f.x0 - 18, f.x1 + 18), ty = clamp(fx.y, f.y0 - 18, f.y1 + 18), d = Math.hypot(tx - fx.x, ty - fx.y);
   if (fx.st === 'sneak') {
     if (d > 4) { const sp = 46; fx.x += (tx - fx.x) / d * sp * dt; fx.y += (ty - fx.y) / d * sp * dt; if (Math.abs(tx - fx.x) > 1) fx.face = tx > fx.x ? 1 : -1; }

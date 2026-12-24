@@ -71,6 +71,7 @@ const SHOTS = process.env.SHOTS;
     out.gone1 = !G.PEST.fox.on;
     /* a second one: the player waits by the pen */
     for (const t of f.tiles) if (t.active) t.g = 1;
+    for (const pd of G.W.pads) pd.visible = () => false;   /* waiting here must not pay for a hire plate */
     G.spawnFox(i); const m0 = G.S.money, s0 = G.S.stats.foxStole;
     G.P.x = G.PEST.fox.x < f.cx ? f.x0 - 40 : f.x1 + 40; G.P.y = G.PEST.fox.y;
     for (let k = 0; k < 30 * 20 && G.PEST.fox.on && G.PEST.fox.st !== 'flee'; k++) G.update(1 / 30);

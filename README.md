@@ -33,6 +33,10 @@ src/05_load.js     carry weight and stamina, workshop heat and burning, second-i
 src/05_physics.js  ground surfaces (path, grass, field, water, mud), inertia and friction, sliding along walls, bounces, ripples
 src/07_sky.js      the day: golden hour, night with lit windows, lamp posts, fireflies and the player's lantern, dawn (7-minute cycle)
 src/07_animals.js  lifelike animals: heading-based steering with turn limits, species behaviours (graze, rest, trot, wallow, peck), herds, fish swimming
+src/05_rush.js     the rush: hand work charges a meter, 12 s of speed and double pay
+src/07_dog.js      the farm dog and buried treasure
+src/47_album.js    golden finds and the farmer's book
+src/48_outfits.js  outfits unlocked by playing
 src/08_mini.js     craft mini-games part 1 (mill, oven, jam vat, press, spinning, smokehouse, hive, animal pen), shared rules, payout
 src/08_mini2.js    part 2: pumpkin sorting, roasting, mayonnaise whisk, egg chutes, cheese moulds, sausage stuffing, oat rollers, muesli bars, can sealing
 src/07_draw.js     canvas rendering

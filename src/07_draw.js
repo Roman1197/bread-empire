@@ -817,8 +817,10 @@ function drawMarket(c, m) {
     c.beginPath(); c.moveTo(x0 + (k - 4) * 0.8 - 1, top); c.lineTo(x0 + sw + (k - 3) * 0.8 + 1, top); c.lineTo(x0 + sw + (k - 3) * 1.4, top + ah); c.lineTo(x0 + (k - 4) * 1.4, top + ah); c.closePath(); c.fill();
     circ(c, x0 + sw / 2 + (k - 3.5) * 1.4, top + ah, sw / 2, k % 2 ? '#fff6e8' : '#ef4b4b'); c.fill();
   }
-  c.fillStyle = '#7a4a22'; rr(c, x - 31, by - 134, 62, 22, 6); c.fill();
-  txt(c, L('РЫНОК'), x, by - 123, 14, '#fff3d2', null);
+  c.font = '900 14px ' + FONT;
+  const sgn = L('РЫНОК'), sg = Math.max(62, c.measureText(sgn).width + 20);   /* the board fits the word in every language */
+  c.fillStyle = '#7a4a22'; rr(c, x - sg / 2, by - 134, sg, 22, 6); c.fill();
+  txt(c, sgn, x, by - 122.5, 14, '#fff3d2', null);
 }
 
 /* ---------- people ---------- */
@@ -843,11 +845,8 @@ function drawPerson(c, a, o) {
   circ(c, -5.2, -29 - bob, 1.9, 'rgba(255,120,110,.35)'); circ(c, 5.2, -29 - bob, 1.9, 'rgba(255,120,110,.35)');
   circ(c, face * 1.6 - 2.9, -31.5 - bob, 1.35, '#2b1b0e'); circ(c, face * 1.6 + 2.9, -31.5 - bob, 1.35, '#2b1b0e');
   c.strokeStyle = '#8a4b2a'; c.lineWidth = 1.1; c.beginPath(); c.arc(face * 1.2, -28.8 - bob, 2.2, 0.2, Math.PI - 0.2); c.stroke();
-  if (o.hat === 'straw') {
-    ell(c, 0, -36.5 - bob, 14, 4.6, '#e2b13a'); ell(c, 0, -37.2 - bob, 13, 3.8, '#f4c542');
-    c.fillStyle = '#ffd966'; rr(c, -7.6, -45 - bob, 15.2, 9, 5); c.fill();
-    c.fillStyle = '#d94b3a'; rr(c, -7.8, -39 - bob, 15.6, 3, 1.5); c.fill();
-  } else {
+  if (HATS[o.hat]) HATS[o.hat](c, bob, face);   /* 48_outfits.js */
+  else {
     c.fillStyle = o.hatc || '#3a86ff'; rr(c, -8.4, -42 - bob, 16.8, 10, 5); c.fill();
     ell(c, face * 5.5, -35 - bob, 6.4, 2.6, o.hatd || '#2a63c4');
   }
@@ -1207,6 +1206,9 @@ function render() {
   for (const f of W.fields) if (S.ch[f.ch].unlocked && inView((f.x0 + f.x1) / 2, (f.y0 + f.y1) / 2, 260)) drawField(f);
   for (const pd of W.pads) drawPadPlate(c, pd);
 
+  if (TREAS.on && inView(TREAS.x, TREAS.y, 60)) drawTreasure(c, t);
+  if (RUSH.on) { const k = 1 + Math.sin(t * 14) * 0.06, R = pHRad() * k; ell(c, P.x, P.y, R, R * 0.62, 'rgba(255,210,63,.2)'); c.strokeStyle = 'rgba(255,240,150,.8)'; c.lineWidth = 2.5; c.stroke(); }
+
   /* y-sorted layer */
   drawList.length = 0;
   for (const tr of W.trees) if (inView(tr.x, tr.y, 70)) drawList.push({ y: tr.y, k: 0, o: tr });
@@ -1223,6 +1225,7 @@ function render() {
   for (const l of lamps()) if (lampShown(l) && inView(l.x, l.y, 60)) drawList.push({ y: l.y, k: 10, o: l });
   drawList.push({ y: P.y, k: 4, o: P });
   for (const cr of PEST.crows) if (cr.on && inView(cr.x, cr.y, 60)) drawList.push({ y: cr.y, k: 11, o: cr });
+  if (DOG.on && inView(DOG.x, DOG.y, 60)) drawList.push({ y: DOG.y, k: 13, o: DOG });
   if (PEST.fox.on && inView(PEST.fox.x, PEST.fox.y, 60)) drawList.push({ y: PEST.fox.y, k: 12, o: PEST.fox });
   for (const w of W.workers) drawList.push({ y: w.y, k: 5, o: w });
   for (const cu of W.customers) drawList.push({ y: cu.y, k: 7, o: cu });
@@ -1235,13 +1238,14 @@ function render() {
       case 1: drawProc(e.o, false); break;
       case 2: drawProc(e.o, true); break;
       case 3: drawMarket(c, e.o); break;
-      case 4: drawLoad(c, P); if (hasTractor()) { drawTractor(c, P); const y0 = P.y; P.y -= 12; drawPerson(c, P, { body: '#2f8f5b', trim: '#1f6e44', hat: 'straw', pants: '#3b5ba5', pill: true }); P.y = y0; } else drawPerson(c, P, { body: '#2f8f5b', trim: '#1f6e44', hat: 'straw', pants: '#3b5ba5', pill: true }); drawSlash(c, P); break;
+      case 4: drawLoad(c, P); if (hasTractor()) { drawTractor(c, P); const y0 = P.y; P.y -= 12; drawPerson(c, P, heroLook()); P.y = y0; } else drawPerson(c, P, heroLook()); drawSlash(c, P); break;
       case 5: { if (e.o.rest) drawRestBubble(c, e.o, t); const ch = CHAINS[e.o.ch]; if ((e.o.role === 'c1' || e.o.role === 'c2') && hasCarts()) drawCart(c, e.o); if (e.o.role === 'm') { drawPerson(c, e.o, { s: 0.95, body: '#34445c', hatc: '#ffd23f', hatd: '#00000033', pants: '#252c38', skin: SKINS[e.o.id % 4] }); drawMgrTag(c, e.o); break; } drawPerson(c, e.o, { s: 0.88, body: ch.vest, hatc: e.o.role === 'h' ? '#f2c230' : e.o.role === 'c1' ? '#47a7ff' : '#a56cf0', hatd: '#00000033', pants: '#4a4f66', skin: SKINS[e.o.id % 4] }); break; }
       case 6: drawCoverSign(c, e.o); break;
       case 9: drawHanukkiah(c); break;
       case 10: drawLamp(c, e.o, t); break;
       case 11: drawCrow(c, e.o, t); break;
       case 12: drawFox(c, e.o); break;
+      case 13: drawDog(c, e.o, t); break;
       case 7: drawPerson(c, e.o, { s: 0.9, body: e.o.col, pants: '#4a4f66', skin: SKINS[e.o.skin], hatc: e.o.col, hatd: '#00000033' }); break;
       case 8: drawCrate(c, e.o); break;
     }
@@ -1266,10 +1270,11 @@ function render() {
   else if (P.zone !== W.market && W.orders.some(o => o.st === 'wait' && P.carry.some(it => it.t === o.t || it.t === o.t2))) drawArrow(c, W.market.zx, W.market.zy, 64, '#7ad7ff');
   if (W.crates.length) drawArrow(c, W.crates[0].x, W.crates[0].y, 76, '#ff7ab8');
   const pt = pestTarget(); if (pt) drawArrow(c, pt.x, pt.y, 90, '#ff5b4a');   /* crows or a fox: run there */
+  if (TREAS.on && !pt) drawArrow(c, TREAS.x, TREAS.y, 90, '#ffb35c');
   drawFx(c);
 
   drawNight(c, t);   /* the hour of the day and its lights (07_sky.js) */
-  drawPestGlow(c);
+  drawPestGlow(c); drawGoldFind(c);
   /* screen space */
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   drawRegionTint(c); drawWeather(c, t);   /* the region's look (06_regions.js) */

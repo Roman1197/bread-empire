@@ -28,10 +28,12 @@ function toast(msg, kind) {
   setTimeout(() => { if (d.parentNode) d.parentNode.removeChild(d); }, 3200);
 }
 /* big news gets the stage: the toasts step back while it shows */
-function banner(title, sub) {
+function banner(title, sub, img) {   /* img: a picture above the title; '' only lifts the banner clear of the player */
   const b = $('banner'); if (!b) return;
   b.innerHTML = '<b></b><span></span>';
   b.firstChild.textContent = title; b.lastChild.textContent = sub || '';
+  if (img) { const i = document.createElement('img'); i.alt = ''; i.src = img; b.prepend(i); }
+  b.classList.toggle('hi', img !== undefined);
   b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
   document.body.classList.add('bannering'); clearTimeout(banner.t); banner.t = setTimeout(() => document.body.classList.remove('bannering'), 2500);
 }
@@ -71,6 +73,7 @@ function openMenu() {
     [
       ...(Monet.mode === 'demo' ? [{ label: EV.preview ? L('Выключить предпросмотр Хануки') : '🕎 ' + L('Предпросмотр Хануки (видишь только ты)'), fn: () => { EV.preview = !EV.preview; EV.shown = false; evTick(); } }] : []),
       { label: '🏆 ' + L('Достижения') + ' ' + achCount().join('/'), fn: () => setTimeout(openAch, 0) },
+      { label: '📖 ' + L('Книга фермера'), fn: () => setTimeout(openAlbum, 0) },
       { label: L('Таблица лидеров'), fn: () => setTimeout(openBoard, 0) },
       ...(xferOn() ? [{ label: L('Перенести на другой телефон'), fn: () => setTimeout(xferMake, 0) }, { label: L('У меня есть код'), fn: () => setTimeout(xferAsk, 0) }] : []),
       { label: '💾 ' + L('Резервная копия'), fn: () => setTimeout(bkMake, 0) },
@@ -380,6 +383,7 @@ function uiSlow() {
   dailyTick();
   introTick();
   achCheck();
+  fitCheck(); albHud();
   setText('rate', '+' + fmt(inc.rate) + L('/с'));
   const gi = goalInfo();
   UI.tg = gi.tg;
@@ -404,6 +408,7 @@ function uiFrame(dt) {
   UI.dm += (S.money - UI.dm) * Math.min(1, dt * 10);
   if (Math.abs(S.money - UI.dm) < 0.5) UI.dm = S.money;
   setText('money', fmt(UI.dm));
+  rushHud();
   UI.t += dt;
   if (UI.t > 0.25) { UI.t = 0; uiSlow(); }
 }
@@ -417,6 +422,8 @@ function uiInit() {
   $('bSound').addEventListener('click', () => { Sfx.init(); toggleSound(); });
   $('bMenu').addEventListener('click', () => { Sfx.init(); openMenu(); });
   $('bLevel').addEventListener('click', e => { e.stopPropagation(); Sfx.init(); openLevel(); });
+  $('bRush').addEventListener('click', () => { Sfx.init(); rushStart(); });
+  $('bBook').addEventListener('click', () => { Sfx.init(); openAlbum(S.fitNew && !S.albNew ? 'fit' : 'gold'); });
   $('bEvent').addEventListener('click', () => { Sfx.init(); openEvent(); });
   $('modal').addEventListener('click', e => { if (e.target === $('modal')) hideModal(); });
   $('tabs').addEventListener('click', e => {

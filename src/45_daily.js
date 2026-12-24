@@ -34,6 +34,7 @@ const QK = {
   order:   { ic: '🙋', t: () => L('Выполни заказы покупателей') },
   earn:    { ic: '💰', t: () => L('Заработай деньги') },
   crate:   { ic: '🎁', t: () => L('Открой бонус-ящики') },
+  rush:    { ic: '⚡', t: () => L('Устрой авралы') },
   upg:     { ic: '⬆️', t: () => L('Купи улучшения') },
   make:    { ic: '🏭', t: q => L('Сделай: ') + ITEMS[q.t].n },
 };
@@ -46,6 +47,7 @@ function pickQuests(day) {
     { k: 'harvest', n: 90 * k },
     { k: 'earn', n: Math.round(Math.max(2000, rate * 900)) },
     { k: 'crate', n: 3 },
+    { k: 'rush', n: 3 },
     { k: 'upg', n: 4 + k },
   ];
   if (lastBuilt) pool.push({ k: 'make', n: 30 * k, t: lastBuilt });   /* only products made in a workshop */
