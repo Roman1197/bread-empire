@@ -25,7 +25,7 @@ function newState() {
     autoRate: 0, sound: true, intro: false,
     seen: {},
     appBuild: 0,
-    alb: {}, albMiss: 0, fit: 'farmer', fitGot: {}, dogMet: 0, deco: [], decoBag: {}, decoSeen: 0,   /* golden finds, outfits, the dog (all kept on a new farm) */
+    alb: {}, albMiss: 0, fit: 'farmer', fitGot: {}, dogMet: 0, deco: [], decoBag: {}, decoSeen: 0, baby: {}, raised: {},   /* golden finds, outfits, the dog (all kept on a new farm) */
     rg: 0, mg: {}, mgs: {}, mgDay: { d: '', key: '' },   /* mgs: best stars and score per mini-game, mgDay: today's featured game (both kept) */
                            /* farm region (kept on a new farm) and mini-game cooldowns per workshop */
     lv: 1, xp: 0, ltn: 0, lt: null,      /* player level (kept on a new farm) and the endless task */                          /* app build that last ran this save */                             /* intro cards already shown (kept on a new farm) */

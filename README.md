@@ -35,6 +35,7 @@ src/07_sky.js      the day: golden hour, night with lit windows, lamp posts, fir
 src/07_animals.js  lifelike animals: heading-based steering with turn limits, species behaviours (graze, rest, trot, wallow, peck), herds, fish swimming
 src/05_rush.js     the rush: hand work charges a meter, 12 s of speed and double pay
 src/06_weather.js  storms, heat waves and gentle rain
+src/07_babies.js   baby animals to raise in the pens
 src/07_dog.js      the farm dog and buried treasure
 src/47_album.js    golden finds and the farmer's book
 src/48_outfits.js  outfits unlocked by playing

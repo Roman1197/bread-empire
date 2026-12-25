@@ -480,6 +480,7 @@ function onWorldTap(cx, cy) {
   const wx = (cx - cam.sx) / cam.zoom + cam.x, wy = (cy - cam.sy) / cam.zoom + cam.y;
   if (PLC.on) { decoTap(wx, wy); return; }
   if (DOG.on && Math.hypot(wx - DOG.x, wy - (DOG.y - 12)) < 26) { dogPet(); return; }
+  if (babyTap(wx, wy)) return;
   let best = null, bd = 1e9;
   for (const pr of allProcs()) {
     if (!pr.st.built) continue;

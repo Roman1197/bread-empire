@@ -146,6 +146,11 @@ function sanitizeSave() {
   for (const k in S.alb) { const v = Math.floor(num(S.alb[k], 0, 9999, 0)); if (v < 1 || !ALB_ITEMS.includes(k)) delete S.alb[k]; else S.alb[k] = v; }
   S.albMiss = Math.floor(num(S.albMiss, 0, 1e9, 0));
   S.deco = (Array.isArray(S.deco) ? S.deco : []).filter(d => d && DECOM[d.t] && Number.isFinite(d.x) && Number.isFinite(d.y) && Math.abs(d.x) < WORLD.x1 && Math.abs(d.y) < WORLD.y1).slice(0, DECO_MAX).map(d => ({ t: d.t, x: d.x, y: d.y }));
+  if (!S.baby || typeof S.baby !== 'object' || Array.isArray(S.baby)) S.baby = {};
+  if (!S.raised || typeof S.raised !== 'object' || Array.isArray(S.raised)) S.raised = {};
+  const penOk = k => CHAINS[k] && CHAINS[k].animal && CHAINS[k].animal !== 'fish';
+  for (const k in S.baby) { const b = S.baby[k]; if (!penOk(k) || !b || typeof b !== 'object') { delete S.baby[k]; continue; } S.baby[k] = { n: Math.floor(num(b.n, 0, 999, 0)), c: Math.floor(num(b.c, 0, BABY_CARES - 1, 0)), w: num(b.w, 0, 90, 0) }; }
+  for (const k in S.raised) { const v = Math.floor(num(S.raised[k], 0, 9999, 0)); if (v < 1 || !penOk(k)) delete S.raised[k]; else S.raised[k] = v; }
   if (!S.decoBag || typeof S.decoBag !== 'object' || Array.isArray(S.decoBag)) S.decoBag = {};
   for (const k in S.decoBag) { const v = Math.floor(num(S.decoBag[k], 0, 999, 0)); if (v < 1 || !DECOM[k]) delete S.decoBag[k]; else S.decoBag[k] = v; }
   if (!S.fitGot || typeof S.fitGot !== 'object' || Array.isArray(S.fitGot)) S.fitGot = {};
@@ -306,6 +311,7 @@ window.addEventListener('pagehide', () => { saveGame(); cloudPush(true); boardPu
 if (/[?&]debug/.test(location.search)) {
   window.__g = {
     get S() { return S; }, get OBST() { return OBST; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval, drawItem, drawPerson, syncWorkers, GFX, GB, EV, evTick, openEvent, allProcs, notifPlan, notifSchedule, notifClear, giftTime, notifAsk, Sfx, pSpeed, pCap, cSpeed, cCap, wSpeed, wCap, openAch, achCheck, achCount, achAllDone, buzz, Cloud, Board, cloudInit, openBoard, xferMake, xferAsk, cleanName, openDaily, dailyState, dq, claimDaily, claimQuest, dayKey,
+    drawBaby, BABY, babyBorn, babyCare, babyTarget, babyLive, babyTap, babyName, herdMult, raised, updateBabies,
     WX, wxStart, wxTarget, wxReset, wxPick, wxGrow, wxHeat, updateWx,
     DECO, DECOM, PLC, decoFits, decoPick, decoCost, decoScore, decoTip, decoSync, decoAway, decoTap, placeStart, placeDone, placeStop, scareNear, orderTip, get DSOL() { return DSOL; },
     RUSH, rushAdd, rushStart, updateRush, DOG, TREAS, treasSpawn, treasTake, dogPet, GF, goldRoll, goldFind, albCount, albMult, ALB_ITEMS, openAlbum, FITS, fitGot, fitWear, fitCheck, heroLook,

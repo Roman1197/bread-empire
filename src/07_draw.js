@@ -1226,6 +1226,7 @@ function render() {
   for (const l of lamps()) if (lampShown(l) && inView(l.x, l.y, 60)) drawList.push({ y: l.y, k: 10, o: l });
   drawList.push({ y: P.y, k: 4, o: P });
   for (const cr of PEST.crows) if (cr.on && inView(cr.x, cr.y, 60)) drawList.push({ y: cr.y, k: 11, o: cr });
+  if (S.baby) for (const i in S.baby) if (babyPen(i)) { const a = babyLive(i); if (inView(a.x, a.y, 70)) drawList.push({ y: a.y, k: 15, o: i }); }
   for (const d of decoList()) if (!d.hid && d !== PLC.from && inView(d.x, d.y - 30, 80)) drawList.push({ y: d.y, k: 14, o: d });
   if (DOG.on && inView(DOG.x, DOG.y, 60)) drawList.push({ y: DOG.y, k: 13, o: DOG });
   if (PEST.fox.on && inView(PEST.fox.x, PEST.fox.y, 60)) drawList.push({ y: PEST.fox.y, k: 12, o: PEST.fox });
@@ -1248,6 +1249,7 @@ function render() {
       case 11: drawCrow(c, e.o, t); break;
       case 12: drawFox(c, e.o); break;
       case 13: drawDog(c, e.o, t); break;
+      case 15: drawBaby(c, CHAINS[e.o].animal, babyLive(e.o), S.baby[e.o], t); break;
       case 14: drawDeco(c, e.o.t, e.o.x, e.o.y); break;
       case 7: drawPerson(c, e.o, { s: 0.9, body: e.o.col, pants: '#4a4f66', skin: SKINS[e.o.skin], hatc: e.o.col, hatd: '#00000033' }); break;
       case 8: drawCrate(c, e.o); break;
@@ -1258,7 +1260,7 @@ function render() {
   /* overlay in world space */
   for (const pd of W.pads) drawPadLabel(c, pd);
   for (const pr of allProcs()) if (pr.st.built && pr.spawn >= 1) drawProcBadge(c, pr);
-  drawMastery(c);   /* stars and today's x2 (08_mastery.js) */
+  drawHerdSigns(c); drawMastery(c);   /* stars and today's x2 (08_mastery.js) */
   if (W.ev) drawBunting(c);
   for (const o of W.orders) drawOrderBubble(c, o);
   if (FAIR.left > 0) {   /* fair flag over the market */
@@ -1275,6 +1277,7 @@ function render() {
   const pt = pestTarget(); if (pt) drawArrow(c, pt.x, pt.y, 90, '#ff5b4a');   /* crows or a fox: run there */
   const wt = pt ? null : wxTarget(); if (wt) drawArrow(c, wt.x, wt.y, 90, WX.type === 'heat' ? '#ff8a3d' : '#7cc8ff');
   if (TREAS.on && !pt && !wt) drawArrow(c, TREAS.x, TREAS.y, 90, '#ffb35c');
+  else if (!pt && !wt) { const bt = babyTarget(); if (bt) drawArrow(c, bt.x, bt.y, 90, '#ff8fb0'); }
   drawFx(c);
 
   drawNight(c, t);   /* the hour of the day and its lights (07_sky.js) */

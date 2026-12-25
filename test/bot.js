@@ -87,6 +87,8 @@ function botMain(opts) {
     if (g.TREAS && g.TREAS.on && !g.RUSH.on && dist(P.x, P.y, g.TREAS.x, g.TREAS.y) < 900) { goTo(g.TREAS.x, g.TREAS.y, 20); mode = 'dig'; return; }
     // a storm or a heat wave: cover the fields, visit the hottest oven
     { const wt = g.wxTarget && g.wxTarget(); if (wt && dist(P.x, P.y, wt.x, wt.y) < 1500) { goTo(wt.x, wt.y, 14); mode = 'weather'; return; } }
+    // a baby animal wants something nearby
+    { const bt = g.babyTarget && g.babyTarget(); if (bt && dist(P.x, P.y, bt.x, bt.y) < 600) { goTo(bt.x, bt.y, 24); mode = 'baby'; return; } }
     // crows on a field or a fox at a pen: an attentive player runs over and chases them off
     { const pt = g.pestTarget && g.pestTarget(); if (pt && dist(P.x, P.y, pt.x, pt.y) < 1400) { goTo(pt.x, pt.y, 40); mode = 'chase'; return; } }
     // tired workers: an attentive player goes and cheers them on when not in the middle of a delivery
