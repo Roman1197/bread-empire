@@ -1204,6 +1204,7 @@ function render() {
   drawItem(c, 'coin', W.market.zx, W.market.zy - 3, 1.5);
   for (const pr of allProcs()) if (pr.st.built) drawZonePlate(c, pr, P.zone === pr, pr.inType, pr.outType, pr.exType);
   for (const f of W.fields) if (S.ch[f.ch].unlocked && inView((f.x0 + f.x1) / 2, (f.y0 + f.y1) / 2, 260)) drawField(f);
+  if (WX.fields.length) drawCovers(c, t);
   for (const pd of W.pads) drawPadPlate(c, pd);
 
   if (TREAS.on && inView(TREAS.x, TREAS.y, 60)) drawTreasure(c, t);
@@ -1272,14 +1273,15 @@ function render() {
   else if (P.zone !== W.market && W.orders.some(o => o.st === 'wait' && P.carry.some(it => it.t === o.t || it.t === o.t2))) drawArrow(c, W.market.zx, W.market.zy, 64, '#7ad7ff');
   if (W.crates.length) drawArrow(c, W.crates[0].x, W.crates[0].y, 76, '#ff7ab8');
   const pt = pestTarget(); if (pt) drawArrow(c, pt.x, pt.y, 90, '#ff5b4a');   /* crows or a fox: run there */
-  if (TREAS.on && !pt) drawArrow(c, TREAS.x, TREAS.y, 90, '#ffb35c');
+  const wt = pt ? null : wxTarget(); if (wt) drawArrow(c, wt.x, wt.y, 90, WX.type === 'heat' ? '#ff8a3d' : '#7cc8ff');
+  if (TREAS.on && !pt && !wt) drawArrow(c, TREAS.x, TREAS.y, 90, '#ffb35c');
   drawFx(c);
 
   drawNight(c, t);   /* the hour of the day and its lights (07_sky.js) */
-  drawPestGlow(c); drawGoldFind(c); drawGhost(c, t);
+  drawPestGlow(c); drawBolt(c); drawGoldFind(c); drawGhost(c, t);
   /* screen space */
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  drawRegionTint(c); drawWeather(c, t);   /* the region's look (06_regions.js) */
+  drawRegionTint(c); drawWeather(c, t); drawWx(c, t);   /* the region's look (06_regions.js) */
   for (const k of FX.coins) {
     if (k.age < 0) continue;
     const e = k.age / k.dur, ee = e * e * (3 - 2 * e);

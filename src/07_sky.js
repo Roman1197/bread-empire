@@ -100,7 +100,7 @@ let ambFire = 0, ambWet = false, ambScan = 0;
 function ambTick(dt) {
   ambScan -= dt;
   if (ambScan <= 0) {
-    ambScan = 0.5; ambFire = 0; ambWet = regionNow().weather === 'rain';
+    ambScan = 0.5; ambFire = 0; ambWet = regionNow().weather === 'rain' || wxGo('storm') || wxGo('rain');
     for (let i = 0; i < CHAINS.length; i++) for (let k = 0; k < 2; k++) {
       const pr = W.procs[i][k];
       if (!pr.st.built || !FIRE_STYLES[pr.style]) continue;

@@ -183,7 +183,7 @@ function harvest(a, f, t) {
 function updateFields(dt) {
   for (const f of W.fields) {
     if (!S.ch[f.ch].unlocked) continue;
-    const k = dt / growTime(f.ch) * regionGrow(f) * (f.c.animal ? mgMaster(MGKEYS[f.ch][2]) : 1);   /* the region speeds or slows growth (06_regions.js) */
+    const k = dt / growTime(f.ch) * regionGrow(f) * wxGrow(f) * (f.c.animal ? mgMaster(MGKEYS[f.ch][2]) : 1);   /* the region speeds or slows growth (06_regions.js) */
     for (const t of f.tiles) {
       if (!t.active) continue;
       if (t.g < 1) t.g = Math.min(1, t.g + k);
@@ -565,7 +565,7 @@ function orderFor(t) {
 }
 function orderTip(o) {
   const val = o.n * ITEMS[o.t].v + (o.t2 ? o.n2 * ITEMS[o.t2].v : 0), k = ORDER_KIND[o.kind || 'normal'];
-  return Math.round(Math.max(val * priceMult() * 2, inc.rate * 12, 30) * pval('ptip') * decoTip() * k.tip * regionMod('tip'));
+  return Math.round(Math.max(val * priceMult() * 2, inc.rate * 12, 30) * pval('ptip') * decoTip() * wxTip() * k.tip * regionMod('tip'));
 }
 function orderKind() {
   if (!S.ch[1].unlocked) return 'normal';   /* the first field only ever gets plain orders */
@@ -861,6 +861,7 @@ function update(dt) {
   updatePlayer(dt);
   updateZones(dt);
   updatePads(dt);
+  updateWx(dt);   /* storms, heat, rain (06_weather.js) */
   updateFields(dt);
   updateAnimals(dt);
   updateSky(dt);
@@ -885,7 +886,7 @@ function update(dt) {
 function resetRuntime() {
   if (typeof miniClose === 'function') miniClose();   /* a new farm or a loaded save never keeps a mini-game open */
   P.stam = 1; P.tiredShown = false;
-  pestsReset(); rushReset(); dogReset(); GF.on = false; placeStop(); decoSync();
+  pestsReset(); wxReset(); rushReset(); dogReset(); GF.on = false; placeStop(); decoSync();
   ORD.t = 12; FAIR.t = 150; FAIR.left = 0; FAIR.item = null;
   for (const k in BO) BO[k] = 0;
   P.x = -110; P.y = 56; P.vx = P.vy = 0; P.carry = []; P.hcd = 0; P.tcd = 0;

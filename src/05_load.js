@@ -50,7 +50,7 @@ function heatStep(pr, i, dt) {
   if (pr.heat === undefined) pr.heat = 0;
   const steady = mgrOwned(i), courier = (S.upg[hireId(pr.k === 0 ? 'c1' : 'c2', i)] | 0) > 0;
   if (P.zone === pr) pr.heat = Math.max(0, pr.heat - dt * 0.35);   /* tending */
-  else if (pr.working) pr.heat += dt * HEAT_RISE * (courier ? 0.5 : 1) * regionMod('heat');
+  else if (pr.working) pr.heat += dt * HEAT_RISE * (courier ? 0.5 : 1) * regionMod('heat') * wxHeat(pr);
   else pr.heat = Math.max(0, pr.heat - dt / 25);
   if (steady) pr.heat = Math.min(pr.heat, 0.6);   /* a manager never lets it burn */
   if (pr.heat >= 0.75 && !pr.hotShown) { pr.hotShown = true; ftext(pr.zx, pr.zy - 60, L('Перегрев! Загляни в цех'), { color: '#ffb36b', size: 14, life: 1.8 }); }
@@ -61,7 +61,7 @@ function burn(pr) {
   const st = pr.st, lost = Math.min(st.out, 3);
   st.out -= lost; st.prog = 0;
   pr.burnT = BURN_STALL; pr.heat = 0.35; pr.working = false;
-  S.stats.burned = (S.stats.burned | 0) + 1;
+  S.stats.burned = (S.stats.burned | 0) + 1; if (WX.ovens.includes(pr)) WX.lost++;
   ftext(pr.zx, pr.zy - 60, L('Подгорело!') + (lost ? ' −' + lost : ''), { color: '#ff8a7a', size: 15, life: 1.8 });
   for (let k = 0; k < 8; k++) part(pr.x + rnd(-20, 20), pr.y - pr.h / 2 - rnd(0, 20), { vx: rnd(-10, 10), vy: -rnd(25, 45), life: rnd(1, 1.6), size: rnd(5, 8), color: 'rgba(60,50,45,.6)', kind: 'smoke', grow: 12 });
   Sfx.play('drop');

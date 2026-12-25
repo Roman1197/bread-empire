@@ -60,7 +60,7 @@ function crowsLeave() {
 }
 function updateCrows(dt) {
   const fl = PEST.flock;
-  if (!fl.on) {
+  if (!fl.on && WX.type !== 'storm') {
     PEST.crowT -= dt * (SKY.gold > 0.2 ? 1.6 : SKY.night > 0.3 ? 0 : 1);   /* busiest at the golden hour, asleep at night */
     if (PEST.crowT <= 0) { PEST.crowT = rnd(60, 100); spawnCrows(); }
   }

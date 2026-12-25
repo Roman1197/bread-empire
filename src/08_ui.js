@@ -369,9 +369,10 @@ function updateChips() {
   let sig = '';
   for (const k in BO) if (BO[k] > 0) sig += k + Math.ceil(BO[k]);
   if (FAIR.left > 0) sig += 'fair' + FAIR.item + Math.ceil(FAIR.left);
+  const wx = wxChip(); sig += wx;
   if (sig === UI.last.chips) return;
   UI.last.chips = sig;
-  let html = '';
+  let html = wx;
   if (FAIR.left > 0) html += L('<div class="chip">🎪 Ярмарка: ') + ITEMS[FAIR.item].n + ' ×3<b>' + Math.ceil(FAIR.left) + '</b></div>';
   for (const k in BO) if (BO[k] > 0) html += '<div class="chip">' + BOOSTS[k].ic + ' ' + BOOSTS[k].name + '<b>' + Math.ceil(BO[k]) + '</b></div>';
   box.innerHTML = html;

@@ -94,10 +94,11 @@ const Sfx = (() => {
     err: () => tone(150, 0.16, 'sawtooth', 0.1, 95),
     whoosh: () => tone(200, 0.2, 'sine', 0.1, 600),
     caw: () => { tone(560, 0.16, 'sawtooth', 0.07, 380); tone(540, 0.18, 'sawtooth', 0.06, 360, 0.22); },
+    thunder: () => { tone(90, 0.9, 'sawtooth', 0.09, 32); tone(62, 1.3, 'triangle', 0.16, 28, 0.08); },
     bark: () => { tone(420, 0.07, 'square', 0.07, 260); tone(480, 0.08, 'square', 0.07, 250, 0.13); },
     yip: () => { tone(900, 0.09, 'triangle', 0.12, 1400); tone(1100, 0.12, 'triangle', 0.1, 700, 0.13); },
   };
-  const gap = { pop: 28, coin: 45, drop: 40, tick: 55, buy: 80, unlock: 200, goal: 200, boost: 200, err: 250, whoosh: 120, caw: 600, yip: 500, bark: 400 };
+  const gap = { pop: 28, coin: 45, drop: 40, tick: 55, buy: 80, unlock: 200, goal: 200, boost: 200, err: 250, whoosh: 120, caw: 600, yip: 500, bark: 400, thunder: 1500 };
   const VIBMAP = { unlock: 'big', goal: 'ok', buy: 'ok', boost: 'ok', err: 'tap' };
   function play(n, p) {
     const now = performance.now();

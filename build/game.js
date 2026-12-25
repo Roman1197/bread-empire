@@ -97,10 +97,11 @@ const Sfx = (() => {
     err: () => tone(150, 0.16, 'sawtooth', 0.1, 95),
     whoosh: () => tone(200, 0.2, 'sine', 0.1, 600),
     caw: () => { tone(560, 0.16, 'sawtooth', 0.07, 380); tone(540, 0.18, 'sawtooth', 0.06, 360, 0.22); },
+    thunder: () => { tone(90, 0.9, 'sawtooth', 0.09, 32); tone(62, 1.3, 'triangle', 0.16, 28, 0.08); },
     bark: () => { tone(420, 0.07, 'square', 0.07, 260); tone(480, 0.08, 'square', 0.07, 250, 0.13); },
     yip: () => { tone(900, 0.09, 'triangle', 0.12, 1400); tone(1100, 0.12, 'triangle', 0.1, 700, 0.13); },
   };
-  const gap = { pop: 28, coin: 45, drop: 40, tick: 55, buy: 80, unlock: 200, goal: 200, boost: 200, err: 250, whoosh: 120, caw: 600, yip: 500, bark: 400 };
+  const gap = { pop: 28, coin: 45, drop: 40, tick: 55, buy: 80, unlock: 200, goal: 200, boost: 200, err: 250, whoosh: 120, caw: 600, yip: 500, bark: 400, thunder: 1500 };
   const VIBMAP = { unlock: 'big', goal: 'ok', buy: 'ok', boost: 'ok', err: 'tap' };
   function play(n, p) {
     const now = performance.now();
@@ -1080,7 +1081,24 @@ const I18N = {
 "Купи украшение и поставь его на любую свободную траву. Нажми на стоящее, чтобы передвинуть. Считаются первые три одинаковых.": "Buy a decoration and place it on any free grass. Tap a placed one to move it. The first three of a kind count.",
 "Дизайнер": "Designer",
 "Набери уют украшениями": "Earn cosiness with decorations",
-"Не хватает монет": "Not enough coins"
+"Не хватает монет": "Not enough coins",
+"Идёт гроза!": "A storm is coming!",
+"Накрой поля: постой на каждом": "Cover the fields: stand on each one",
+"Идёт жара!": "A heat wave is coming!",
+"Заходи в печи, чтобы они не перегрелись": "Visit the ovens to keep them cool",
+"Тёплый дождик: посевы растут быстрее": "Gentle rain: crops grow faster",
+"Урожай спасён! ": "The crops are safe! ",
+"Ничего не подгорело! ": "Nothing burnt! ",
+"Гроза побила урожай: ": "The storm flattened crops: ",
+". Зато земля напилась": ". But the soil is well watered",
+"Гроза прошла. Земля напилась, всё растёт быстрее": "The storm has passed. Wet soil: crops grow faster",
+"Жара спала": "The heat wave is over",
+"Накрыто!": "Covered!",
+"Накрой поля": "Cover the fields",
+"Жара: следи за печами": "Heat wave: watch the ovens",
+"Дождик: рост ×1,5": "Rain: growth ×1.5",
+"Повелитель погоды": "Weather master",
+"Спаси урожай от грозы или печи от жары": "Save crops from storms or ovens from heat"
 },
   he: {
 " ч ": " ש׳ ",
@@ -1882,7 +1900,24 @@ const I18N = {
 "Купи украшение и поставь его на любую свободную траву. Нажми на стоящее, чтобы передвинуть. Считаются первые три одинаковых.": "קנו קישוט והציבו אותו על כל דשא פנוי. הקישו על קישוט קיים כדי להזיז. נספרים שלושת הראשונים מכל סוג.",
 "Дизайнер": "מעצב",
 "Набери уют украшениями": "צברו נעימות בעזרת קישוטים",
-"Не хватает монет": "אין מספיק מטבעות"
+"Не хватает монет": "אין מספיק מטבעות",
+"Идёт гроза!": "סערה מתקרבת!",
+"Накрой поля: постой на каждом": "כסו את השדות: עמדו על כל אחד",
+"Идёт жара!": "גל חום מתקרב!",
+"Заходи в печи, чтобы они не перегрелись": "בקרו בתנורים כדי שלא יתחממו מדי",
+"Тёплый дождик: посевы растут быстрее": "גשם נעים: היבול גדל מהר יותר",
+"Урожай спасён! ": "היבול ניצל! ",
+"Ничего не подгорело! ": "שום דבר לא נשרף! ",
+"Гроза побила урожай: ": "הסערה פגעה ביבול: ",
+". Зато земля напилась": ". אבל האדמה רוותה מים",
+"Гроза прошла. Земля напилась, всё растёт быстрее": "הסערה חלפה. האדמה רטובה והיבול גדל מהר יותר",
+"Жара спала": "גל החום נגמר",
+"Накрыто!": "מכוסה!",
+"Накрой поля": "כסו את השדות",
+"Жара: следи за печами": "גל חום: שימו לב לתנורים",
+"Дождик: рост ×1,5": "גשם: צמיחה ×1.5",
+"Повелитель погоды": "אדון מזג האוויר",
+"Спаси урожай от грозы или печи от жары": "הצילו יבול מסערות או תנורים מחום"
 },
 };
 
@@ -2606,7 +2641,7 @@ function heatStep(pr, i, dt) {
   if (pr.heat === undefined) pr.heat = 0;
   const steady = mgrOwned(i), courier = (S.upg[hireId(pr.k === 0 ? 'c1' : 'c2', i)] | 0) > 0;
   if (P.zone === pr) pr.heat = Math.max(0, pr.heat - dt * 0.35);   /* tending */
-  else if (pr.working) pr.heat += dt * HEAT_RISE * (courier ? 0.5 : 1) * regionMod('heat');
+  else if (pr.working) pr.heat += dt * HEAT_RISE * (courier ? 0.5 : 1) * regionMod('heat') * wxHeat(pr);
   else pr.heat = Math.max(0, pr.heat - dt / 25);
   if (steady) pr.heat = Math.min(pr.heat, 0.6);   /* a manager never lets it burn */
   if (pr.heat >= 0.75 && !pr.hotShown) { pr.hotShown = true; ftext(pr.zx, pr.zy - 60, L('Перегрев! Загляни в цех'), { color: '#ffb36b', size: 14, life: 1.8 }); }
@@ -2617,7 +2652,7 @@ function burn(pr) {
   const st = pr.st, lost = Math.min(st.out, 3);
   st.out -= lost; st.prog = 0;
   pr.burnT = BURN_STALL; pr.heat = 0.35; pr.working = false;
-  S.stats.burned = (S.stats.burned | 0) + 1;
+  S.stats.burned = (S.stats.burned | 0) + 1; if (WX.ovens.includes(pr)) WX.lost++;
   ftext(pr.zx, pr.zy - 60, L('Подгорело!') + (lost ? ' −' + lost : ''), { color: '#ff8a7a', size: 15, life: 1.8 });
   for (let k = 0; k < 8; k++) part(pr.x + rnd(-20, 20), pr.y - pr.h / 2 - rnd(0, 20), { vx: rnd(-10, 10), vy: -rnd(25, 45), life: rnd(1, 1.6), size: rnd(5, 8), color: 'rgba(60,50,45,.6)', kind: 'smoke', grow: 12 });
   Sfx.play('drop');
@@ -2831,7 +2866,7 @@ function harvest(a, f, t) {
 function updateFields(dt) {
   for (const f of W.fields) {
     if (!S.ch[f.ch].unlocked) continue;
-    const k = dt / growTime(f.ch) * regionGrow(f) * (f.c.animal ? mgMaster(MGKEYS[f.ch][2]) : 1);   /* the region speeds or slows growth (06_regions.js) */
+    const k = dt / growTime(f.ch) * regionGrow(f) * wxGrow(f) * (f.c.animal ? mgMaster(MGKEYS[f.ch][2]) : 1);   /* the region speeds or slows growth (06_regions.js) */
     for (const t of f.tiles) {
       if (!t.active) continue;
       if (t.g < 1) t.g = Math.min(1, t.g + k);
@@ -3213,7 +3248,7 @@ function orderFor(t) {
 }
 function orderTip(o) {
   const val = o.n * ITEMS[o.t].v + (o.t2 ? o.n2 * ITEMS[o.t2].v : 0), k = ORDER_KIND[o.kind || 'normal'];
-  return Math.round(Math.max(val * priceMult() * 2, inc.rate * 12, 30) * pval('ptip') * decoTip() * k.tip * regionMod('tip'));
+  return Math.round(Math.max(val * priceMult() * 2, inc.rate * 12, 30) * pval('ptip') * decoTip() * wxTip() * k.tip * regionMod('tip'));
 }
 function orderKind() {
   if (!S.ch[1].unlocked) return 'normal';   /* the first field only ever gets plain orders */
@@ -3509,6 +3544,7 @@ function update(dt) {
   updatePlayer(dt);
   updateZones(dt);
   updatePads(dt);
+  updateWx(dt);   /* storms, heat, rain (06_weather.js) */
   updateFields(dt);
   updateAnimals(dt);
   updateSky(dt);
@@ -3533,7 +3569,7 @@ function update(dt) {
 function resetRuntime() {
   if (typeof miniClose === 'function') miniClose();   /* a new farm or a loaded save never keeps a mini-game open */
   P.stam = 1; P.tiredShown = false;
-  pestsReset(); rushReset(); dogReset(); GF.on = false; placeStop(); decoSync();
+  pestsReset(); wxReset(); rushReset(); dogReset(); GF.on = false; placeStop(); decoSync();
   ORD.t = 12; FAIR.t = 150; FAIR.left = 0; FAIR.item = null;
   for (const k in BO) BO[k] = 0;
   P.x = -110; P.y = 56; P.vx = P.vy = 0; P.carry = []; P.hcd = 0; P.tcd = 0;
@@ -4072,6 +4108,181 @@ function drawRegionTint(c) {
   const r = regionNow();
   if (!r.tint) return;
   c.fillStyle = r.tint; c.fillRect(0, 0, vw, vh);
+}
+
+/* >>> 06_weather.js */
+/* ===== 06 weather: storms, heat waves and gentle rain =====
+   Every few minutes something comes over the farm, once the second district is open. Each asks for a different thing:
+   - storm: a warning first, then lightning flattens ripe crops on up to three nearby fields. The player stands on a
+     field for a moment to cover it. Rain waters the farm afterwards, covered or not.
+   - heat wave: the three nearest ovens heat up three times as fast, so they need visits; thirsty customers tip more.
+   - gentle rain: nothing to do, everything planted grows faster.
+   All fields covered, or no batch burnt: a reward. Workers never help. The weather stands still while a mini-game is
+   open. Not saved. The regions' own climate (06_regions.js) stays as it was: no gentle rain or heat where it makes no sense. */
+const WX = { type: '', st: '', left: 0, t: 150, last: '', fields: [], ovens: [], hit: 0, lost: 0, wet: 0, bow: 0, flash: 0, bolt: { x: 0, y: 0, age: 9 } };
+const WX_WARN = { storm: 14, heat: 6, rain: 0 }, WX_LEN = { storm: 26, heat: 40, rain: 35 };
+const COVER_TIME = 1.1, WX_HEAT = 3, WX_TIP = 1.5, WX_GROW = 1.5, WX_IC = { storm: '⛈️', heat: '🥵', rain: '🌦️' };
+const wxGo = k => WX.type === k && WX.st === 'go';
+const wxHeat = pr => (wxGo('heat') && WX.ovens.includes(pr) ? WX_HEAT : 1);
+const wxTip = () => (wxGo('heat') ? WX_TIP : 1);
+const wxGrow = f => (!f.c.animal && (WX.wet > 0 || wxGo('rain')) ? WX_GROW : 1);
+const calmMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function wxReset() { Object.assign(WX, { type: '', st: '', left: 0, t: 150, last: '', hit: 0, lost: 0, wet: 0, bow: 0, flash: 0 }); WX.fields.length = WX.ovens.length = 0; WX.bolt.age = 9; }
+
+/* an oven only the player looks after: a manager keeps his own from burning */
+const wxOven = pr => pr.st.built && heats(pr) && !mgrOwned(pr.ch);
+function wxCan(k) {
+  if (k === 'storm') return true;
+  if (k === 'heat') return regionMod('heat') >= 1 && SKY.night < 0.2 && allProcs().some(wxOven);
+  return !regionNow().weather;
+}
+function wxStart(k) {
+  WX.fields.length = WX.ovens.length = 0;
+  if (k === 'heat') WX.ovens = allProcs().filter(wxOven).sort((a, b) => Math.hypot(a.zx - P.x, a.zy - P.y) - Math.hypot(b.zx - P.x, b.zy - P.y)).slice(0, 3);
+  if (k === 'storm') {
+    const fs = W.fields.filter(f => !f.c.animal && S.ch[f.ch].unlocked).sort((a, b) => Math.hypot(a.cx - P.x, a.cy - P.y) - Math.hypot(b.cx - P.x, b.cy - P.y));
+    for (const f of fs.slice(0, 3)) WX.fields.push({ f, k: 0, done: false });
+    if (!WX.fields.length) return false;
+    if (PEST.flock.on) crowsLeave();
+  }
+  Object.assign(WX, { type: k, last: k, st: WX_WARN[k] ? 'warn' : 'go', left: WX_WARN[k] || WX_LEN[k], lost: 0, hit: 1.5 });
+  if (k === 'storm') { banner('⛈️ ' + L('Идёт гроза!'), L('Накрой поля: постой на каждом'), ''); Sfx.play('thunder'); }
+  else if (k === 'heat') { banner('🥵 ' + L('Идёт жара!'), L('Заходи в печи, чтобы они не перегрелись'), ''); Sfx.play('whoosh'); }
+  else { toast('🌦️ ' + L('Тёплый дождик: посевы растут быстрее'), 'good'); Sfx.play('whoosh'); }
+  buzz('ok');
+  return true;
+}
+function wxEnd() {
+  const k = WX.type, n = k === 'storm' ? WX.fields.length : WX.ovens.length;
+  const won = k === 'storm' ? WX.fields.every(o => o.done) && !WX.lost : k === 'heat' ? !WX.lost : false;
+  if (k === 'storm') { WX.wet = 45; WX.bow = SKY.night < 0.3 ? 12 : 0; }
+  if (won) {
+    const v = Math.round(Math.max(20 + 8 * (S.lv || 1), inc.rate * 10) * n);
+    giftMoney(v); coinsToHud(8, P.x, P.y - 30); lifeAdd('wx', 1); rushAdd(0.2); Sfx.play('goal');
+    toast((k === 'storm' ? '🌈 ' + L('Урожай спасён! ') : '😎 ' + L('Ничего не подгорело! ')) + '+$' + fmt(v), 'bonus');
+  } else if (k === 'storm') toast(WX.lost ? L('Гроза побила урожай: ') + WX.lost + L('. Зато земля напилась') : L('Гроза прошла. Земля напилась, всё растёт быстрее'), WX.lost ? 'warn' : 'good');
+  else if (k === 'heat') toast(L('Жара спала'));
+  WX.type = WX.st = ''; WX.fields.length = WX.ovens.length = 0; WX.t = rnd(170, 260);
+}
+function wxPick() {
+  const c = ['storm', 'heat', 'rain'].filter(k => k !== WX.last && wxCan(k));
+  return c.length ? c[rndi(0, c.length - 1)] : 'storm';
+}
+function strike(f) {   /* lightning flattens a ripe plant and its neighbour */
+  let n = 0;
+  const s = rndi(0, f.tiles.length - 1);
+  for (let i = 0; i < f.tiles.length && n < 2; i++) {
+    const t = f.tiles[(s + i) % f.tiles.length];
+    if (!t.active || t.g < 1) continue;
+    t.g = 0; t.shake = 0.4; n++;
+    if (n === 1) { WX.bolt.x = t.x; WX.bolt.y = t.y; WX.bolt.age = 0; }
+    for (let k = 0; k < 4; k++) part(t.x, t.y - 4, { kind: 'stalk', vx: rnd(-60, 60), vy: rnd(-110, -50), g: 380, life: rnd(0.6, 0.9), size: rnd(2.5, 4), rot: rnd(TAU), vr: rnd(-12, 12), color: f.c.col, gy: t.y + 6, bn: 0.4 });
+  }
+  if (n) { WX.lost += n; WX.flash = 1; Sfx.play('thunder'); if (inView(WX.bolt.x, WX.bolt.y, 60)) FX.shake = Math.max(FX.shake || 0, 3); }
+}
+function updateWx(dt) {
+  WX.flash = Math.max(0, WX.flash - dt * 3); WX.bolt.age += dt;
+  if (!pestsOn() || MINI.open) return;
+  WX.wet = Math.max(0, WX.wet - dt); WX.bow = Math.max(0, WX.bow - dt);
+  if (!WX.type) { WX.t -= dt; if (WX.t <= 0 && !wxStart(wxPick())) WX.t = 60; return; }
+  WX.left -= dt;
+  if (WX.type === 'storm') {
+    for (const o of WX.fields) {
+      if (o.done) continue;
+      const f = o.f, on = P.x > f.x0 - 26 && P.x < f.x1 + 26 && P.y > f.y0 - 26 && P.y < f.y1 + 26;
+      o.k = clamp(o.k + (on ? dt / COVER_TIME : -dt), 0, 1);
+      if (o.k >= 1) { o.done = true; Sfx.play('buy'); buzz('ok'); ftext(P.x, P.y - 74, L('Накрыто!'), { color: '#9fe0ff', size: 18, life: 1.2 }); }
+    }
+    if (WX.st === 'go') {
+      WX.hit -= dt;
+      if (WX.hit <= 0) { WX.hit = 1.8; for (const o of WX.fields) if (!o.done) { strike(o.f); break; } if (WX.fields.length > 1) WX.fields.push(WX.fields.shift()); }
+    }
+  }
+  if (WX.left > 0) return;
+  if (WX.st === 'warn') { WX.st = 'go'; WX.left = WX_LEN[WX.type]; if (WX.type === 'storm') { WX.flash = 0.8; Sfx.play('thunder'); } return; }
+  wxEnd();
+}
+/* where the player is needed: the nearest open field, or the hottest oven */
+const wxT = { x: 0, y: 0 };
+let wxPr = null;
+function wxTarget() {
+  if (WX.type === 'storm') {
+    let bd = 1e9;
+    for (const o of WX.fields) {
+      if (o.done) continue;
+      const f = o.f, x = clamp(P.x, f.x0 + 14, f.x1 - 14), y = clamp(P.y, f.y0 + 14, f.y1 - 14), d = Math.hypot(x - P.x, y - P.y);
+      if (d < bd) { bd = d; wxT.x = x; wxT.y = y; }
+    }
+    return bd < 1e9 ? wxT : null;
+  }
+  if (WX.type !== 'heat') return null;
+  if (wxPr && WX.ovens.includes(wxPr) && (wxPr.heat || 0) > 0.12) { wxT.x = wxPr.zx; wxT.y = wxPr.zy; return wxT; }   /* stay with one oven until it is cool */
+  wxPr = null;
+  let hot = 0.45;
+  for (const pr of WX.ovens) if ((pr.heat || 0) > hot) { hot = pr.heat; wxPr = pr; wxT.x = pr.zx; wxT.y = pr.zy; }
+  return hot > 0.45 ? wxT : null;
+}
+function wxChip() {   /* the chip under the task */
+  if (!WX.type) return '';
+  let s = '';
+  if (WX.type === 'storm') { let n = 0; for (const o of WX.fields) if (o.done) n++; s = L('Накрой поля') + ' ' + n + '/' + WX.fields.length; }
+  else s = WX.type === 'heat' ? L('Жара: следи за печами') : L('Дождик: рост ×1,5');
+  return '<div class="chip wx">' + WX_IC[WX.type] + ' ' + s + '<b>' + Math.ceil(WX.left) + '</b></div>';
+}
+
+/* ---------- drawing ---------- */
+function drawCovers(c, t) {   /* on the ground: open fields blink, covered ones lie under a tarpaulin */
+  for (const o of WX.fields) {
+    const f = o.f, x = f.x0, y = f.y0, w = f.x1 - f.x0, h = f.y1 - f.y0;
+    if (!inView(f.cx, f.cy, Math.max(w, h) / 2 + 40)) continue;
+    if (!o.done) {
+      c.save(); c.globalAlpha = 0.55 + 0.45 * Math.sin(t * 6); c.strokeStyle = '#ffd23f'; c.lineWidth = 5; c.setLineDash([18, 12]); c.lineDashOffset = -t * 30;
+      rr(c, x - 8, y - 8, w + 16, h + 16, 14); c.stroke(); c.restore();
+      if (o.k <= 0) continue;
+    }
+    c.save(); c.beginPath(); c.rect(x - 12, y - 12, (w + 24) * o.k, h + 26); c.clip();   /* it unrolls while the player stands there */
+    rr(c, x - 6, y - 4, w + 12, h + 14, 8); c.fillStyle = 'rgba(20,50,80,.25)'; c.fill();
+    rr(c, x - 8, y - 9, w + 16, h + 16, 8); c.fillStyle = 'rgba(62,142,208,.74)'; c.fill();
+    c.fillStyle = 'rgba(255,255,255,.16)'; for (let i = 0; i < 6; i++) c.fillRect(x - 8 + (w + 16) * (i + 0.1) / 6, y - 9, (w + 16) / 14, h + 16);
+    c.strokeStyle = '#2b6da8'; c.lineWidth = 3; rr(c, x - 8, y - 9, w + 16, h + 16, 8); c.stroke();
+    for (let i = 0; i < 4; i++) { const px = i & 1 ? x + w + 6 : x - 6, py = i & 2 ? y + h + 5 : y - 6; circ(c, px, py, 5, '#7a4a22'); circ(c, px, py - 1, 3, '#a8703c'); }
+    c.restore();
+  }
+}
+function drawBolt(c) {
+  const b = WX.bolt; if (b.age > 0.28) return;
+  c.save(); c.globalAlpha = 1 - b.age / 0.28; c.lineJoin = 'round';
+  for (const [lw, col] of [[9, 'rgba(150,200,255,.5)'], [3.4, '#fffbe0']]) {
+    c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.moveTo(b.x + 40, b.y - 420);
+    for (let i = 1; i < 8; i++) c.lineTo(b.x + 40 * (1 - i / 8) + (hash2(i, b.x | 0, 5) - 0.5) * 54, b.y - 420 * (1 - i / 8));
+    c.lineTo(b.x, b.y); c.stroke();
+  }
+  c.restore();
+}
+/* screen space, over the farm and under the HUD */
+let wxDark = 0, wxHot = 0;
+function drawWx(c, t) {
+  const tgtD = WX.type === 'storm' ? (WX.st === 'go' ? 0.34 : 0.2) : wxGo('rain') ? 0.1 : 0, tgtH = WX.type === 'heat' ? (WX.st === 'go' ? 0.17 : 0.08) : 0;
+  wxDark += (tgtD - wxDark) * 0.04; wxHot += (tgtH - wxHot) * 0.04;
+  if (wxDark > 0.005) { c.fillStyle = 'rgba(28,42,74,' + (wxDark * (1 - SKY.night * 0.6)).toFixed(3) + ')'; c.fillRect(0, 0, vw, vh); }
+  if (wxHot > 0.005) {
+    c.fillStyle = 'rgba(255,140,30,' + wxHot.toFixed(3) + ')'; c.fillRect(0, 0, vw, vh);
+    const R = vw * 0.8 + Math.sin(t * 1.5) * 14; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.min(1, wxHot * 4); c.drawImage(glowSprite(), vw - R * 0.5, -R * 0.42, R, R); c.restore();
+  }
+  const storm = wxGo('storm');
+  if (storm || wxGo('rain')) {
+    const N = storm ? 80 : 40, v = storm ? 760 : 460, sl = storm ? 15 : 5, len = storm ? 24 : 13;
+    c.strokeStyle = storm ? 'rgba(200,222,255,.5)' : 'rgba(205,228,255,.5)'; c.lineWidth = 1.4; c.beginPath();
+    for (let i = 0; i < N; i++) { const y = (hash2(i, 12, 31) * vh + t * v) % (vh + 30) - 15, x = (hash2(i, 11, 30) * (vw + 80) - t * v * sl / len % (vw + 80) + 9 * (vw + 80)) % (vw + 80) - 40; c.moveTo(x, y); c.lineTo(x - sl, y + len); }
+    c.stroke();
+  }
+  if (WX.bow > 0) {
+    const a = Math.min(1, WX.bow / 3, (12 - WX.bow) / 1.5) * 0.34, col = ['#ff5b5b', '#ff9f43', '#ffe14d', '#5bd46b', '#4aa8ff', '#9b6bff'];
+    c.save(); c.globalAlpha = Math.max(0, a); c.lineWidth = vw * 0.026;
+    for (let i = 0; i < 6; i++) { c.strokeStyle = col[i]; c.beginPath(); c.arc(vw * 0.5, vh * 0.52, vw * (0.72 - i * 0.026), Math.PI, TAU); c.stroke(); }
+    c.restore();
+  }
+  if (WX.flash > 0 && !calmMotion) { c.fillStyle = 'rgba(235,243,255,' + (WX.flash * 0.22).toFixed(3) + ')'; c.fillRect(0, 0, vw, vh); }   /* soft on purpose: it must not strobe */
 }
 
 /* >>> 07_animals.js */
@@ -5635,6 +5846,7 @@ function render() {
   drawItem(c, 'coin', W.market.zx, W.market.zy - 3, 1.5);
   for (const pr of allProcs()) if (pr.st.built) drawZonePlate(c, pr, P.zone === pr, pr.inType, pr.outType, pr.exType);
   for (const f of W.fields) if (S.ch[f.ch].unlocked && inView((f.x0 + f.x1) / 2, (f.y0 + f.y1) / 2, 260)) drawField(f);
+  if (WX.fields.length) drawCovers(c, t);
   for (const pd of W.pads) drawPadPlate(c, pd);
 
   if (TREAS.on && inView(TREAS.x, TREAS.y, 60)) drawTreasure(c, t);
@@ -5703,14 +5915,15 @@ function render() {
   else if (P.zone !== W.market && W.orders.some(o => o.st === 'wait' && P.carry.some(it => it.t === o.t || it.t === o.t2))) drawArrow(c, W.market.zx, W.market.zy, 64, '#7ad7ff');
   if (W.crates.length) drawArrow(c, W.crates[0].x, W.crates[0].y, 76, '#ff7ab8');
   const pt = pestTarget(); if (pt) drawArrow(c, pt.x, pt.y, 90, '#ff5b4a');   /* crows or a fox: run there */
-  if (TREAS.on && !pt) drawArrow(c, TREAS.x, TREAS.y, 90, '#ffb35c');
+  const wt = pt ? null : wxTarget(); if (wt) drawArrow(c, wt.x, wt.y, 90, WX.type === 'heat' ? '#ff8a3d' : '#7cc8ff');
+  if (TREAS.on && !pt && !wt) drawArrow(c, TREAS.x, TREAS.y, 90, '#ffb35c');
   drawFx(c);
 
   drawNight(c, t);   /* the hour of the day and its lights (07_sky.js) */
-  drawPestGlow(c); drawGoldFind(c); drawGhost(c, t);
+  drawPestGlow(c); drawBolt(c); drawGoldFind(c); drawGhost(c, t);
   /* screen space */
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  drawRegionTint(c); drawWeather(c, t);   /* the region's look (06_regions.js) */
+  drawRegionTint(c); drawWeather(c, t); drawWx(c, t);   /* the region's look (06_regions.js) */
   for (const k of FX.coins) {
     if (k.age < 0) continue;
     const e = k.age / k.dur, ee = e * e * (3 - 2 * e);
@@ -5927,7 +6140,7 @@ function crowsLeave() {
 }
 function updateCrows(dt) {
   const fl = PEST.flock;
-  if (!fl.on) {
+  if (!fl.on && WX.type !== 'storm') {
     PEST.crowT -= dt * (SKY.gold > 0.2 ? 1.6 : SKY.night > 0.3 ? 0 : 1);   /* busiest at the golden hour, asleep at night */
     if (PEST.crowT <= 0) { PEST.crowT = rnd(60, 100); spawnCrows(); }
   }
@@ -6185,7 +6398,7 @@ let ambFire = 0, ambWet = false, ambScan = 0;
 function ambTick(dt) {
   ambScan -= dt;
   if (ambScan <= 0) {
-    ambScan = 0.5; ambFire = 0; ambWet = regionNow().weather === 'rain';
+    ambScan = 0.5; ambFire = 0; ambWet = regionNow().weather === 'rain' || wxGo('storm') || wxGo('rain');
     for (let i = 0; i < CHAINS.length; i++) for (let k = 0; k < 2; k++) {
       const pr = W.procs[i][k];
       if (!pr.st.built || !FIRE_STYLES[pr.style]) continue;
@@ -7698,9 +7911,10 @@ function updateChips() {
   let sig = '';
   for (const k in BO) if (BO[k] > 0) sig += k + Math.ceil(BO[k]);
   if (FAIR.left > 0) sig += 'fair' + FAIR.item + Math.ceil(FAIR.left);
+  const wx = wxChip(); sig += wx;
   if (sig === UI.last.chips) return;
   UI.last.chips = sig;
-  let html = '';
+  let html = wx;
   if (FAIR.left > 0) html += L('<div class="chip">🎪 Ярмарка: ') + ITEMS[FAIR.item].n + ' ×3<b>' + Math.ceil(FAIR.left) + '</b></div>';
   for (const k in BO) if (BO[k] > 0) html += '<div class="chip">' + BOOSTS[k].ic + ' ' + BOOSTS[k].name + '<b>' + Math.ceil(BO[k]) + '</b></div>';
   box.innerHTML = html;
@@ -8746,6 +8960,7 @@ const ACHF = [
   { id: 'dig', ic: '🐾', n: () => L('Кладоискатель'), d: () => L('Выкопай клады'), v: () => life('dig'), tiers: [[1, 1], [10, 2], [50, 4]] },
   { id: 'alb', ic: '📖', n: () => L('Коллекционер'), d: () => L('Собери золотые находки'), v: () => albCount(), tiers: [[3, 1], [12, 3], [24, 5], [36, 10]] },
   { id: 'deco', ic: '🏡', n: () => L('Дизайнер'), d: () => L('Набери уют украшениями'), v: () => decoScore(), tiers: [[5, 1], [20, 3], [50, 5], [100, 10]] },
+  { id: 'wx', ic: '⛈️', n: () => L('Повелитель погоды'), d: () => L('Спаси урожай от грозы или печи от жары'), v: () => life('wx'), tiers: [[2, 1], [12, 3], [40, 5]] },
   { id: 'fair', ic: '🎪', n: () => L('Ярмарочный день'), d: () => L('Продай товары на ярмарке'), v: () => life('fair'), tiers: [[50, 1], [500, 3]] },
   ...CHAINS.map((c, i) => ({ id: 'make' + i, ic: c.ic, n: () => L('Мастер: ') + ITEMS[c.it2].n, d: () => L('Сделай: ') + ITEMS[c.it2].n, v: () => lifeMade(c.it2), tiers: [[[1000, 500, 500, 300, 200, 100, 100, 80, 60, 50][i] || 50, [2, 2, 3, 3, 4, 5, 5, 6, 6, 7][i] || 7]] })),
 ];
@@ -9689,6 +9904,7 @@ window.addEventListener('pagehide', () => { saveGame(); cloudPush(true); boardPu
 if (/[?&]debug/.test(location.search)) {
   window.__g = {
     get S() { return S; }, get OBST() { return OBST; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval, drawItem, drawPerson, syncWorkers, GFX, GB, EV, evTick, openEvent, allProcs, notifPlan, notifSchedule, notifClear, giftTime, notifAsk, Sfx, pSpeed, pCap, cSpeed, cCap, wSpeed, wCap, openAch, achCheck, achCount, achAllDone, buzz, Cloud, Board, cloudInit, openBoard, xferMake, xferAsk, cleanName, openDaily, dailyState, dq, claimDaily, claimQuest, dayKey,
+    WX, wxStart, wxTarget, wxReset, wxPick, wxGrow, wxHeat, updateWx,
     DECO, DECOM, PLC, decoFits, decoPick, decoCost, decoScore, decoTip, decoSync, decoAway, decoTap, placeStart, placeDone, placeStop, scareNear, orderTip, get DSOL() { return DSOL; },
     RUSH, rushAdd, rushStart, updateRush, DOG, TREAS, treasSpawn, treasTake, dogPet, GF, goldRoll, goldFind, albCount, albMult, ALB_ITEMS, openAlbum, FITS, fitGot, fitWear, fitCheck, heroLook,
     update, updateAnimals, troughRect, PEST, spawnCrows, spawnFox, pestTarget, pestsReset, updatePests, mgStars, mgRecord, mgFeatured, mgStarOf, mgMaster, MGKEYS, mgPlayable, mgStarTotal, procRate, get mgFeatKey() { return mgFeatKey; }, SKY, lamps, camFly, CAMFLY, updateCamera, camSnap, toast, banner, cam, setSky: v => { skyOverride = v; updateSky(0); }, dayPhase, surfaceAt, slideCollide, mudPools, SPECIES, spawnCrate, loadSave, sanitizeSave, newState, loadHeavy, loadSpeedMult, orderKind, orderTip, orderFor, orderDone, regionMod, regionGrow, regionModText, heatStep, burn, tend, supplyStep, exSource, itemW, cam, worldToScreen, onWorldTap, openMini, craftOf, penTarget, MG_CRAFT, miniFinish, miniClose, MINI, MG, REGIONS, regionNow, regionGoal, ltMake, ltInfo, ltTick, render, planRoute, buyUpg, upgCost, upgVisible, upgMaxed, startGame, goalInfo, resetAll, doPrestige, prestigeGain,

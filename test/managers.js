@@ -19,7 +19,7 @@ const check = (ok, name, info) => { if (!ok) fails++; console.log((ok ? 'PASS ' 
     g.W.trees = g.W.trees.filter(t => t.ch !== 1);
     g.ORD.t = 9999; g.FAIR.t = 9999; g.P.x = 0; g.P.y = 560;
   });
-  const order = (t, n) => p.evaluate(({ t, n }) => { const g = __g; g.W.orders.length = 0; const o = g.newOrder(); o.t = t; o.n = n; o.got = 0; o.pat = o.patMax = 400; for (let i = 0; i < 30 * 5; i++) g.update(1 / 30); return o.st; }, { t, n });
+  const order = (t, n) => p.evaluate(({ t, n }) => { const g = __g; g.W.orders.length = 0; const o = g.newOrder(); o.t = t; o.n = n; o.got = 0; o.t2 = null; o.kind = 'normal'; /* bulk orders are the player's job */ o.pat = o.patMax = 400; for (let i = 0; i < 30 * 5; i++) g.update(1 / 30); return o.st; }, { t, n });
   const run = (sec) => p.evaluate(sec => { const g = __g, o = g.W.orders[0]; for (let i = 0; i < 30 * sec && o.st === 'wait'; i++) g.update(1 / 30); return { st: o.st, got: o.got, n: o.n, mg: !!o.mg }; }, sec);
 
   await order('bread', 6);
