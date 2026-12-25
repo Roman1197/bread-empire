@@ -38,7 +38,7 @@ function fitHtml() {
   }).join('') + '</div>';
 }
 function fitPaint() {
-  document.querySelectorAll('.fitc').forEach(b => {
+  document.querySelectorAll('.fitc[data-f]').forEach(b => {
     const c = b.querySelector('canvas').getContext('2d'), f = FITM[b.dataset.f];
     c.setTransform(2.35, 0, 0, 2.35, 66, 136);
     drawPerson(c, { x: 0, y: 0, vx: 0, vy: 0, face: 1, walk: 0, id: 0, swing: 0 }, Object.assign({}, f.o, { pill: false }));

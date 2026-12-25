@@ -37,6 +37,7 @@ src/05_rush.js     the rush: hand work charges a meter, 12 s of speed and double
 src/07_dog.js      the farm dog and buried treasure
 src/47_album.js    golden finds and the farmer's book
 src/48_outfits.js  outfits unlocked by playing
+src/49_deco.js     decorations the player buys and places on the farm
 src/08_mini.js     craft mini-games part 1 (mill, oven, jam vat, press, spinning, smokehouse, hive, animal pen), shared rules, payout
 src/08_mini2.js    part 2: pumpkin sorting, roasting, mayonnaise whisk, egg chutes, cheese moulds, sausage stuffing, oat rollers, muesli bars, can sealing
 src/07_draw.js     canvas rendering

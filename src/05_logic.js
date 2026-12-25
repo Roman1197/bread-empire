@@ -325,6 +325,7 @@ function updatePlayer(dt) {
   if (!has && P.vx * P.vx + P.vy * P.vy < 4) { P.vx = 0; P.vy = 0; }
   P.x += P.vx * dt; P.y += P.vy * dt;
   slideCollide(P, 11, OBST);
+  if (DSOL.length) slideCollide(P, 11, DSOL);   /* decorations (49_deco.js) */
   if (P.x < WORLD.x0 + 14 || P.x > WORLD.x1 - 14) { P.x = clamp(P.x, WORLD.x0 + 14, WORLD.x1 - 14); P.vx = 0; }
   if (P.y < WORLD.y0 + 14 || P.y > WORLD.y1 - 14) { P.y = clamp(P.y, WORLD.y0 + 14, WORLD.y1 - 14); P.vy = 0; }
   P.surf = sf.id;
@@ -564,7 +565,7 @@ function orderFor(t) {
 }
 function orderTip(o) {
   const val = o.n * ITEMS[o.t].v + (o.t2 ? o.n2 * ITEMS[o.t2].v : 0), k = ORDER_KIND[o.kind || 'normal'];
-  return Math.round(Math.max(val * priceMult() * 2, inc.rate * 12, 30) * pval('ptip') * k.tip * regionMod('tip'));
+  return Math.round(Math.max(val * priceMult() * 2, inc.rate * 12, 30) * pval('ptip') * decoTip() * k.tip * regionMod('tip'));
 }
 function orderKind() {
   if (!S.ch[1].unlocked) return 'normal';   /* the first field only ever gets plain orders */
@@ -855,7 +856,8 @@ function updateTrees(dt) {
 /* ---------- main step ---------- */
 function update(dt) {
   T.t += dt; S.time += dt;
-  OBST = obstacleRects(); OBSTV = OBST.length;
+  OBST = obstacleRects(); if (OBSTV !== OBST.length) decoSync();   /* a district opened: its decorations show again */
+  OBSTV = OBST.length;
   updatePlayer(dt);
   updateZones(dt);
   updatePads(dt);
@@ -864,7 +866,7 @@ function update(dt) {
   updateSky(dt);
   updatePests(dt);   /* crows and the fox (07_pests.js) */
   masteryTick(dt);
-  updateRush(dt); updateDog(dt); updateGoldFx(dt);   /* 05_rush.js, 07_dog.js, 47_album.js */
+  updatePlacing(); updateRush(dt); updateDog(dt); updateGoldFx(dt);   /* 05_rush.js, 07_dog.js, 47_album.js */
   ambTick(dt);   /* birds, crickets, ovens (07_sky.js) */
   updateProcs(dt);
   updateWorkers(dt);
@@ -883,7 +885,7 @@ function update(dt) {
 function resetRuntime() {
   if (typeof miniClose === 'function') miniClose();   /* a new farm or a loaded save never keeps a mini-game open */
   P.stam = 1; P.tiredShown = false;
-  pestsReset(); rushReset(); dogReset(); GF.on = false;
+  pestsReset(); rushReset(); dogReset(); GF.on = false; placeStop(); decoSync();
   ORD.t = 12; FAIR.t = 150; FAIR.left = 0; FAIR.item = null;
   for (const k in BO) BO[k] = 0;
   P.x = -110; P.y = 56; P.vx = P.vy = 0; P.carry = []; P.hcd = 0; P.tcd = 0;
@@ -906,7 +908,7 @@ function doPrestige() {
   S.appBuild = old.appBuild || 0;
   S.lv = old.lv || 1; S.xp = old.xp || 0; S.ltn = old.ltn | 0; S.rg = old.rg | 0;
   S.mgs = old.mgs || {}; S.mgDay = old.mgDay || { d: '', key: '' };   /* mini-game stars stay with the player */   /* the region (farm look) is kept on a new farm too */
-  S.alb = old.alb || {}; S.albMiss = old.albMiss | 0; S.fit = old.fit || 'farmer'; S.fitGot = old.fitGot || {}; S.dogMet = old.dogMet | 0;   /* the book, the wardrobe and the dog move along */
+  S.alb = old.alb || {}; S.albMiss = old.albMiss | 0; S.fit = old.fit || 'farmer'; S.fitGot = old.fitGot || {}; S.dogMet = old.dogMet | 0; S.deco = old.deco || []; S.decoBag = old.decoBag || {}; S.decoSeen = old.decoSeen | 0;   /* the book, the wardrobe and the dog move along */
   S.ev = old.ev || null;
   S.life = old.life || {}; S.ach = old.ach || {}; S.vib = old.vib !== false; S.music = old.music !== false; S.notif = old.notif !== false; S.notifAsked = !!old.notifAsked;
   S.money = pval('pstart');

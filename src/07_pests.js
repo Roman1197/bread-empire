@@ -89,7 +89,7 @@ function updateCrows(dt) {
       c.z = Math.max(0, Math.min(c.z, d * 0.35));
       c.st = c.z > 1 ? 'in' : 'hop';
     } else {
-      c.z = 0; c.st = 'peck'; c.peck += dogNear(c.x, c.y) ? dt * 0.5 : dt;
+      c.z = 0; c.st = 'peck'; c.peck += (dogNear(c.x, c.y) ? 0.5 : 1) * (scareNear(c.x, c.y) ? 0.5 : 1) * dt;
       if (!fl.landed) { fl.landed = true; toast(L('Вороны клюют урожай! Беги прогони их'), 'warn'); }
       if (c.peck >= CROW_PECK) {
         const t = c.t; t.g = 0; t.shake = 0.3; c.t = null; c.peck = 0; fl.eaten++;

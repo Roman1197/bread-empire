@@ -423,7 +423,8 @@ function uiInit() {
   $('bMenu').addEventListener('click', () => { Sfx.init(); openMenu(); });
   $('bLevel').addEventListener('click', e => { e.stopPropagation(); Sfx.init(); openLevel(); });
   $('bRush').addEventListener('click', () => { Sfx.init(); rushStart(); });
-  $('bBook').addEventListener('click', () => { Sfx.init(); openAlbum(S.fitNew && !S.albNew ? 'fit' : 'gold'); });
+  $('bBook').addEventListener('click', () => { Sfx.init(); openAlbum(S.albNew ? 'gold' : S.fitNew ? 'fit' : S.ch[1].unlocked && !S.decoSeen ? 'deco' : 'gold'); });
+  decoBind();
   $('bEvent').addEventListener('click', () => { Sfx.init(); openEvent(); });
   $('modal').addEventListener('click', e => { if (e.target === $('modal')) hideModal(); });
   $('tabs').addEventListener('click', e => {

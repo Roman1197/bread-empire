@@ -1225,6 +1225,7 @@ function render() {
   for (const l of lamps()) if (lampShown(l) && inView(l.x, l.y, 60)) drawList.push({ y: l.y, k: 10, o: l });
   drawList.push({ y: P.y, k: 4, o: P });
   for (const cr of PEST.crows) if (cr.on && inView(cr.x, cr.y, 60)) drawList.push({ y: cr.y, k: 11, o: cr });
+  for (const d of decoList()) if (!d.hid && d !== PLC.from && inView(d.x, d.y - 30, 80)) drawList.push({ y: d.y, k: 14, o: d });
   if (DOG.on && inView(DOG.x, DOG.y, 60)) drawList.push({ y: DOG.y, k: 13, o: DOG });
   if (PEST.fox.on && inView(PEST.fox.x, PEST.fox.y, 60)) drawList.push({ y: PEST.fox.y, k: 12, o: PEST.fox });
   for (const w of W.workers) drawList.push({ y: w.y, k: 5, o: w });
@@ -1246,6 +1247,7 @@ function render() {
       case 11: drawCrow(c, e.o, t); break;
       case 12: drawFox(c, e.o); break;
       case 13: drawDog(c, e.o, t); break;
+      case 14: drawDeco(c, e.o.t, e.o.x, e.o.y); break;
       case 7: drawPerson(c, e.o, { s: 0.9, body: e.o.col, pants: '#4a4f66', skin: SKINS[e.o.skin], hatc: e.o.col, hatd: '#00000033' }); break;
       case 8: drawCrate(c, e.o); break;
     }
@@ -1274,7 +1276,7 @@ function render() {
   drawFx(c);
 
   drawNight(c, t);   /* the hour of the day and its lights (07_sky.js) */
-  drawPestGlow(c); drawGoldFind(c);
+  drawPestGlow(c); drawGoldFind(c); drawGhost(c, t);
   /* screen space */
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   drawRegionTint(c); drawWeather(c, t);   /* the region's look (06_regions.js) */

@@ -34,7 +34,7 @@ function treasSpawn() {
   return false;
 }
 function treasTake() {
-  TREAS.on = false; TREAS.t = rnd(150, 230);
+  TREAS.on = false; TREAS.t = rnd(150, 230) * (hasDeco('kennel') ? 0.7 : 1);
   lifeAdd('dig', 1); rushAdd(0.2); DOG.happy = 3; Sfx.play('unlock'); buzz('ok'); FX.shake = 4;
   for (let i = 0; i < 14; i++) part(TREAS.x, TREAS.y, { vx: rnd(-90, 90), vy: rnd(-190, -70), g: 480, life: rnd(0.6, 1), size: rnd(2, 4.5), color: i % 3 ? '#8a5a2b' : '#ffd23f', gy: TREAS.y + rnd(0, 10), bn: 0.35 });
   const miss = ALB_ITEMS.filter(t => {

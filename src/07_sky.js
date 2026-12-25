@@ -81,6 +81,7 @@ function drawNight(c, t) {
   const glow = (x, y, r, a) => { if (x < x0 - r || x > x0 + w + r || y < y0 - r || y > y0 + h + r) return; c.globalAlpha = a * n; c.drawImage(spr, x - r, y - r, r * 2, r * 2); };
   for (const l of lamps()) if (lampShown(l)) { glow(l.x, l.y - 42, 16, 0.9); glow(l.x, l.y - 10, 62 + Math.sin(t * 3 + l.x) * 2, 0.42); }   /* the lamp, and its pool of light */
   for (const ch of W.procs) for (const pr of ch) if (pr.st.built) glow(pr.x, pr.y + pr.h * 0.05, Math.max(pr.w, pr.h) * 0.42, pr.working ? 0.55 : 0.32);   /* lit windows */
+  for (const d of decoList()) { const g = DECO_GLOW[d.t]; if (g && !d.hid) glow(d.x + (g[3] || 0), d.y - g[1], g[0], g[2]); }
   glow(W.market.x, W.market.y, 95, 0.4);
   if (W.ev) glow(HANUK.x, HANUK.y - 30, 60, 0.75);
   glow(P.x, P.y - 16, 58, 0.4);   /* the player's lantern */

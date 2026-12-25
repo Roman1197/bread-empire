@@ -113,6 +113,16 @@ body.shop #bAdHud,body.intro #bAdHud{display:none}
 #bBook.show{display:grid}
 #bBook.dot::after{content:'';position:absolute;top:1px;right:1px;width:12px;height:12px;border-radius:50%;background:#ff5b4a;box-shadow:0 0 0 2px #fff}
 body.shop #bRush,body.shop #bBook,body.intro #bRush,body.intro #bBook{display:none}
+#placeBar{position:fixed;left:14px;right:14px;bottom:calc(var(--sab) + 18px);z-index:7;display:none;grid-template-columns:1fr 1.5fr;gap:9px;max-width:430px;margin:0 auto;background:#fff;border-radius:20px;padding:11px;box-shadow:var(--sh)}
+body.placing #placeBar{display:grid}
+#placeBar span{grid-column:1/-1;text-align:center;font-weight:900;font-size:15px}
+#placeBar.bad span{color:#c8372a}
+#placeBar button{padding:13px 8px;border-radius:14px;font-weight:900;font-size:16px;background:#e3edd9;color:var(--ink)}
+#placeBar .pok{background:linear-gradient(#ffd84a,#ffc72c)}
+#placeBar.bad .pok{opacity:.45}
+body.placing #bRush,body.placing #bBook,body.placing #bShop,body.placing #bAdHud,body.placing #hint{display:none!important}
+.fitc i{display:block;font-style:normal;font-weight:700;font-size:11px;line-height:1.25;color:var(--ink2);margin-top:2px}
+.decoc canvas{width:75px}
 #rushGlow{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .35s;box-shadow:inset 0 0 38px 4px rgba(255,190,40,.8)}
 body.rushing #rushGlow{opacity:1}
 .atabs{display:flex;gap:6px;background:#e3edd9;border-radius:13px;padding:4px;margin-bottom:12px}
@@ -362,6 +372,7 @@ body.intro #hud,body.intro #bShop,body.intro #hint{visibility:hidden}
 <button id="bRush" aria-label="Аврал"><span><b id="rushT"></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 1.5 4 13.6h6.2L8.6 22.5 20 9.4h-7z"/></svg></span></button>
 <button id="bBook" class="rbtn" aria-label="Книга фермера">📖</button>
 <div id="rushGlow"></div>
+<div id="placeBar"><span></span><button type="button" class="pno"></button><button type="button" class="pok"></button></div>
 
 <div id="sheet" aria-label="Улучшения">
   <div class="shd">

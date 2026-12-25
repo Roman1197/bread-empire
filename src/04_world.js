@@ -111,7 +111,7 @@ function distSeg(px, py, a, b) {
   t = clamp(t, 0, 1);
   return Math.hypot(px - (a[0] + t * dx), py - (a[1] + t * dy));
 }
-function nearStation(x, y) {
+function nearStation(x, y, opened) {   /* opened: the forest over a district does not count, for decorating one that is open */
   for (const f of W.fields) if (x > f.x0 - 24 && x < f.x1 + 24 && y > f.y0 - 24 && y < f.y1 + 24) return true;
   for (const c of CHAINS) {
     for (const b of [c.b1, c.b2]) {
@@ -119,7 +119,7 @@ function nearStation(x, y) {
       if (dist(x, y, b.zx, b.zy) < 84) return true;
     }
     for (const k in c.pads) if (dist(x, y, c.pads[k][0], c.pads[k][1]) < 54) return true;
-    if (c.cover && x > c.cover.x0 - 10 && x < c.cover.x1 + 10 && y > c.cover.y0 - 10 && y < c.cover.y1 + 10) return true;
+    if (!opened && c.cover && x > c.cover.x0 - 10 && x < c.cover.x1 + 10 && y > c.cover.y0 - 10 && y < c.cover.y1 + 10) return true;
   }
   if (Math.abs(x) < 110 && y > -140 && y < 150) return true;
   for (const p of PATHS) for (let j = 0; j < p.length - 1; j++) if (distSeg(x, y, p[j], p[j + 1]) < 30) return true;

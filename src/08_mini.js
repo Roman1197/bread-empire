@@ -478,6 +478,7 @@ function miniEl() {
 function onWorldTap(cx, cy) {
   if (!running || !S || UI.shopOpen || MINI.open || $('modal').classList.contains('on')) return;
   const wx = (cx - cam.sx) / cam.zoom + cam.x, wy = (cy - cam.sy) / cam.zoom + cam.y;
+  if (PLC.on) { decoTap(wx, wy); return; }
   if (DOG.on && Math.hypot(wx - DOG.x, wy - (DOG.y - 12)) < 26) { dogPet(); return; }
   let best = null, bd = 1e9;
   for (const pr of allProcs()) {
@@ -488,6 +489,7 @@ function onWorldTap(cx, cy) {
     if (d < bd) { bd = d; best = pr; }
   }
   if (best) { openMini(best); return; }
+  if (decoTap(wx, wy)) return;
   /* an animal pen: only when the player stands at it, so a tap meant for walking does not open it */
   for (const f of W.fields) {
     if (!f.c.animal || !S.ch[f.ch].unlocked || wx < f.x0 - 10 || wx > f.x1 + 10 || wy < f.y0 - 10 || wy > f.y1 + 10) continue;

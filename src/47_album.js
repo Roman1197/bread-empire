@@ -76,9 +76,9 @@ function drawGoldFind(c) {
 
 /* ---------- the book: two pages, finds and outfits ---------- */
 function openAlbum(tab) {
-  const fit = tab === 'fit', n = albCount();
-  let h = '<div class="atabs"><button data-a="gold" class="' + (fit ? '' : 'on') + '">' + L('Находки') + ' ' + n + '/' + ALB_ITEMS.length + '</button><button data-a="fit" class="' + (fit ? 'on' : '') + '">' + L('Наряды') + ' ' + fitCount() + '/' + FITS.length + '</button></div>';
-  if (fit) h += fitHtml();
+  const fit = tab === 'fit', deco = tab === 'deco', n = albCount();
+  let h = '<div class="atabs"><button data-a="gold" class="' + (fit || deco ? '' : 'on') + '">' + L('Находки') + ' ' + n + '/' + ALB_ITEMS.length + '</button><button data-a="fit" class="' + (fit ? 'on' : '') + '">' + L('Наряды') + ' ' + fitCount() + '/' + FITS.length + '</button><button data-a="deco" class="' + (deco ? 'on' : '') + '">' + L('Декор') + '</button></div>';
+  if (fit) h += fitHtml(); else if (deco) h += decoHtml();
   else {
     h += '<p class="how">' + L('Золотые товары попадаются, когда ты сам косишь и забираешь товар из цехов. Каждый новый: +1% к доходу навсегда. Страница: ') + '+' + ALB_SET_EARS + ' 🌟</p><div class="albt">' + L('Бонус к доходу: ') + '<b>+' + Math.round(n * ALB_BONUS * 100) + '%</b></div>';
     CHAINS.forEach((c, i) => {
@@ -88,17 +88,18 @@ function openAlbum(tab) {
     });
   }
   showModal(L('Книга фермера'), h, [{ label: L('Закрыть'), cls: 'main' }]);
-  if (fit) { S.fitNew = 0; fitPaint(); } else S.albNew = 0;
+  if (fit) { S.fitNew = 0; fitPaint(); } else if (deco) { S.decoSeen = 1; decoPaint(); } else S.albNew = 0;
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('.atabs button'); if (t) { openAlbum(t.dataset.a); return; }
+  const d = e.target.closest('.decoc'); if (d) { decoPick(d.dataset.d); return; }
   const f = e.target.closest('.fitc'); if (f) fitWear(f.dataset.f);
 });
 let albSig = '';
 function albHud() {
   const b = $('bBook'); if (!b) return;
-  const sig = (running && (albCount() > 0 || fitCount() > 1)) + '|' + !!(S.albNew || S.fitNew);
+  const dn = S.ch[1].unlocked && !S.decoSeen, sig = (running && (albCount() > 0 || fitCount() > 1 || S.ch[1].unlocked)) + '|' + !!(S.albNew || S.fitNew || dn);
   if (sig === albSig) return;
   albSig = sig;
-  b.classList.toggle('show', sig.startsWith('true')); b.classList.toggle('dot', !!(S.albNew || S.fitNew));
+  b.classList.toggle('show', sig.startsWith('true')); b.classList.toggle('dot', !!(S.albNew || S.fitNew || dn));
 }
