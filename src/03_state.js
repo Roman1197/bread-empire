@@ -23,7 +23,7 @@ function newState() {
     ev: null,                             /* seasonal event progress: { id, sold, got[], stand } */
     daily: { last: '', streak: 0, qday: '', q: [], bonus: false },   /* login streak + today's quests (kept on a new farm) */                    /* paid: permanent x2 income flag, ears bought for the Golden shop */                  /* golden-ear shop: levels and ears spent (the income bonus counts all ears) */   /* % of each district's harvest sold as crop / product 1 / product 2 */
     autoRate: 0, sound: true, intro: false,
-    seen: {},
+    seen: {}, paced: 1,   /* paced: this save knows the pacing cards */
     appBuild: 0,
     alb: {}, albMiss: 0, fit: 'farmer', fitGot: {}, dogMet: 0, deco: [], decoBag: {}, decoSeen: 0, baby: {}, raised: {},   /* golden finds, outfits, the dog (all kept on a new farm) */
     rg: 0, mg: {}, mgs: {}, mgDay: { d: '', key: '' },   /* mgs: best stars and score per mini-game, mgDay: today's featured game (both kept) */

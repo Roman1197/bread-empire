@@ -13,7 +13,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   const farm = () => g(() => {
     const G = __g, sv = G.newState();
     for (let i = 0; i <= 6; i++) { sv.ch[i].unlocked = true; sv.ch[i].procs[0].built = true; sv.ch[i].procs[1].built = true; }
-    sv.money = 1000; sv.intro = true; sv.stats.harvested = 50; sv.daily.last = G.dayKey(); sv.goal = 20;
+    sv.money = 1000; sv.intro = true; sv.stats.harvested = 150; sv.daily.last = G.dayKey(); sv.goal = 20;
     G.INTRO.off = true; G.loadSave(sv); G.achAllDone(); G.setPaused(true); G.setSky(0.2); G.PEST.crowT = 1e9;
   });
 
@@ -69,7 +69,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     return out;
   });
   console.log(JSON.stringify(dg));
-  ok(dg.on && dg.met === 1, 'the dog moves in once the mill stands');
+  ok(dg.on && dg.met === 1, 'the dog moves in after the mill, once some work is done');
   ok(dg.near < 90 && dg.sit === 'sit', 'he follows the player and sits down beside him');
   ok(dg.inWall === 0, 'he never walks through a building');
   ok(dg.held > dg.alone + 4, 'he holds the fox up (' + dg.alone.toFixed(0) + ' s → ' + dg.held.toFixed(0) + ' s)');
@@ -94,7 +94,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   /* golden finds */
   const al = await g(() => {
     const G = __g, out = {}, base = G.priceMult();
-    for (let i = 0; i < 25; i++) G.goldRoll('wheat'); out.first = G.albCount();
+    for (let i = 0; i < 260; i++) G.goldRoll('wheat'); out.first = G.albCount();
     out.mult = G.priceMult() / base;
     const e0 = G.S.gbuy; G.goldFind('flour'); G.goldFind('bread'); out.ears = G.S.gbuy - e0; out.n = G.albCount();
     const m = G.S.money; G.goldFind('bread'); out.dup = G.S.money - m; out.n2 = G.albCount(); out.x2 = G.S.alb.bread;
@@ -103,7 +103,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     return out;
   });
   console.log(JSON.stringify(al));
-  ok(al.first === 1 && Math.abs(al.mult - 1.01) < 1e-9, 'the first golden find comes within 25 goods and adds 1%');
+  ok(al.first === 1 && Math.abs(al.mult - 1.01) < 1e-9, 'the first golden find comes within 260 goods and adds 1%');
   ok(al.ears === 3 && al.n === 3, 'a full page pays 3 golden ears, once');
   ok(al.dup > 0 && al.n2 === 3 && al.x2 === 2, 'finding one again pays coins');
   ok(al.all === 36 && al.rolls > 60 && al.rolls < 1200 && !al.suf, 'all 36 can be found (about ' + al.rolls + ' goods each)');

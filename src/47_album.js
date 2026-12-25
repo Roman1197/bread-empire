@@ -13,7 +13,7 @@ function goldRoll(t) {
   if (ITEM_CHAIN[t] === undefined || ITEM_CHAIN[t].ch < 0) return;
   S.albMiss = (S.albMiss | 0) + 1;
   const fresh = !albHas(t);
-  if (albCount() === 0) { if (S.albMiss >= ALB_FIRST) goldFind(t); return; }   /* the first one soon, to show what it is */
+  if (albCount() === 0) { if (S.albMiss >= ALB_FIRST && played(330)) goldFind(t); return; }   /* the first one soon, to show what it is */
   const ch = fresh ? ALB_NEW * (0.5 + Math.min(3, S.albMiss / 400)) : ALB_DUP;
   if (Math.random() < ch) goldFind(t);
 }
@@ -98,7 +98,7 @@ document.addEventListener('click', e => {
 let albSig = '';
 function albHud() {
   const b = $('bBook'); if (!b) return;
-  const dn = S.ch[1].unlocked && !S.decoSeen, sig = (running && (albCount() > 0 || fitCount() > 1 || S.ch[1].unlocked)) + '|' + !!(S.albNew || S.fitNew || dn);
+  const dn = known(2) && !S.decoSeen, sig = (running && (albCount() > 0 || fitCount() > 1 || known(2))) + '|' + !!(S.albNew || S.fitNew || dn);
   if (sig === albSig) return;
   albSig = sig;
   b.classList.toggle('show', sig.startsWith('true')); b.classList.toggle('dot', !!(S.albNew || S.fitNew || dn));

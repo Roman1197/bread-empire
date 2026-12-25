@@ -1,12 +1,12 @@
 /* ===== 07 dog: the farm dog =====
-   A puppy moves in once the mill stands. He trots after the player, sits down when nothing happens, and earns his keep:
+   A puppy moves in a few minutes after the mill is built. He trots after the player, sits down when nothing happens, and earns his keep:
    he runs at crows and foxes and holds them up (chasing them off stays the player's job), and every few minutes he smells
    something buried and leads the way. Dig it up for coins, or for a golden find that is still missing from the book.
    A tap pets him. Nothing here is saved except S.dogMet and the lifetime counters. */
 const DOG = { on: false, isDog: true, x: 0, y: 0, vx: 0, vy: 0, face: 1, walk: 0, st: 'sit', still: 0, bark: 0, happy: 0, petCd: 0, rt: null };
 const TREAS = { on: false, x: 0, y: 0, left: 0, dig: 0, t: 90 };
 const DIG_TIME = 1, TREAS_LIFE = 75, DOG_HOLD = 9;
-const dogHome = () => S.ch[0].procs[0].built || S.prestiges > 0 || S.dogMet;
+const dogHome = () => (S.ch[0].procs[0].built && played(275)) || S.prestiges > 0 || S.dogMet;
 function dogReset() { DOG.on = false; DOG.rt = null; DOG.bark = DOG.happy = DOG.petCd = 0; TREAS.on = false; TREAS.t = 90; TREAS.dig = 0; }
 function dogArrive() {
   Object.assign(DOG, { on: true, x: P.x - 60, y: P.y + 14, vx: 0, vy: 0, st: 'sit', still: 0, rt: null });
@@ -49,8 +49,9 @@ function treasTake() {
 }
 function updateTreasure(dt) {
   if (!TREAS.on) {
+    if (!known(1)) return;
     TREAS.t -= dt;
-    if (TREAS.t <= 0) TREAS.t = treasSpawn() ? 0 : 10;
+    if (TREAS.t <= 0 && paceAsk('dig')) TREAS.t = treasSpawn() ? 0 : 10;
     return;
   }
   TREAS.left -= dt;

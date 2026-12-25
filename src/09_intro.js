@@ -420,9 +420,11 @@ INTROS.push(
 /* an old save already knows everything it has: mark it seen so only new things get a card */
 function introSeed() {
   S.seen = S.seen || {};
-  for (const it of INTROS) { try { if (it.when()) S.seen[it.id] = 1; } catch (e) { /* world not ready */ } }
+  for (const it of INTROS) { try { if ((it.old || it.when)()) S.seen[it.id] = 1; } catch (e) { /* world not ready */ } }
   for (const u of UPG) if (lvl(u.id) > 0) S.seen[upgKey(u.id)] = 1;
 }
+/* a save from before the pacing cards (09_pace.js): only what this player has really not met yet gets one */
+function introSeedNew() { S.seen = S.seen || {}; for (const it of INTROS) if (it.old && it.old()) S.seen[it.id] = 1; }
 
 /* ---------- card UI ---------- */
 function introDom() {
@@ -474,7 +476,7 @@ function introClose() {
   INTRO.cur = null; cancelAnimationFrame(INTRO.raf);
   $('intro').classList.remove('on');
   paused = INTRO.keepPause;
-  INTRO.gapT = performance.now() + 450;
+  INTRO.gapT = performance.now() + 450; PACE.card = Math.max(PACE.card, 20);
   Sfx.play('tick');
 }
 const introFree = () => running && !INTRO.cur && !Monet.busy && !$('modal').classList.contains('on') && !document.body.classList.contains('intro') && performance.now() > INTRO.gapT;

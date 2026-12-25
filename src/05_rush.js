@@ -9,7 +9,7 @@ const RUSH = { v: 0, on: false, left: 0, idle: 0, earned: 0, trail: 0, ready: fa
 const rushOn = () => RUSH.on;
 function rushReset() { RUSH.v = 0; RUSH.on = false; RUSH.left = 0; RUSH.idle = 0; RUSH.earned = 0; RUSH.ready = false; }
 function rushAdd(k) {
-  if (RUSH.on || !S) return;
+  if (RUSH.on || !S || !played(110)) return;
   RUSH.idle = 0;
   RUSH.v = Math.min(1, RUSH.v + k * (life('rush') ? 1 : 2));   /* the very first one comes quickly, to show what it is */
   if (RUSH.v >= 1 && !RUSH.ready) {
@@ -51,7 +51,7 @@ function updateRush(dt) {
 let rushSig = '';
 function rushHud() {
   const b = $('bRush'); if (!b) return;
-  const show = running && (S.stats.harvested >= 10 || S.prestiges > 0), p = Math.round(RUSH.v * 100);
+  const show = running && played(110), p = Math.round(RUSH.v * 100);
   const sig = show + '|' + p + '|' + RUSH.on + '|' + RUSH.ready;
   if (sig === rushSig) return;
   rushSig = sig;

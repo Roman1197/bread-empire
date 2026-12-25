@@ -62,7 +62,7 @@ function updateCrows(dt) {
   const fl = PEST.flock;
   if (!fl.on && WX.type !== 'storm') {
     PEST.crowT -= dt * (SKY.gold > 0.2 ? 1.6 : SKY.night > 0.3 ? 0 : 1);   /* busiest at the golden hour, asleep at night */
-    if (PEST.crowT <= 0) { PEST.crowT = rnd(60, 100); spawnCrows(); }
+    if (PEST.crowT <= 0 && paceAsk('crow')) { PEST.crowT = rnd(60, 100); spawnCrows(); }
   }
   let alive = 0;
   for (const c of PEST.crows) {
@@ -104,7 +104,7 @@ function updateCrows(dt) {
 
 /* ---------- fox ---------- */
 function spawnFox(fi) {
-  const cand = fi !== undefined ? [W.fields[fi]] : W.fields.filter(f => f.c.animal && f.c.animal !== 'fish' && S.ch[f.ch].unlocked);
+  const cand = fi !== undefined ? [W.fields[fi]] : W.fields.filter(f => f.c.animal && f.c.animal !== 'fish' && S.ch[f.ch].procs[0].built);
   const f = cand[Math.floor(Math.random() * cand.length)];
   if (!f || PEST.fox.on) return false;
   const fx = PEST.fox, side = f.cx - WORLD.x0 > WORLD.x1 - f.cx ? -1 : 1;   /* it comes out of the woods on the side with room to sneak */
@@ -118,7 +118,7 @@ function updateFox(dt) {
   const fx = PEST.fox;
   if (SKY.night > 0.6) {
     if (!PEST.foxNight) { PEST.foxNight = true; PEST.foxT = Math.random() < 0.85 ? rnd(6, 30) : -1; }   /* most nights, a while after dark */
-    if (PEST.foxT > 0) { PEST.foxT -= dt; if (PEST.foxT <= 0) { PEST.foxT = -1; spawnFox(); } }
+    if (PEST.foxT > 0) { PEST.foxT -= dt; if (PEST.foxT <= 0) { if (paceBusy()) PEST.foxT = 1; else { PEST.foxT = -1; spawnFox(); } } }   /* the night is short: it only waits for the others to finish */
   } else if (SKY.night < 0.2) PEST.foxNight = false;
   if (!fx.on) return;
   fx.ph += dt;

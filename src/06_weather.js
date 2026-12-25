@@ -1,5 +1,5 @@
 /* ===== 06 weather: storms, heat waves and gentle rain =====
-   Every few minutes something comes over the farm, once the second district is open. Each asks for a different thing:
+   Every few minutes something comes over the farm, once the third district is open. Each asks for a different thing:
    - storm: a warning first, then lightning flattens ripe crops on up to three nearby fields. The player stands on a
      field for a moment to cover it. Rain waters the farm afterwards, covered or not.
    - heat wave: the three nearest ovens heat up three times as fast, so they need visits; thirsty customers tip more.
@@ -20,7 +20,7 @@ function wxReset() { Object.assign(WX, { type: '', st: '', left: 0, t: 150, last
 const wxOven = pr => pr.st.built && heats(pr) && !mgrOwned(pr.ch);
 function wxCan(k) {
   if (k === 'storm') return true;
-  if (k === 'heat') return regionMod('heat') >= 1 && SKY.night < 0.2 && allProcs().some(wxOven);
+  if (k === 'heat') return known(3) && regionMod('heat') >= 1 && SKY.night < 0.2 && allProcs().some(wxOven);
   return !regionNow().weather;
 }
 function wxStart(k) {
@@ -69,9 +69,9 @@ function strike(f) {   /* lightning flattens a ripe plant and its neighbour */
 }
 function updateWx(dt) {
   WX.flash = Math.max(0, WX.flash - dt * 3); WX.bolt.age += dt;
-  if (!pestsOn() || MINI.open) return;
+  if (!known(2) || MINI.open) return;
   WX.wet = Math.max(0, WX.wet - dt); WX.bow = Math.max(0, WX.bow - dt);
-  if (!WX.type) { WX.t -= dt; if (WX.t <= 0 && !wxStart(wxPick())) WX.t = 60; return; }
+  if (!WX.type) { WX.t -= dt; if (WX.t <= 0 && paceAsk('wx') && !wxStart(wxPick())) WX.t = 60; return; }
   WX.left -= dt;
   if (WX.type === 'storm') {
     for (const o of WX.fields) {

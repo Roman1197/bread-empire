@@ -162,7 +162,8 @@ function migrateSave(sv) {
   if ((sv.gv | 0) < 2) S.goal = Math.min(S.goal, 18);
   if ((sv.gv | 0) < 3 && S.goal >= 24) S.goal = 24;   /* sixth district (sunflower oil) added before the golden-ear goal */
   S.gv = 3;
-  if (!sv.seen) introSeed();
+  if (!sv.seen) introSeed(); else if (!sv.paced) introSeedNew();
+  S.paced = 1;
   if (sv.lv === undefined) lvSeed();
   sanitizeSave();   /* saves from before levels get the level their progress earned */   /* saves from before intro cards: only things they have not met yet get one */
 }
@@ -311,7 +312,7 @@ window.addEventListener('pagehide', () => { saveGame(); cloudPush(true); boardPu
 if (/[?&]debug/.test(location.search)) {
   window.__g = {
     get S() { return S; }, get OBST() { return OBST; }, PRESTIGE_BASE, W, P, inp, BO, FX, inc, GOALS, UPG, UPGM, CHAINS, ITEMS, WORLD, setMix, mixMove, newOrder, ORD, FAIR, startFair, buyPerk, goldFree, pval, drawItem, drawPerson, syncWorkers, GFX, GB, EV, evTick, openEvent, allProcs, notifPlan, notifSchedule, notifClear, giftTime, notifAsk, Sfx, pSpeed, pCap, cSpeed, cCap, wSpeed, wCap, openAch, achCheck, achCount, achAllDone, buzz, Cloud, Board, cloudInit, openBoard, xferMake, xferAsk, cleanName, openDaily, dailyState, dq, claimDaily, claimQuest, dayKey,
-    drawBaby, BABY, babyBorn, babyCare, babyTarget, babyLive, babyTap, babyName, herdMult, raised, updateBabies,
+    PACE, paceAsk, paceBusy, paceCard, paceTick, known, MEETS: INTROS, drawBaby, BABY, babyBorn, babyCare, babyTarget, babyLive, babyTap, babyName, herdMult, raised, updateBabies,
     WX, wxStart, wxTarget, wxReset, wxPick, wxGrow, wxHeat, updateWx,
     DECO, DECOM, PLC, decoFits, decoPick, decoCost, decoScore, decoTip, decoSync, decoAway, decoTap, placeStart, placeDone, placeStop, scareNear, orderTip, get DSOL() { return DSOL; },
     RUSH, rushAdd, rushStart, updateRush, DOG, TREAS, treasSpawn, treasTake, dogPet, GF, goldRoll, goldFind, albCount, albMult, ALB_ITEMS, openAlbum, FITS, fitGot, fitWear, fitCheck, heroLook,

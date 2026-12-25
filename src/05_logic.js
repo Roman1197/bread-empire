@@ -750,9 +750,9 @@ function startFair(t) {
 }
 function updateFair(dt) {
   if (FAIR.left > 0) { FAIR.left = Math.max(0, FAIR.left - dt); if (FAIR.left === 0) FAIR.item = null; return; }
-  if (!ordersOn()) return;
+  if (!ordersOn() || !known(1)) return;
   FAIR.t -= dt;
-  if (FAIR.t <= 0) { FAIR.t = rnd(150, 240); startFair(); }
+  if (FAIR.t <= 0 && paceAsk('fair')) { FAIR.t = rnd(150, 240); startFair(); }
 }
 
 /* ---------- crates & boosts ---------- */
@@ -791,9 +791,9 @@ function applyBoost(type) {
   fxConfetti(P.x, P.y - 20, 30);
 }
 function updateCrates(dt) {
-  if (S.runEarned > 60) {
+  if (S.runEarned > 60 && played(215)) {
     GAME.crateT -= dt;
-    if (GAME.crateT <= 0) {
+    if (GAME.crateT <= 0 && !paceUrgent()) {
       GAME.crateT = uval('bonus') * rnd(0.8, 1.25);
       if (W.crates.length < 1) spawnCrate();
     }
@@ -861,7 +861,7 @@ function update(dt) {
   updatePlayer(dt);
   updateZones(dt);
   updatePads(dt);
-  updateWx(dt);   /* storms, heat, rain (06_weather.js) */
+  paceTick(dt); updateWx(dt);   /* storms, heat, rain (06_weather.js) */
   updateFields(dt);
   updateAnimals(dt); updateBabies(dt);
   updateSky(dt);
@@ -886,7 +886,7 @@ function update(dt) {
 function resetRuntime() {
   if (typeof miniClose === 'function') miniClose();   /* a new farm or a loaded save never keeps a mini-game open */
   P.stam = 1; P.tiredShown = false;
-  pestsReset(); wxReset(); babyReset(); rushReset(); dogReset(); GF.on = false; placeStop(); decoSync();
+  pestsReset(); wxReset(); paceReset(); babyReset(); rushReset(); dogReset(); GF.on = false; placeStop(); decoSync();
   ORD.t = 12; FAIR.t = 150; FAIR.left = 0; FAIR.item = null;
   for (const k in BO) BO[k] = 0;
   P.x = -110; P.y = 56; P.vx = P.vy = 0; P.carry = []; P.hcd = 0; P.tcd = 0;

@@ -73,6 +73,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
     const seenB = {};
     g.UPG.forEach(u => { const k = g.upgKey(u.id); if (!seenB[k]) { seenB[k] = 1; out.push(['u_' + k.replace('u:', ''), "upgCard(__g.UPGM['" + u.id + "'])"]); } });
     out.push(['orders', 'X:orders'], ['crate', 'X:crate'], ['fair', 'X:fair'], ['mix', 'X:mix'], ['mg', 'X:mg'], ['prestige', 'X:prestige']);
+    for (const x of g.INTROS) if (x.id.startsWith('p_')) out.push([x.id, 'X:' + x.id]);
     return out;
   });
   for (const [name, expr] of shots) {
@@ -100,7 +101,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   await p2.click('#bPlay', { force: true }); await p2.evaluate(() => { __g.achAllDone(); }); await p2.waitForTimeout(3500);
   const st = await p2.evaluate(() => ({ seen: __g.S.seen, open: document.getElementById('intro') && document.getElementById('intro').classList.contains('on') }));
   ok(st.seen.d1 && st.seen.b10 && st.seen.hc1 && st.seen['u:spd'], 'old save: known things seeded as seen');
-  ok(!st.open || (await title(p2)).match(/Бонус|Покупат/), 'old save: no card for known things');
+  ok(!st.open || (await title(p2)).match(/Бонус|Покупат|Мини-игры|Аврал|Пёс/), 'old save: cards only for things it has not met');
 
   /* Hebrew card */
   const p3 = await mk('he', '&lang=he');
